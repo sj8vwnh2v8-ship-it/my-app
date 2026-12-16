@@ -188,7 +188,7 @@ footer{color:var(--dim);font-size:14px}
 
 <section class="band" style="background:#26190f"><div class="wrap">
   <h2>The roster</h2>
-  <p class="sample">Kyle Dell is real. The other five are sample Tipton characters to fight against — edit them into real people or add new ones. Changes are saved in this browser.</p>
+  <p class="sample">Edit anyone or add new fighters. Changes are saved in this browser.</p>
   <div class="roster" id="roster"></div>
 </div></section>
 
@@ -298,6 +298,13 @@ const PERKS={
  hunter:{n:'Hunter',b:{weather:12,sIQ:5,stub:5}},
  lifer:{n:'Lifelong Tipton local',b:{clout:20}},
  resourceful:{n:'Resourceful',b:{handy:5,stub:8,tgh:5}},
+ bigshot:{n:'Town big shot',b:{clout:22,trash:8,tgh:4}},
+ selfmade:{n:'Self-made',b:{stub:10,tgh:6,sIQ:5}},
+ hsstar:{n:'High school star',b:{spd:8,oIQ:8,sta:5,str:4}},
+ martial:{n:'Black belt',b:{oIQ:22,spd:8,sIQ:5}},
+ fit:{n:'Gym rat',b:{str:12,sta:8,tgh:4}},
+ parkreg:{n:'Park regular',b:{sIQ:12,spd:8,night:10}},
+ shop:{n:'Shop teacher',b:{handy:22,oIQ:4}},
 };
 const QUIRKS={
  stache:{n:'The handlebar',d:'The mustache does the talking. Opponent loses 3% accuracy in round one, no matter what.'},
@@ -306,19 +313,29 @@ const QUIRKS={
  doze:{n:'Rests the eyes',d:'From round two on, a small chance each exchange to nod off for a second and eat a free shot.'},
 };
 const short=f=>f.short||f.name.split(' ')[0];
+Object.assign(QUIRKS,{
+ boss:{n:'Has people for that',d:'Once per fight, when things go south, one of the boss’s guys steps in for a free shot.'},
+ glory:{n:'Glory days',d:'Comes out of the tunnel like it’s senior night: +15% damage in round one, −15% by round three.'},
+ roundhouse:{n:'Spinning back kick',d:'Black belt technique. The better their organized fight IQ, the more often it comes out, and it hits hard.'},
+ curveball:{n:'Nasty curveball',d:'Snaps off a throw with whatever is around. It breaks late and can’t be blocked.'},
+ ghost:{n:'Whereabouts unknown',d:'Hard to pin down. Opponents have 5% less accuracy against them.'},
+ comeback:{n:'Still chasing it',d:'Trailing going into round three? +25% damage and better accuracy for the comeback.'},
+ popquiz:{n:'Pop quiz',d:'Once per fight, announces a pop quiz. The opponent freezes and eats a free shot.'},
+ killer:{n:'Military trained',d:'Double the chance to land a clean, fight-changing shot.'},
+});
 const hasQ=(f,q)=>(f.quirks||[]).includes(q);
 const pText=p=>Object.entries(PERKS[p].b).map(([k,v])=>`+${v} ${SN[k].toLowerCase()}`).join(', ');
 
 const ARENAS=[
- {id:'guffey',n:"Guffey's Garage",d:'Lifts, air hoses and a pegboard full of tools. Anyone who knows what a torque wrench is has a real edge in here.',mult:{handy:1.3,str:1.05},fav:['mechanic','trucker','construction','jack'],handyX:1.8,prop:'a torque wrench',cold:0,crowd:0},
- {id:'courthouse',n:'Courthouse lawn',d:'Right on the square under the clock tower, with half of downtown watching from the sidewalk. Everybody knows everybody here.',mult:{clout:1.3,stub:1.1,trash:1.05},fav:['lifer','teacher','coach'],handyX:.8,prop:'a folding lawn chair',cold:.2,crowd:.8},
- {id:'inferno',n:'The Inferno',d:'The Blue Devil gym, packed to the rafters. A ref, mats and a student section that never sits down. Organized fight IQ counts here.',mult:{oIQ:1.25,spd:1.05,sta:1.05},fav:['wrestler','coach','boxer','teacher'],handyX:.6,prop:'a folding chair from the scorer’s table',cold:0,crowd:1,org:true},
- {id:'dollar',n:'Dollar store parking lot',d:'Cracked asphalt, runaway carts and a parked pickup with the engine running. Street smarts and dad reflexes rule this lot.',mult:{sIQ:1.2,trash:1.15,dad:1.15},fav:['parent','bar','resourceful'],handyX:1.3,prop:'a runaway shopping cart',cold:.3,crowd:.2},
+ {id:'guffey',n:"Guffey's Garage",d:'Lifts, air hoses and a pegboard full of tools. Anyone who knows what a torque wrench is has a real edge in here.',mult:{handy:1.3,str:1.05},fav:['shop','mechanic','trucker','construction','jack'],handyX:1.8,prop:'a torque wrench',cold:0,crowd:0},
+ {id:'courthouse',n:'Courthouse lawn',d:'Right on the square under the clock tower, with half of downtown watching from the sidewalk. Everybody knows everybody here.',mult:{clout:1.3,stub:1.1,trash:1.05},fav:['bigshot','lifer','teacher','coach'],handyX:.8,prop:'a folding lawn chair',cold:.2,crowd:.8},
+ {id:'inferno',n:'The Inferno',d:'The Blue Devil gym, packed to the rafters. A ref, mats and a student section that never sits down. Organized fight IQ counts here.',mult:{oIQ:1.25,spd:1.05,sta:1.05},fav:['hsstar','martial','wrestler','coach','boxer','teacher'],handyX:.6,prop:'a folding chair from the scorer’s table',cold:0,crowd:1,org:true},
+ {id:'dollar',n:'Dollar store parking lot',d:'Cracked asphalt, runaway carts and a parked pickup with the engine running. Street smarts and dad reflexes rule this lot.',mult:{sIQ:1.2,trash:1.15,dad:1.15},fav:['parkreg','parent','bar','resourceful'],handyX:1.3,prop:'a runaway shopping cart',cold:.3,crowd:.2},
  {id:'junction',n:'The Junction',d:'Open until 3 a.m., and this fight starts at 2:45. Whoever is still wide awake has the edge.',mult:{night:1.35,sIQ:1.15,tgh:1.05},fav:['trucker','factory','bar'],handyX:1,prop:'a bar stool',cold:0,crowd:.4},
  {id:'wheelies',n:'Wheelies',d:'A downtown bar with a room full of opinions. Trash talk carries and the regulars pick sides fast.',mult:{trash:1.3,clout:1.15,sIQ:1.05},fav:['bar','lifer'],handyX:1,prop:'a pool cue',cold:0,crowd:.6},
  {id:'field',n:'Cornfield in January',d:'Frozen stubble out on a county road, wind out of the northwest. Anyone soft on weather loses power and accuracy.',mult:{weather:1.4,oms:1.15,tgh:1.05},fav:['farmer','hunter'],handyX:.8,prop:'a loose fence post',cold:1,crowd:0},
- {id:'park',n:'Tipton Park',d:'Shelter house, swing set and a lot of open grass. Room to move, so speed and stamina count, and anyone who has chased kids around a playground is at home.',mult:{spd:1.15,sta:1.1,dad:1.1},fav:['parent'],handyX:1,prop:'a picnic table bench',cold:.3,crowd:.3},
- {id:'golf',n:'Tipton golf course',d:'Out on the fairway, where everyone has an opinion about your swing. Trash talk carries, and the longer arms have the reach.',mult:{trash:1.25,clout:1.1,oIQ:1.05},fav:['coach'],handyX:1.2,prop:'a 7-iron',cold:.2,crowd:.3,reachX:2},
+ {id:'park',n:'Tipton Park',d:'Shelter house, swing set and a lot of open grass. Room to move, so speed and stamina count, and anyone who has chased kids around a playground is at home.',mult:{spd:1.15,sta:1.1,dad:1.1},fav:['parkreg','fit','parent'],handyX:1,prop:'a picnic table bench',cold:.3,crowd:.3},
+ {id:'golf',n:'Tipton golf course',d:'Out on the fairway, where everyone has an opinion about your swing. Trash talk carries, and the longer arms have the reach.',mult:{trash:1.25,clout:1.1,oIQ:1.05},fav:['bigshot','coach'],handyX:1.2,prop:'a 7-iron',cold:.2,crowd:.3,reachX:2},
  {id:'fair',n:'Tipton County Fair',d:'The livestock barns in July: straw, show pens, a judging ring and heat you can see. Farm strength and weather tolerance win here.',mult:{oms:1.25,weather:1.15,str:1.05},fav:['farmer','hunter'],handyX:1,prop:'a 5-gallon water bucket',cold:.5,crowd:.6},
  {id:'porkfest',n:'Pork Festival midway',d:'September on the square: chops on a stick, carnival rides and the whole county out at once. Clout and stubbornness get loud.',mult:{clout:1.35,stub:1.15,oms:1.05},fav:['lifer'],handyX:1,prop:'a pork chop on a stick',cold:0,crowd:1},
 ];
@@ -331,37 +348,37 @@ const BEARDS=[['None','none'],['Mustache','stache'],['Handlebar mustache','handl
 
 const blank=()=>Object.fromEntries(STATS.map(s=>[s.k,40]));
 const DEFAULT=[
- /* Kyle Dell. PRIVATE notes, never shown in game, only used for stats:
-    - Never had a ton of money: gets the 'Resourceful' perk (makes do and fixes instead of buying:
-      +handiness, +stubbornness, +toughness, home turf at the dollar store lot).
-    - Only drinks with his son and friends: NOT a bar regular, so no bar perk and no bar home turf.
-    - 6'3" 255: power, reach and health come from ht/wt directly.
-    - Truck driver for life: high night-shift endurance and weather tolerance, average stamina (lots of sitting).
-    - Fixes anything on a truck made before 2015: handiness maxed, 'Old-school mechanic' quirk.
-    - Age 55: speed -10, stamina -8, old man strength +12, stubbornness +5 (see ageMod).
-    - Hothead: 'Hothead' quirk. Falls asleep on the couch: 'Rests his eyes' quirk. */
  {id:'kyle',name:'Kyle Dell',nick:'The Long Hauler',ht:75,wt:255,age:55,bio:'Truck driver for life. Can fix anything on a truck built before 2015. Known around town for the handlebar mustache and a short fuse.',perks:['trucker','mechanic','jack','parent','lifer','resourceful'],
   quirks:['stache','hothead','oldschool','doze'],
   base:{str:66,spd:46,sta:54,tgh:70,sIQ:55,oIQ:22,handy:65,oms:56,trash:48,stub:63,weather:55,clout:45,night:55,dad:58},
   look:{shirt:'#3d6b3a',pants:'#3a4a63',skin:'#e0ac8a',hair:'#6f6a66',hat:'trucker',hatc:'#c8102e',beard:'handlebar'}},
- {id:'gary',age:58,short:'Gary',name:'Grain Elevator Gary',nick:'The Auger',ht:75,wt:255,bio:'Ran the elevator through 30 harvests. Has thrown more 50-pound bags than anyone in the county.',perks:['farmer','lifer','hunter'],
-  base:{str:70,spd:32,sta:55,tgh:68,sIQ:45,oIQ:25,handy:50,oms:72,trash:25,stub:60,weather:62,clout:40,night:35,dad:40},
-  look:{shirt:'#b5562b',pants:'#2f3e57',skin:'#c68e65',hair:'#9c9c98',hat:'ball',hatc:'#2e5e3a',beard:'full'}},
- {id:'deb',age:47,short:'Deb',name:'Coach Deb',nick:'Two-a-Days',ht:66,wt:160,bio:'Twenty years running the wrestling room. Still demonstrates the single-leg on kids half her age.',perks:['coach','wrestler','teacher'],
-  base:{str:48,spd:62,sta:66,tgh:58,sIQ:50,oIQ:52,handy:30,oms:40,trash:62,stub:68,weather:40,clout:50,night:35,dad:55},
-  look:{shirt:'#7a1f2b',pants:'#222222',skin:'#f1c7a5',hair:'#5b4332',hat:'none',hatc:'#7a1f2b',beard:'none'}},
- {id:'rick',age:41,short:'Rick',name:'Big Rick',nick:'Last Call',ht:73,wt:285,bio:'Pours concrete by day, holds down the end stool by night. Has never once left a fight early.',perks:['bar','construction'],
-  base:{str:72,spd:28,sta:42,tgh:72,sIQ:55,oIQ:20,handy:45,oms:55,trash:60,stub:55,weather:45,clout:45,night:50,dad:30},
-  look:{shirt:'#2b2b2b',pants:'#4a5b78',skin:'#e0ac8a',hair:'#22191a',hat:'none',hatc:'#333333',beard:'full'}},
- {id:'dale',age:33,short:'Dale',name:'Dale Jr.',nick:'Night Shift',ht:69,wt:185,bio:'Third shift at the plant, Golden Gloves as a teenager, deer camp every November.',perks:['factory','boxer','hunter'],
-  base:{str:58,spd:64,sta:60,tgh:55,sIQ:55,oIQ:45,handy:40,oms:40,trash:40,stub:50,weather:45,clout:30,night:55,dad:35},
-  look:{shirt:'#c8a23a',pants:'#3b3b3b',skin:'#9a6544',hair:'#22191a',hat:'beanie',hatc:'#e06a1b',beard:'stache'}},
- {id:'pam',age:60,short:'Pam',name:'Lunch Lady Pam',nick:'The Ladle',ht:64,wt:175,bio:'Fed three generations of Tipton kids. Knows every family, every grudge and every allergy.',perks:['parent','lifer','teacher'],
-  base:{str:52,spd:50,sta:60,tgh:68,sIQ:60,oIQ:25,handy:45,oms:55,trash:70,stub:70,weather:40,clout:62,night:30,dad:60},
-  look:{shirt:'#4f8fb0',pants:'#2f3e57',skin:'#f1c7a5',hair:'#e8e6e0',hat:'none',hatc:'#ffffff',beard:'none'}},
+ {id:'brian',name:'Brian Carter',short:'Brian',nick:'The Boss',ht:66,wt:225,age:53,bio:'The unofficial boss of Tipton. Self-made, raised four kids, and still talks about his days as a star running back.',perks:['bigshot','selfmade','hsstar','parent','lifer'],
+  quirks:['boss','glory'],
+  base:{str:62,spd:56,sta:52,tgh:64,sIQ:56,oIQ:34,handy:30,oms:52,trash:58,stub:58,weather:40,clout:58,night:35,dad:50},
+  look:{shirt:'#1f2f5a',pants:'#b8a47a',skin:'#e0ac8a',hair:'#9c9c98',hat:'none',hatc:'#1f2f5a',beard:'none'}},
+ {id:'travis',name:'Travis Phifer',short:'Travis',nick:'Sensei',ht:70,wt:230,age:50,bio:'Owns Phifer’s Fitness and The South Pole, runs an insurance firm, and holds a black belt in karate.',perks:['bigshot','martial','fit','parent'],
+  quirks:['roundhouse'],
+  base:{str:58,spd:54,sta:52,tgh:60,sIQ:48,oIQ:45,handy:35,oms:48,trash:48,stub:55,weather:40,clout:45,night:35,dad:45},
+  look:{shirt:'#f4f4f0',pants:'#f4f4f0',skin:'#e0ac8a',hair:'#5b4332',hat:'none',hatc:'#222222',beard:'none'}},
+ {id:'addison',name:'Addison Sprinkle',short:'Addison',nick:'The Curveball',ht:71,wt:145,age:27,bio:'Had the nastiest curveball in town back in the day. Where he’s been since is anybody’s guess.',perks:['parkreg'],
+  quirks:['curveball','ghost'],
+  base:{str:42,spd:62,sta:54,tgh:48,sIQ:56,oIQ:22,handy:30,oms:32,trash:55,stub:45,weather:48,clout:22,night:45,dad:20},
+  look:{shirt:'#6b6b6b',pants:'#2f3e57',skin:'#f1c7a5',hair:'#5b4332',hat:'beanie',hatc:'#222222',beard:'none'}},
+ {id:'jordan',name:'Jordan Reeves',short:'Jordan',nick:'Still Chasing It',ht:72,wt:195,age:29,bio:'Always the best athlete in the gym. Tried rec league ball, tried boxing, and is still chasing the dream with a kid in tow.',perks:['boxer','parent','resourceful'],
+  quirks:['comeback'],
+  base:{str:60,spd:66,sta:62,tgh:56,sIQ:36,oIQ:26,handy:30,oms:40,trash:50,stub:56,weather:45,clout:30,night:40,dad:32},
+  look:{shirt:'#c0262d',pants:'#222222',skin:'#c68e65',hair:'#22191a',hat:'none',hatc:'#c0262d',beard:'none'}},
+ {id:'vittorio',name:'Mr. Vittorio',short:'Vittorio',nick:'Pop Quiz',ht:67,wt:260,age:60,bio:'Middle school tech, engineering and shop teacher. Runs the class strictly by the book.',perks:['shop','teacher'],
+  quirks:['popquiz'],
+  base:{str:62,spd:42,sta:52,tgh:70,sIQ:50,oIQ:34,handy:62,oms:50,trash:42,stub:52,weather:35,clout:40,night:30,dad:40},
+  look:{shirt:'#7a5a3a',pants:'#3b3b3b',skin:'#e0ac8a',hair:'none',hat:'none',hatc:'#333333',beard:'none'}},
+ {id:'adam',name:'Adam Moats',short:'Adam',nick:'The Government',ht:66,wt:225,age:40,bio:'Military veteran, former star wrestler, middle school wrestling coach and holder of weight room records.',perks:['wrestler','military','coach','fit','hsstar'],
+  quirks:['killer'],
+  base:{str:64,spd:52,sta:56,tgh:64,sIQ:50,oIQ:36,handy:40,oms:52,trash:45,stub:60,weather:52,clout:40,night:42,dad:38},
+  look:{shirt:'#4b5a2a',pants:'#3a3f2a',skin:'#f1c7a5',hair:'#5b4332',hat:'none',hatc:'#4b5a2a',beard:'none'}},
 ];
 
-const KEY='tiptonFightRoster.v2';
+const KEY='tiptonFightRoster.v3';
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
@@ -410,16 +427,23 @@ function sim(A,B,ar,rec){
       let a=R()<pa?0:1,nap=false;
       for(const i of[0,1])if(r>=2&&hasQ(P[i].f,'doze')&&R()<.025){a=1-i;nap=true}
       const d=1-a,p=P[a],q=P[d];
+      const glory=hasQ(p.f,'glory')?(r===1?1.15:r===3?.85:1):1, cb=hasQ(p.f,'comeback')&&r===3&&p.dmg<q.dmg;
+      if(cb&&!p.cbSaid){p.cbSaid=true;rec&&push({t:'note',w:a,x:`${nm(a)} is behind and knows it. Here comes the comeback.`})}
       let hit=(.56+(p.iq-q.iq)/480+(p.s.spd-q.s.spd)/650-q.s.dad/100*.1+p.crowd-(r===1?comp[a]:0))*p.cold;
+      hit+=(glory>1?.04:0)+(cb?.05:0)-(hasQ(q.f,'ghost')?.05:0);
       hit=clamp(hit*p.form,.15,.88);
       let dmg=0,t='miss',txt='';
       if(nap){dmg=(6+p.s.str*.06)*fat[a]*(.8+R()*.4);t='special';txt=pick([`${nm(d)} "rests the eyes" for just a second... ${nm(a)} gets a free one in.`,`${nm(d)} drifts off like it's the couch after supper. Free shot for ${nm(a)}.`])}
+      else if(hasQ(p.f,'boss')&&!p.bossUsed&&p.hp/p.max<.5){p.bossUsed=true;dmg=8+R()*5;t='special';txt=pick([`One of ${nm(a)}'s guys steps out of the crowd. ${nm(d)} never saw him coming.`,`${nm(a)} makes one phone call. Somebody shows up and handles it.`])}
+      else if(hasQ(p.f,'popquiz')&&!p.quizUsed&&r<=2&&R()<.06){p.quizUsed=true;dmg=(7+R()*5)*fat[a];t='special';txt=`${nm(a)} announces a pop quiz. ${nm(d)} freezes. Free shot.`}
+      else if(hasQ(p.f,'curveball')&&R()<.05){dmg=(6+R()*6)*fat[a];t='special';txt=pick([`${nm(a)} snaps off the curveball with ${ar.prop}. It breaks late and catches ${nm(d)} in the ribs.`,`${nm(a)} winds up from the stretch. Nasty break. ${nm(d)} had no chance.`])}
+      else if(hasQ(p.f,'roundhouse')&&R()<.07*p.s.oIQ/100){dmg=(9+R()*7)*fat[a];t='special';txt=pick([`Spinning back kick from ${nm(a)}! Black belt stuff.`,`${nm(a)} bows, then lands a roundhouse. ${nm(d)} did not bow back.`])}
       else if(R()<p.s.handy/100*.035*ar.handyX){dmg=(7+R()*7)*fat[a]*(hasQ(p.f,'oldschool')?1.15:1);t='special';
         txt=hasQ(p.f,'oldschool')&&R()<.4?`${nm(a)} grabs ${ar.prop}. Pre-2015 build. Knows exactly how it works.`:pick([`${nm(a)} grabs ${ar.prop} and knows exactly what to do with it.`,`${nm(a)} improvises with ${ar.prop}. Jack of all trades.`,`${nm(a)} sizes up the problem and fixes it with ${ar.prop}.`]);}
       else if(R()<p.s.oms/100*.04){dmg=(6+R()*6)*fat[a];t='special';txt=pick([`Old man strength! ${nm(a)} clinches and tosses ${nm(d)} like a feed sack.`,`${nm(a)} gets a grip and ${nm(d)} is going nowhere.`]);}
       else if(R()<hit){
-        dmg=(5+p.s.str*.06+(p.f.wt-q.f.wt)*.02+(p.f.ht-q.f.ht)*.12*(ar.reachX||1))*fat[a]*p.cold*p.form*(.4+R()*1.2);
-        t='hit';if(R()<.08){dmg*=2.2;t='crit';txt=pick([`${nm(a)} lands a clean one. The crowd groans.`,`Big right hand from ${nm(a)}!`,`${nm(a)} finds the chin.`])}
+        dmg=(5+p.s.str*.06+(p.f.wt-q.f.wt)*.02+(p.f.ht-q.f.ht)*.12*(ar.reachX||1))*fat[a]*p.cold*p.form*(.4+R()*1.2)*glory*(cb?1.25:1);
+        t='hit';if(R()<(hasQ(p.f,'killer')?.16:.08)){dmg*=2.2;t='crit';txt=pick([`${nm(a)} lands a clean one. The crowd groans.`,`Big right hand from ${nm(a)}!`,`${nm(a)} finds the chin.`])}
         dmg=Math.max(1.5,dmg);
       }
       if(dmg&&p.fired){dmg*=1.4;p.fired=false;if(!txt)txt=`${nm(a)}'s face goes red. That one had some temper on it.`}
@@ -783,11 +807,11 @@ $('reset').onclick=()=>{
 /* ---------- boot ---------- */
 const snap=()=>{};
 function start(d){
-  S={roster:(d?.v===2&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'gary',ar:d?.ar||'guffey'};
+  S={roster:(d?.v===3&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S&&{v:2,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.snapshot?.(()=>S&&{v:3,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
