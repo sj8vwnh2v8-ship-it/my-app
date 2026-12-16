@@ -229,6 +229,7 @@ footer{color:var(--dim);font-size:14px}
           <div><label for="eFt">Height (ft)</label><input id="eFt" type="number" min="4" max="7"></div>
           <div><label for="eIn">Height (in)</label><input id="eIn" type="number" min="0" max="11"></div>
           <div><label for="eWt">Weight (lb)</label><input id="eWt" type="number" min="90" max="400"></div>
+          <div><label for="eAge">Age</label><input id="eAge" type="number" min="10" max="100"></div>
         </div>
         <div style="margin-top:10px"><label for="eBio">Background</label><textarea id="eBio" maxlength="400"></textarea></div>
         <h3>Look</h3>
@@ -245,7 +246,7 @@ footer{color:var(--dim);font-size:14px}
         <div class="perks" id="eQuirks"></div>
         <h3>Background perks (these feed the stats)</h3>
         <div class="perks" id="ePerks"></div>
-        <h3>Stats: base + background = final</h3>
+        <h3>Stats: base + background + age (a) = final</h3>
         <div id="eStats"></div>
       </div>
     </div>
@@ -337,24 +338,25 @@ const DEFAULT=[
     - 6'3" 255: power, reach and health come from ht/wt directly.
     - Truck driver for life: high night-shift endurance and weather tolerance, average stamina (lots of sitting).
     - Fixes anything on a truck made before 2015: handiness maxed, 'Old-school mechanic' quirk.
+    - Age 55: speed -10, stamina -8, old man strength +12, stubbornness +5 (see ageMod).
     - Hothead: 'Hothead' quirk. Falls asleep on the couch: 'Rests his eyes' quirk. */
- {id:'kyle',name:'Kyle Dell',nick:'The Long Hauler',ht:75,wt:255,bio:'Truck driver for life. Can fix anything on a truck built before 2015. Known around town for the handlebar mustache and a short fuse.',perks:['trucker','mechanic','jack','parent','lifer','resourceful'],
+ {id:'kyle',name:'Kyle Dell',nick:'The Long Hauler',ht:75,wt:255,age:55,bio:'Truck driver for life. Can fix anything on a truck built before 2015. Known around town for the handlebar mustache and a short fuse.',perks:['trucker','mechanic','jack','parent','lifer','resourceful'],
   quirks:['stache','hothead','oldschool','doze'],
-  base:{str:66,spd:38,sta:48,tgh:70,sIQ:55,oIQ:22,handy:65,oms:64,trash:48,stub:66,weather:55,clout:45,night:55,dad:58},
+  base:{str:66,spd:46,sta:54,tgh:70,sIQ:55,oIQ:22,handy:65,oms:56,trash:48,stub:63,weather:55,clout:45,night:55,dad:58},
   look:{shirt:'#3d6b3a',pants:'#3a4a63',skin:'#e0ac8a',hair:'#6f6a66',hat:'trucker',hatc:'#c8102e',beard:'handlebar'}},
- {id:'gary',short:'Gary',name:'Grain Elevator Gary',nick:'The Auger',ht:75,wt:255,bio:'Ran the elevator through 30 harvests. Has thrown more 50-pound bags than anyone in the county.',perks:['farmer','lifer','hunter'],
+ {id:'gary',age:58,short:'Gary',name:'Grain Elevator Gary',nick:'The Auger',ht:75,wt:255,bio:'Ran the elevator through 30 harvests. Has thrown more 50-pound bags than anyone in the county.',perks:['farmer','lifer','hunter'],
   base:{str:70,spd:32,sta:55,tgh:68,sIQ:45,oIQ:25,handy:50,oms:72,trash:25,stub:60,weather:62,clout:40,night:35,dad:40},
   look:{shirt:'#b5562b',pants:'#2f3e57',skin:'#c68e65',hair:'#9c9c98',hat:'ball',hatc:'#2e5e3a',beard:'full'}},
- {id:'deb',short:'Deb',name:'Coach Deb',nick:'Two-a-Days',ht:66,wt:160,bio:'Twenty years running the wrestling room. Still demonstrates the single-leg on kids half her age.',perks:['coach','wrestler','teacher'],
+ {id:'deb',age:47,short:'Deb',name:'Coach Deb',nick:'Two-a-Days',ht:66,wt:160,bio:'Twenty years running the wrestling room. Still demonstrates the single-leg on kids half her age.',perks:['coach','wrestler','teacher'],
   base:{str:48,spd:62,sta:66,tgh:58,sIQ:50,oIQ:52,handy:30,oms:40,trash:62,stub:68,weather:40,clout:50,night:35,dad:55},
   look:{shirt:'#7a1f2b',pants:'#222222',skin:'#f1c7a5',hair:'#5b4332',hat:'none',hatc:'#7a1f2b',beard:'none'}},
- {id:'rick',short:'Rick',name:'Big Rick',nick:'Last Call',ht:73,wt:285,bio:'Pours concrete by day, holds down the end stool by night. Has never once left a fight early.',perks:['bar','construction'],
+ {id:'rick',age:41,short:'Rick',name:'Big Rick',nick:'Last Call',ht:73,wt:285,bio:'Pours concrete by day, holds down the end stool by night. Has never once left a fight early.',perks:['bar','construction'],
   base:{str:72,spd:28,sta:42,tgh:72,sIQ:55,oIQ:20,handy:45,oms:55,trash:60,stub:55,weather:45,clout:45,night:50,dad:30},
   look:{shirt:'#2b2b2b',pants:'#4a5b78',skin:'#e0ac8a',hair:'#22191a',hat:'none',hatc:'#333333',beard:'full'}},
- {id:'dale',short:'Dale',name:'Dale Jr.',nick:'Night Shift',ht:69,wt:185,bio:'Third shift at the plant, Golden Gloves as a teenager, deer camp every November.',perks:['factory','boxer','hunter'],
+ {id:'dale',age:33,short:'Dale',name:'Dale Jr.',nick:'Night Shift',ht:69,wt:185,bio:'Third shift at the plant, Golden Gloves as a teenager, deer camp every November.',perks:['factory','boxer','hunter'],
   base:{str:58,spd:64,sta:60,tgh:55,sIQ:55,oIQ:45,handy:40,oms:40,trash:40,stub:50,weather:45,clout:30,night:55,dad:35},
   look:{shirt:'#c8a23a',pants:'#3b3b3b',skin:'#9a6544',hair:'#22191a',hat:'beanie',hatc:'#e06a1b',beard:'stache'}},
- {id:'pam',short:'Pam',name:'Lunch Lady Pam',nick:'The Ladle',ht:64,wt:175,bio:'Fed three generations of Tipton kids. Knows every family, every grudge and every allergy.',perks:['parent','lifer','teacher'],
+ {id:'pam',age:60,short:'Pam',name:'Lunch Lady Pam',nick:'The Ladle',ht:64,wt:175,bio:'Fed three generations of Tipton kids. Knows every family, every grudge and every allergy.',perks:['parent','lifer','teacher'],
   base:{str:52,spd:50,sta:60,tgh:68,sIQ:60,oIQ:25,handy:45,oms:55,trash:70,stub:70,weather:40,clout:62,night:30,dad:60},
   look:{shirt:'#4f8fb0',pants:'#2f3e57',skin:'#f1c7a5',hair:'#e8e6e0',hat:'none',hatc:'#ffffff',beard:'none'}},
 ];
@@ -365,10 +367,16 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
 
 /* ---------- stats ---------- */
+// Age: past 35 each year costs speed and stamina and adds old man strength and stubbornness; under 35 the reverse.
+function ageMod(f){
+  const o=(+f.age||35)-35;
+  return o>0?{spd:-Math.round(o*.5),sta:-Math.round(o*.4),oms:Math.round(o*.6),stub:Math.round(o*.25)}
+            :{spd:Math.round(-o*.3),sta:Math.round(-o*.3),oms:Math.round(o*.5)};
+}
 function final(f){
-  const o={},br={};
-  for(const s of STATS){let v=+f.base?.[s.k]||0,add=0;for(const p of f.perks||[])add+=PERKS[p]?.b[s.k]||0;o[s.k]=clamp(v+add,0,100);br[s.k]=add}
-  return {v:o,add:br};
+  const o={},br={},ag=ageMod(f);
+  for(const s of STATS){let v=+f.base?.[s.k]||0,add=0;for(const p of f.perks||[])add+=PERKS[p]?.b[s.k]||0;o[s.k]=clamp(v+add+(ag[s.k]||0),0,100);br[s.k]=add}
+  return {v:o,add:br,age:ag};
 }
 function eff(f,ar){
   const s={...final(f).v};
@@ -610,7 +618,7 @@ function tape(A,B,ar){
   const row=(lab,va,vb,ta,tb,boost)=>{const mx=Math.max(va,vb,1);
     return `<div class="tb l ${va>=vb?'win':''}"><i style="width:${va/Math.max(mx,100)*80}%"></i>${ta}</div><div class="lab">${lab}${boost?`<em>${boost}</em>`:''}</div><div class="tb r ${vb>=va?'win':''}"><i style="width:${vb/Math.max(mx,100)*80}%"></i>${tb}</div>`};
   const ft=h=>`${Math.floor(h/12)}′${h%12}″`;
-  let h=`<div class="tv">${ft(A.ht)}</div><div class="lab">Height</div><div class="tv">${ft(B.ht)}</div><div class="tv">${A.wt} lb</div><div class="lab">Weight</div><div class="tv">${B.wt} lb</div>`;
+  let h=`<div class="tv">${ft(A.ht)}</div><div class="lab">Height</div><div class="tv">${ft(B.ht)}</div><div class="tv">${A.wt} lb</div><div class="lab">Weight</div><div class="tv">${B.wt} lb</div><div class="tv">${+A.age||35}</div><div class="lab">Age</div><div class="tv">${+B.age||35}</div>`;
   for(const g of[['core','Fighting'],['odd','The other stuff']]){
     h+=`<div class="sec">${g[1]}</div>`;
     for(const s of STATS.filter(s=>s.g===g[0])){const va=Math.round(ea.s[s.k]),vb=Math.round(eb.s[s.k]);h+=row(s.n,va,vb,va,vb,ar.mult[s.k]?`×${ar.mult[s.k]} here`:'')}
@@ -684,7 +692,7 @@ function renderRoster(){
     const fv=final(f).v;
     const tops=STATS.filter(s=>s.g==='odd').sort((a,b)=>fv[b.k]-fv[a.k]).slice(0,2).map(s=>`${s.n} <b>${fv[s.k]}</b>`).join(' · ');
     return `<div class="card fc"><div class="pic">${sprite(f)}</div><h3>${esc(f.name)}</h3><div class="nick">${esc(f.nick||'')}</div>
-<div style="font-size:14px">${Math.floor(f.ht/12)}′${f.ht%12}″ · ${f.wt} lb</div>
+<div style="font-size:14px">${Math.floor(f.ht/12)}′${f.ht%12}″ · ${f.wt} lb · age ${+f.age||35}</div>
 <p class="bio">${esc(f.bio||'')}</p><div class="chips">${(f.perks||[]).map(p=>`<span class="chip">${esc(PERKS[p]?.n||p)}</span>`).join('')}${(f.quirks||[]).filter(q=>QUIRKS[q]).map(q=>`<span class="chip q" title="${esc(QUIRKS[q].d)}">${esc(QUIRKS[q].n)}</span>`).join('')}</div>
 <div class="tops">${tops}</div>
 <div class="btns"><button data-ed="${esc(f.id)}">Edit</button><button class="br" data-ca="${esc(f.id)}">Red corner</button><button class="bb" data-cb="${esc(f.id)}">Blue corner</button></div></div>`}).join('')
@@ -715,7 +723,7 @@ $('eStats').innerHTML=STATS.map(s=>`<div class="sl"><label for="s_${s.k}">${s.n}
 function openEd(id){
   const f=id?byId(id):{id:null,name:'',nick:'',ht:70,wt:190,bio:'',perks:[],base:blank(),look:{shirt:'#2c5aa0',pants:'#333333',skin:'#e0ac8a',hair:'#5b4332',hat:'none',hatc:'#c8102e',beard:'none'}};
   ed=JSON.parse(JSON.stringify(f));
-  $('eName').value=ed.name;$('eNick').value=ed.nick||'';$('eFt').value=Math.floor(ed.ht/12);$('eIn').value=ed.ht%12;$('eWt').value=ed.wt;$('eBio').value=ed.bio||'';
+  $('eName').value=ed.name;$('eNick').value=ed.nick||'';$('eFt').value=Math.floor(ed.ht/12);$('eIn').value=ed.ht%12;$('eWt').value=ed.wt;$('eAge').value=ed.age||35;$('eBio').value=ed.bio||'';
   const L=ed.look;$('eShirt').value=L.shirt;$('ePants').value=L.pants;$('eSkin').value=L.skin;$('eHair').value=L.hair;$('eHat').value=L.hat;$('eHatc').value=L.hatc;$('eBeard').value=L.beard;
   for(const k in PERKS)$('p_'+k).checked=ed.perks.includes(k);
   for(const k in QUIRKS)$('q_'+k).checked=(ed.quirks||[]).includes(k);
@@ -725,13 +733,13 @@ function openEd(id){
 }
 function readEd(){
   ed.name=$('eName').value.trim();ed.nick=$('eNick').value.trim();
-  ed.ht=clamp((+$('eFt').value||5)*12+(+$('eIn').value||0),54,90);ed.wt=clamp(+$('eWt').value||180,90,400);ed.bio=$('eBio').value.trim();
+  ed.ht=clamp((+$('eFt').value||5)*12+(+$('eIn').value||0),54,90);ed.wt=clamp(+$('eWt').value||180,90,400);ed.age=clamp(+$('eAge').value||35,10,100);ed.bio=$('eBio').value.trim();
   ed.look={shirt:$('eShirt').value,pants:$('ePants').value,skin:$('eSkin').value,hair:$('eHair').value,hat:$('eHat').value,hatc:$('eHatc').value,beard:$('eBeard').value};
   ed.perks=Object.keys(PERKS).filter(k=>$('p_'+k).checked);
   ed.quirks=Object.keys(QUIRKS).filter(k=>$('q_'+k).checked);
   for(const s of STATS)ed.base[s.k]=+$('s_'+s.k).value;
   const F=final(ed);
-  for(const s of STATS)$('o_'+s.k).innerHTML=`${ed.base[s.k]}${F.add[s.k]?` +${F.add[s.k]}`:''} → <b>${F.v[s.k]}</b>`;
+  for(const s of STATS){const g=F.age[s.k]||0;$('o_'+s.k).innerHTML=`${ed.base[s.k]}${F.add[s.k]?` +${F.add[s.k]}`:''}${g?` <span title="age">${g>0?'+':'−'}${Math.abs(g)}a</span>`:''} → <b>${F.v[s.k]}</b>`}
   $('pv').innerHTML=sprite(ed);
 }
 $('edForm').addEventListener('input',readEd);$('edForm').addEventListener('change',readEd);
