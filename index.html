@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tipton Fight Night</title>
-<meta name="claude:search" content="A small-town fighting game where hometown characters square off using real stats and odd ones like handiness, old man strength and trash talk. Pick a red corner and blue corner fighter and an arena around a small Indiana town, such as a garage, the courthouse lawn, the high school gym or a cornfield in January, check the tale of the tape and odds, then watch an animated arcade-style fight with a play-by-play. Fighters are built from their backgrounds and can be edited or added.">
+<meta name="claude:search" content="A small-town arcade fighting game where hometown characters square off using real stats, one specialty each, and odd stats like handiness, small-town clout and trash talk. Pick two fighters and an arena around a small Indiana town, watch a VS splash and an animated fight with random arena events and rivalries, or run a full 16-fighter championship bracket with win-loss standings. Fighters can be edited or added, and two secret fighters unlock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -137,6 +137,46 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 textarea{min-height:90px;resize:vertical}
 .share textarea{font-size:13px;font-family:ui-monospace,monospace}
 footer{color:var(--dim);font-size:14px}
+.vs{position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:12px;background:linear-gradient(100deg,#b3261e 0 49.5%,#000 49.5% 50.5%,#1d5fb8 50.5%);color:#fff}
+.vs[hidden]{display:none}
+.vs .side{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.vs .side svg{height:clamp(100px,24vw,220px);width:auto}
+.vs .r svg{transform:scaleX(-1)}
+.vs b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(15px,2.8vw,28px);line-height:1.05;text-shadow:2px 2px 0 #000}
+.vs .nk{color:var(--hp);font-weight:700;font-size:clamp(13px,1.6vw,17px)}
+.vs .q{font-size:clamp(13px,1.5vw,16px);font-style:italic;max-width:28ch}
+.vs .mid{font-family:Bungee,Impact,sans-serif;font-size:clamp(34px,7vw,76px);text-shadow:4px 4px 0 #000;text-align:center;line-height:1}
+.vs .mid small{display:block;font-size:clamp(12px,1.4vw,15px);margin-top:8px;font-family:Barlow,sans-serif;font-weight:700;text-shadow:none;max-width:16ch}
+.vs .mid em{display:block;font-style:normal;color:var(--hp);font-size:clamp(13px,1.6vw,18px);margin-top:6px}
+.vs .l{animation:inL .4s ease-out}.vs .r{animation:inR .4s ease-out}
+@keyframes inL{from{transform:translateX(-40%);opacity:0}}@keyframes inR{from{transform:translateX(40%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.vs .l,.vs .r{animation:none}}
+@media(max-width:600px){.vs .q{display:none}.vs .side svg{height:96px}.vs{padding:8px 6px}}
+.ovr{display:inline-block;font-family:Bungee,Impact,sans-serif;background:var(--hp);color:#1d1411;border-radius:6px;padding:0 6px;font-size:14px;margin-right:6px}
+.fc .meta{font-size:14px;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--dim)}
+.fc .meta b{color:var(--ink)}
+.fc.locked{align-content:center;justify-items:center;text-align:center;min-height:200px;border-style:dashed}
+.fc.locked .pic{font-family:Bungee,Impact,sans-serif;font-size:64px;color:var(--line);align-items:center;grid-row:auto}
+.log p.ev{border-color:var(--hp);color:var(--hp)}
+#recapBox{margin-top:10px;font-size:14px;min-height:140px}
+.cup{background:#123c8c}
+.cup .sample{color:#cfe2ff}
+.bracket{display:flex;gap:14px;overflow-x:auto;padding:4px 0 10px}
+.col{flex:0 0 200px;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.col h3{font-size:14px;color:#cfe2ff;margin-bottom:2px}
+.m{background:#0d2a63;border:2px solid #2a56a8;border-radius:10px;padding:6px 10px;font-size:15px}
+.m.nx{border-color:var(--hp)}
+.m div{display:flex;justify-content:space-between;gap:6px;color:#9fb6dd}
+.m div.w{color:#fff;font-weight:700}
+.m small{display:block;color:#9fb6dd;font-size:13px}
+.champ{display:flex;align-items:flex-end;gap:16px;background:#0d2a63;border:3px solid var(--hp);border-radius:14px;padding:12px 16px;margin:6px 0 14px}
+.champ svg{height:130px;width:auto}
+.champ b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(20px,3.5vw,32px);display:block;line-height:1.05}
+.stand{display:grid;gap:4px}
+.srow{display:grid;grid-template-columns:2.2em minmax(0,1fr) 4.5em 3.5em 4em;gap:8px;align-items:center;background:var(--panel);border-radius:8px;padding:8px 12px;font-size:15px}
+.srow.h{background:none;color:var(--dim);font-size:13px;padding-block:0}
+.srow span:nth-child(n+3){text-align:right}
+.srow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -158,6 +198,7 @@ footer{color:var(--dim);font-size:14px}
     <div class="ftr f0" id="f0"></div><div class="ftr f1" id="f1"></div>
     <div class="banner" id="banner"></div>
     <div class="caption" id="cap"></div>
+    <div class="vs" id="vs" hidden></div>
   </div>
   <div class="pick">
     <div class="a"><label for="selA">Red corner</label><select id="selA"></select></div>
@@ -168,8 +209,10 @@ footer{color:var(--dim);font-size:14px}
     <button class="go" id="fight">Fight</button>
     <button id="skip" disabled>Skip to the end</button>
     <button id="sim100">Run it 100 times</button>
+    <button id="recap" hidden>Copy fight recap</button>
     <span class="note" id="tally"></span>
   </div>
+  <textarea id="recapBox" aria-label="Fight recap" hidden readonly></textarea>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap two">
@@ -184,6 +227,27 @@ footer{color:var(--dim);font-size:14px}
     <h2>Play-by-play</h2>
     <div class="log" id="log"><p class="empty">Hit Fight and the call will show up here.</p></div>
   </div>
+</div></section>
+
+<section class="band cup"><div class="wrap">
+  <h2>Tipton County Championship</h2>
+  <p class="sample" id="cupInfo"></p>
+  <div id="champ"></div>
+  <div class="acts">
+    <button class="go" id="cupFight">Fight next match</button>
+    <button id="cupSim">Sim next match</button>
+    <button id="cupSimAll">Sim the rest</button>
+    <button id="cupNew">New championship</button>
+  </div>
+  <div class="bracket" id="bracket"></div>
+  <p class="sample" id="champs" style="margin-top:12px"></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Standings</h2>
+  <p class="sample">Every fight you watch and every championship match counts. "Run it 100 times" doesn't.</p>
+  <div class="stand" id="stand"></div>
+  <div class="acts"><button id="recReset">Reset records</button></div>
 </div></section>
 
 <section class="band" style="background:#26190f"><div class="wrap">
@@ -231,7 +295,11 @@ footer{color:var(--dim);font-size:14px}
           <div><label for="eWt">Weight (lb)</label><input id="eWt" type="number" min="90" max="400"></div>
           <div><label for="eAge">Age</label><input id="eAge" type="number" min="10" max="100"></div>
         </div>
-        <div style="margin-top:10px"><label for="eBio">Background</label><textarea id="eBio" maxlength="400"></textarea></div>
+        <div style="margin-top:10px"><label for="eBio">Background</label><textarea id="eBio" maxlength="600"></textarea></div>
+        <div class="grid2" style="margin-top:10px">
+          <div><label for="eTaunt">Pre-fight line</label><input id="eTaunt" maxlength="90"></div>
+          <div><label for="eSig">Specialty stat</label><select id="eSig"></select></div>
+        </div>
         <h3>Look</h3>
         <div class="grid2">
           <div><label for="eShirt">Shirt</label><input id="eShirt" type="color"></div>
@@ -249,6 +317,7 @@ footer{color:var(--dim);font-size:14px}
         <h3>Background perks (these feed the stats)</h3>
         <div class="perks" id="ePerks"></div>
         <h3>Stats: base + background + age (a) = final</h3>
+        <p class="sample" style="margin:0 0 8px">Anything above 55 gets squeezed unless it’s the fighter’s specialty, which is always 90 or higher.</p>
         <div id="eStats"></div>
       </div>
     </div>
@@ -279,7 +348,7 @@ const STATS=[
  {k:'weather',n:'Weather tolerance',g:'odd',d:'Cold outdoor arenas sap everyone else.'},
  {k:'clout',n:'Small-town clout',g:'odd',d:'Knows everybody. Crowd support and friendly judges.'},
  {k:'night',n:'Night-shift endurance',g:'odd',d:'Fresher late in the fight, especially at 2 a.m.'},
- {k:'dad',n:'Dad reflexes',g:'odd',d:'The arm that shoots out at a red light. Blocks and slips punches.'},
+ {k:'dad',n:'Parent reflexes',g:'odd',d:'The arm that shoots out at a red light. Blocks and slips punches.'},
 ];
 const SN=Object.fromEntries(STATS.map(s=>[s.k,s.n]));
 
@@ -340,6 +409,8 @@ Object.assign(QUIRKS,{
  smoke:{n:'Smoke break',d:'Once per fight, when hurting, steps out for a cigarette and comes back with more health.'},
  redpen:{n:'Red pen',d:'Grades everything. Judges’ scorecards lean their way in a decision.'},
  office:{n:'Principal’s office',d:'Once per fight, sends the opponent to the office. They freeze and eat a free shot.'},
+ chant:{n:'Student section',d:'The student section follows him everywhere: crowd support in every arena.'},
+ greased:{n:'Greased',d:'Nearly impossible to get a grip on. Opponents have 10% less accuracy.'},
  killer:{n:'Military trained',d:'Double the chance to land a clean, fight-changing shot.'},
 });
 const hasQ=(f,q)=>(f.quirks||[]).includes(q);
@@ -349,7 +420,7 @@ const ARENAS=[
  {id:'guffey',n:"Guffey's Garage",d:'Lifts, air hoses and a pegboard full of tools. Anyone who knows what a torque wrench is has a real edge in here.',mult:{handy:1.3,str:1.05},fav:['mechanic','trucker','construction','jack'],handyX:1.8,prop:'a torque wrench',cold:0,crowd:0},
  {id:'courthouse',n:'Courthouse lawn',d:'Right on the square under the clock tower, with half of downtown watching from the sidewalk. Everybody knows everybody here.',mult:{clout:1.3,stub:1.1,trash:1.05},fav:['prosecutor','legend','bigshot','lifer','teacher','coach'],handyX:.8,prop:'a folding lawn chair',cold:.2,crowd:.8},
  {id:'inferno',n:'The Inferno',d:'The Blue Devil gym, packed to the rafters. A ref, mats and a student section that never sits down. Organized fight IQ counts here.',mult:{oIQ:1.25,spd:1.05,sta:1.05},fav:['principal','legend','hsstar','martial','wrestler','coach','boxer','teacher'],handyX:.6,prop:'a folding chair from the scorer’s table',cold:0,crowd:1,org:true},
- {id:'dollar',n:'Dollar store parking lot',d:'Cracked asphalt, runaway carts and a parked pickup with the engine running. Street smarts and dad reflexes rule this lot.',mult:{sIQ:1.2,trash:1.15,dad:1.15},fav:['parkreg','parent','bar','resourceful'],handyX:1.3,prop:'a runaway shopping cart',cold:.3,crowd:.2},
+ {id:'dollar',n:'Dollar store parking lot',d:'Cracked asphalt, runaway carts and a parked pickup with the engine running. Street smarts and parent reflexes rule this lot.',mult:{sIQ:1.2,trash:1.15,dad:1.15},fav:['parkreg','parent','bar','resourceful'],handyX:1.3,prop:'a runaway shopping cart',cold:.3,crowd:.2},
  {id:'junction',n:'The Junction',d:'Open until 3 a.m., and this fight starts at 2:45. Whoever is still wide awake has the edge.',mult:{night:1.35,sIQ:1.15,tgh:1.05},fav:['bartender','trucker','factory','bar'],handyX:1,prop:'a bar stool',cold:0,crowd:.4},
  {id:'wheelies',n:'Wheelies',d:'A downtown bar with a room full of opinions. Trash talk carries and the regulars pick sides fast.',mult:{trash:1.3,clout:1.15,sIQ:1.05},fav:['bartender','bar','lifer'],handyX:1,prop:'a pool cue',cold:0,crowd:.6},
  {id:'field',n:'Cornfield in January',d:'Frozen stubble out on a county road, wind out of the northwest. Anyone soft on weather loses power and accuracy.',mult:{weather:1.4,oms:1.15,tgh:1.05},fav:['farmer','hunter'],handyX:.8,prop:'a loose fence post',cold:1,crowd:0},
@@ -362,78 +433,113 @@ const AR=Object.fromEntries(ARENAS.map(a=>[a.id,a]));
 
 const SKIN=[['Light','#f1c7a5'],['Fair','#e0ac8a'],['Tan','#c68e65'],['Brown','#9a6544'],['Dark','#6b4630']];
 const HAIR=[['Bald','none'],['Gray','#9c9c98'],['White','#e8e6e0'],['Brown','#5b4332'],['Black','#22191a'],['Blond','#d6b46a'],['Red','#a4452a'],['Salt and pepper','#6f6a66']];
-const HATS=[['None','none'],['Trucker cap','trucker'],['Ball cap','ball'],['Cowboy hat','cowboy'],['Beanie','beanie']];
+const HATS=[['None','none'],['Trucker cap','trucker'],['Ball cap','ball'],['Cowboy hat','cowboy'],['Beanie','beanie'],['Horns','horns']];
 const BEARDS=[['None','none'],['Mustache','stache'],['Handlebar mustache','handlebar'],['Goatee','goatee'],['Full beard','full']];
 
 const blank=()=>Object.fromEntries(STATS.map(s=>[s.k,40]));
 const DEFAULT=[
- {id:'kyle',name:'Kyle Dell',nick:'The Long Hauler',ht:75,wt:255,age:55,bio:'Thirty-plus years behind the wheel, and he can rebuild a diesel with a ratchet and pure spite — as long as it was built before 2015. After that it’s “all computers now.” Famous handlebar, famously short fuse, and famously asleep on the couch by the second commercial. Only drinks with his son and the boys, so if Kyle’s at the bar, it’s a special occasion.',perks:['trucker','mechanic','jack','parent','lifer','resourceful'],
+ {id:'kyle',sig:'handy',taunt:'If it was built before 2015, I can fix it. That includes your face.',name:'Kyle Dell',nick:'The Long Hauler',ht:75,wt:255,age:55,bio:'Thirty-plus years behind the wheel, and he can rebuild a diesel with a ratchet and pure spite — as long as it was built before 2015. After that it’s “all computers now.” Famous handlebar, famously short fuse, and famously asleep on the couch by the second commercial. Only drinks with his son and the boys, so if Kyle’s at the bar, it’s a special occasion.',perks:['trucker','mechanic','jack','parent','lifer','resourceful'],
   quirks:['stache','hothead','oldschool','doze'],
   base:{str:66,spd:46,sta:54,tgh:70,sIQ:55,oIQ:22,handy:65,oms:56,trash:48,stub:63,weather:55,clout:45,night:55,dad:58},
   look:{shirt:'#3d6b3a',pants:'#3a4a63',skin:'#e0ac8a',hair:'#6f6a66',hat:'trucker',hatc:'#c8102e',beard:'handlebar'}},
- {id:'brian',name:'Brian Carter',short:'Brian',nick:'The Boss',ht:66,wt:225,age:53,bio:'Tipton’s unofficial godfather. Nobody can prove anything, but everybody’s pretty sure he could make a problem disappear. Raised four kids, sits at the top of the Tipton food chain, and still can’t get through a holiday without bringing up the state title that got away.',perks:['bigshot','selfmade','hsstar','parent','lifer'],
+ {id:'brian',sig:'clout',taunt:'I know people. And my people know where you live.',name:'Brian Carter',short:'Brian',nick:'The Boss',ht:66,wt:225,age:53,bio:'Tipton’s unofficial godfather. Nobody can prove anything, but everybody’s pretty sure he could make a problem disappear. Raised four kids, sits at the top of the Tipton food chain, and still can’t get through a holiday without bringing up the state title that got away.',perks:['bigshot','selfmade','hsstar','parent','lifer'],
   quirks:['boss','glory'],
   base:{str:62,spd:56,sta:52,tgh:64,sIQ:56,oIQ:34,handy:30,oms:52,trash:58,stub:58,weather:40,clout:58,night:35,dad:50},
   look:{shirt:'#1f2f5a',pants:'#b8a47a',skin:'#e0ac8a',hair:'#9c9c98',hat:'none',hatc:'#1f2f5a',beard:'none'}},
- {id:'travis',name:'Travis Phifer',short:'Travis',nick:'Sensei',ht:70,wt:230,age:50,bio:'Owns the gym, owns The South Pole, and will sell you an insurance policy on your way out of both. Black belt in karate, so every handshake is a little bit of a threat. Busiest man in Tipton County.',perks:['bigshot','martial','fit','parent'],
+ {id:'travis',sig:'clout',taunt:'First lesson’s free. The second one costs a premium.',name:'Travis Phifer',short:'Travis',nick:'Sensei',ht:70,wt:230,age:50,bio:'Owns the gym, owns The South Pole, and will sell you an insurance policy on your way out of both. Black belt in karate, so every handshake is a little bit of a threat. Busiest man in Tipton County.',perks:['bigshot','martial','fit','parent'],
   quirks:['roundhouse'],
   base:{str:58,spd:54,sta:52,tgh:60,sIQ:48,oIQ:45,handy:35,oms:48,trash:48,stub:55,weather:40,clout:45,night:35,dad:45},
   look:{shirt:'#f4f4f0',pants:'#f4f4f0',skin:'#e0ac8a',hair:'#5b4332',hat:'none',hatc:'#222222',beard:'none'}},
- {id:'addison',name:'Addison Sprinkle',short:'Addison',nick:'The Curveball',ht:71,wt:145,age:27,bio:'The Plug. If you needed something back in the day, you went to the park and found Addison. Coasted through school doing absolutely nothing except throwing the nastiest curveball in the county. Then one day he just vanished. Sightings are reported, never confirmed.',perks:['parkreg'],
+ {id:'addison',sig:'sIQ',taunt:'You know where to find me. Actually, you don’t.',name:'Addison Sprinkle',short:'Addison',nick:'The Curveball',ht:71,wt:145,age:27,bio:'The Plug. If you needed something back in the day, you went to the park and found Addison. Coasted through school doing absolutely nothing except throwing the nastiest curveball in the county. Then one day he just vanished. Sightings are reported, never confirmed.',perks:['parkreg'],
   quirks:['curveball','ghost'],
   base:{str:42,spd:62,sta:54,tgh:48,sIQ:56,oIQ:22,handy:30,oms:32,trash:55,stub:45,weather:48,clout:22,night:45,dad:20},
   look:{shirt:'#6b6b6b',pants:'#2f3e57',skin:'#f1c7a5',hair:'#5b4332',hat:'beanie',hatc:'#222222',beard:'none'}},
- {id:'jordan',name:'Jordan Reeves',short:'Jordan',nick:'Still Chasing It',ht:72,wt:195,age:29,bio:'The best pure athlete Tipton ever produced who never suited up for a single high school game, because the report card had other plans. Rec league hoops, a boxing phase and at least three “this is the year” comebacks. Still chasing the dream, now with a kid riding shotgun.',perks:['boxer','inelig','parent'],
+ {id:'jordan',sig:'spd',taunt:'This is the year. For real this time.',name:'Jordan Reeves',short:'Jordan',nick:'Still Chasing It',ht:72,wt:195,age:29,bio:'The best pure athlete Tipton ever produced who never suited up for a single high school game, because the report card had other plans. Rec league hoops, a boxing phase and at least three “this is the year” comebacks. Still chasing the dream, now with a kid riding shotgun.',perks:['boxer','inelig','parent'],
   quirks:['comeback'],
-  base:{str:58,spd:62,sta:62,tgh:60,sIQ:40,oIQ:30,handy:30,oms:40,trash:50,stub:56,weather:45,clout:30,night:40,dad:32},
+  base:{str:52,spd:62,sta:56,tgh:52,sIQ:40,oIQ:30,handy:30,oms:40,trash:50,stub:56,weather:45,clout:30,night:40,dad:32},
   look:{shirt:'#c0262d',pants:'#222222',skin:'#c68e65',hair:'#22191a',hat:'none',hatc:'#c0262d',beard:'none'}},
- {id:'vittorio',name:'Mr. Vittorio',short:'Vittorio',nick:'Pop Quiz',ht:67,wt:260,age:60,bio:'Ran the middle school computer lab like a prison yard: zero fun, zero exceptions. Every student’s face was photographed on his iPad, and nobody ever got told why.',perks:['comp','teacher'],
+ {id:'vittorio',taunt:'Phones away. Eyes up here. This will be on the test.',name:'Mr. Vittorio',short:'Vittorio',nick:'Pop Quiz',ht:67,wt:260,age:60,bio:'Ran the middle school computer lab like a prison yard: zero fun, zero exceptions. Every student’s face was photographed on his iPad, and nobody ever got told why.',perks:['comp','teacher'],
   quirks:['popquiz'],
   base:{str:62,spd:42,sta:52,tgh:70,sIQ:50,oIQ:38,handy:42,oms:50,trash:42,stub:52,weather:35,clout:40,night:30,dad:40},
   look:{shirt:'#7a5a3a',pants:'#3b3b3b',skin:'#e0ac8a',hair:'none',hat:'none',hatc:'#333333',beard:'none'}},
- {id:'adam',name:'Adam Moats',short:'Adam',nick:'The Government',ht:66,wt:225,age:40,bio:'Officially: military veteran, middle school wrestling coach, weight room record holder. Unofficially: a government-trained killer who runs youth wrestling practice. Was a lock for state until he got hurt in practice, and he’s been taking it out on barbells ever since.',perks:['wrestler','military','coach','fit','hsstar'],
+ {id:'adam',sig:'str',taunt:'I don’t do warm-ups.',name:'Adam Moats',short:'Adam',nick:'The Government',ht:66,wt:225,age:40,bio:'Officially: military veteran, middle school wrestling coach, weight room record holder. Unofficially: a government-trained killer who runs youth wrestling practice. Was a lock for state until he got hurt in practice, and he’s been taking it out on barbells ever since.',perks:['wrestler','military','coach','fit','hsstar'],
   quirks:['killer'],
   base:{str:64,spd:52,sta:56,tgh:64,sIQ:50,oIQ:36,handy:40,oms:52,trash:45,stub:60,weather:52,clout:40,night:42,dad:38},
   look:{shirt:'#4b5a2a',pants:'#3a3f2a',skin:'#f1c7a5',hair:'#5b4332',hat:'none',hatc:'#4b5a2a',beard:'none'}},
- {id:'leland',name:'Leland Watkins',short:'Leland',nick:'Ctrl+Z',ht:64,wt:100,age:26,bio:'Five-foot-four, a hundred pounds, and every ounce of it pure nerd. Builds his own PCs, and his glasses are permanently lit up by RGB lighting. Has never lost a fight online.',perks:['nerd'],
+ {id:'leland',taunt:'I’ve beaten you a thousand times. Online.',name:'Leland Watkins',short:'Leland',nick:'Ctrl+Z',ht:64,wt:100,age:26,bio:'Five-foot-four, a hundred pounds, and every ounce of it pure nerd. Builds his own PCs, and his glasses are permanently lit up by RGB lighting. Has never lost a fight online.',perks:['nerd'],
   quirks:['ctrlz'],
   base:{str:20,spd:56,sta:42,tgh:30,sIQ:42,oIQ:36,handy:48,oms:18,trash:45,stub:52,weather:25,clout:20,night:50,dad:30},
   look:{shirt:'#3b6ea5',pants:'#4a4a4a',skin:'#f1c7a5',hair:'#5b4332',hs:'short',glasses:true,hat:'none',hatc:'#333333',beard:'none'}},
- {id:'richie',name:'Pizza King Richie',short:'Richie',nick:'Extra Cheese',ht:67,wt:170,age:55,bio:'Started at Pizza King folding boxes as a teenager and never left. Now he runs the whole operation. Wife, kid and a lifetime supply of breadsticks. Knows your order before you walk in.',perks:['pizza','parent','lifer'],
+ {id:'richie',taunt:'Pickup or delivery? Either way, you’re getting boxed.',name:'Pizza King Richie',short:'Richie',nick:'Extra Cheese',ht:67,wt:170,age:55,bio:'Started at Pizza King folding boxes as a teenager and never left. Now he runs the whole operation. Wife, kid and a lifetime supply of breadsticks. Knows your order before you walk in.',perks:['pizza','parent','lifer'],
   quirks:['pizzathrow'],
   base:{str:55,spd:52,sta:52,tgh:60,sIQ:54,oIQ:25,handy:42,oms:46,trash:45,stub:58,weather:42,clout:38,night:45,dad:48},
   look:{shirt:'#c0262d',pants:'#2b2b2b',skin:'#e0ac8a',hair:'#22191a',hs:'short',hat:'ball',hatc:'#c0262d',beard:'stache'}},
- {id:'nicholas',name:'Nicholas Overdorf',short:'Nicholas',nick:'Happy Hour',ht:74,wt:195,age:26,bio:'Started drinking at 12 and hasn’t taken a day off since. Skipped every high school sport because practice conflicted with the party, and he’s still a halfway decent athlete anyway. Not great, not bad, just decent, which honestly is impressive given the circumstances.',perks:['bar'],
+ {id:'nicholas',taunt:'I’m three beers in. This is when I’m at my best.',name:'Nicholas Overdorf',short:'Nicholas',nick:'Happy Hour',ht:74,wt:195,age:26,bio:'Started drinking at 12 and hasn’t taken a day off since. Skipped every high school sport because practice conflicted with the party, and he’s still a halfway decent athlete anyway. Not great, not bad, just decent, which honestly is impressive given the circumstances.',perks:['bar'],
   quirks:['liquid'],
   base:{str:54,spd:54,sta:44,tgh:58,sIQ:48,oIQ:25,handy:35,oms:36,trash:55,stub:55,weather:50,clout:35,night:58,dad:20},
   look:{shirt:'#2f5a8a',pants:'#3a4a63',skin:'#f1c7a5',hair:'#5b4332',hs:'short',hat:'ball',hatc:'#222222',beard:'full'}},
- {id:'kenny',name:'Kenny Day',short:'Kenny',nick:'The Tipton Legend',ht:74,wt:245,age:68,bio:'Coached every sport the high school offers, and a couple it doesn’t. Great golfer, basketball junkie, and the only man who gets a standing ovation at the Pork Festival just for walking in. Retired, but the whistle never really comes off.',perks:['legend','coach','golfer'],
+ {id:'kenny',sig:'oIQ',taunt:'I’ve coached better than you. I coached your dad.',name:'Kenny Day',short:'Kenny',nick:'The Tipton Legend',ht:74,wt:245,age:68,bio:'Coached every sport the high school offers, and a couple it doesn’t. Great golfer, basketball junkie, and the only man who gets a standing ovation at the Pork Festival just for walking in. Retired, but the whistle never really comes off.',perks:['legend','coach','golfer'],
   quirks:['seenit'],
   base:{str:58,spd:50,sta:54,tgh:62,sIQ:55,oIQ:52,handy:40,oms:48,trash:50,stub:58,weather:50,clout:52,night:35,dad:50},
   look:{shirt:'#123c8c',pants:'#b8a47a',skin:'#f1c7a5',hair:'#e8e6e0',hs:'short',hat:'ball',hatc:'#123c8c',beard:'none'}},
- {id:'weaver',name:'Mrs. Weaver',short:'Mrs. Weaver',nick:'Everybody’s Favorite',ht:63,wt:140,age:65,bio:'The greatest third grade teacher in Tipton history. Nobody remembers a single thing she taught them, and every one of them would still take a bullet for her.',perks:['teacher','lifer'],
+ {id:'weaver',sig:'dad',taunt:'I’m not mad. I’m just disappointed.',name:'Mrs. Weaver',short:'Mrs. Weaver',nick:'Everybody’s Favorite',ht:63,wt:140,age:65,bio:'The greatest third grade teacher in Tipton history. Nobody remembers a single thing she taught them, and every one of them would still take a bullet for her.',perks:['teacher','lifer'],
   quirks:['favorite'],
   base:{str:34,spd:52,sta:54,tgh:48,sIQ:46,oIQ:32,handy:35,oms:38,trash:30,stub:62,weather:40,clout:50,night:30,dad:58},
   look:{shirt:'#a64d79',pants:'#3b3b3b',skin:'#f1c7a5',hair:'#9c9c98',hs:'bun',glasses:true,hat:'none',hatc:'#333333',beard:'none'}},
- {id:'jay',name:'Jay Rich',short:'Jay',nick:'Plea Deal',ht:72,wt:215,age:50,bio:'Tipton County prosecutor and the best friend a defendant ever had. He’ll drop the charges, reduce the charges or lose the charges, anything to avoid one more form. Nobody likes him, and nobody can figure out how he keeps the job.',perks:['prosecutor'],
+ {id:'jay',taunt:'Relax. I go easy on everybody.',name:'Jay Rich',short:'Jay',nick:'Plea Deal',ht:72,wt:215,age:50,bio:'Tipton County prosecutor and the best friend a defendant ever had. He’ll drop the charges, reduce the charges or lose the charges, anything to avoid one more form. Nobody likes him, and nobody can figure out how he keeps the job.',perks:['prosecutor'],
   quirks:['plea'],
   base:{str:56,spd:50,sta:50,tgh:56,sIQ:50,oIQ:44,handy:25,oms:44,trash:58,stub:50,weather:35,clout:42,night:35,dad:40},
   look:{shirt:'#2b2f3a',pants:'#2b2f3a',skin:'#f1c7a5',hair:'#5b4332',hs:'short',hat:'none',hatc:'#333333',beard:'none'}},
- {id:'dena',name:'Dena Murray',short:'Dena',nick:'Last Call',ht:64,wt:200,age:57,bio:'Has worked the bar at The Junction longer than some of the regulars have been alive. Pours heavy, takes a smoke break every eleven minutes, and has heard every story in town at least twice.',perks:['bartender'],
+ {id:'dena',sig:'night',taunt:'You’re cut off.',name:'Dena Murray',short:'Dena',nick:'Last Call',ht:64,wt:200,age:57,bio:'Has worked the bar at The Junction longer than some of the regulars have been alive. Pours heavy, takes a smoke break every eleven minutes, and has heard every story in town at least twice.',perks:['bartender'],
   quirks:['smoke'],
   base:{str:56,spd:42,sta:42,tgh:66,sIQ:62,oIQ:20,handy:40,oms:46,trash:58,stub:60,weather:45,clout:42,night:50,dad:45},
   look:{shirt:'#1f1f1f',pants:'#3a4a63',skin:'#f1c7a5',hair:'#d6b46a',hs:'long',hat:'none',hatc:'#333333',beard:'none'}},
- {id:'stoker',name:'Mr. Stoker',short:'Stoker',nick:'The Red Pen',ht:70,wt:215,age:62,bio:'Taught 11th grade English for roughly a century and coached anything with a scoreboard. Legend says he was a real athlete once. He bleeds blue, and he’ll still grade your form mid-fight.',perks:['teacher','coach','hsstar'],
+ {id:'stoker',taunt:'See me after class.',name:'Mr. Stoker',short:'Stoker',nick:'The Red Pen',ht:70,wt:215,age:62,bio:'Taught 11th grade English for roughly a century and coached anything with a scoreboard. Legend says he was a real athlete once. He bleeds blue, and he’ll still grade your form mid-fight.',perks:['teacher','coach','hsstar'],
   quirks:['redpen'],
   base:{str:58,spd:52,sta:52,tgh:60,sIQ:48,oIQ:42,handy:35,oms:44,trash:50,stub:55,weather:45,clout:42,night:30,dad:45},
   look:{shirt:'#5a6b7a',pants:'#3b3b3b',skin:'#f1c7a5',hair:'#9c9c98',hs:'short',hat:'none',hatc:'#333333',beard:'stache'}},
- {id:'heston',name:'Ms. Heston',short:'Heston',nick:'The Principal’s Office',ht:65,wt:300,age:60,bio:'Three hundred pounds of pure principal. Inside the building she could clear a hallway with one look. Outside of school, she’s the sweetest lady you’ll ever meet, and nobody has ever explained it.',perks:['principal'],
+ {id:'heston',sig:'trash',taunt:'Do you want me to call your mother?',name:'Ms. Heston',short:'Heston',nick:'The Principal’s Office',ht:65,wt:300,age:60,bio:'Three hundred pounds of pure principal. Inside the building she could clear a hallway with one look. Outside of school, she’s the sweetest lady you’ll ever meet, and nobody has ever explained it.',perks:['principal'],
   quirks:['office'],
   base:{str:62,spd:38,sta:42,tgh:70,sIQ:48,oIQ:46,handy:30,oms:48,trash:58,stub:62,weather:40,clout:42,night:30,dad:45},
   look:{shirt:'#5b2a4a',pants:'#2b2b2b',skin:'#f1c7a5',hair:'#5b4332',hs:'bun',hat:'none',hatc:'#333333',beard:'none'}},
 ];
 
-const KEY='tiptonFightRoster.v5';
+const SECRETS=[
+ {id:'bluedevil',secret:true,sig:'clout',taunt:'Welcome to the Inferno.',name:'The Blue Devil',short:'Blue Devil',nick:'Mascot',ht:76,wt:230,age:30,bio:'Nobody knows who’s inside the suit, and nobody has ever been brave enough to ask. The student section follows him everywhere.',perks:['lifer'],quirks:['chant'],
+  base:{str:58,spd:58,sta:58,tgh:58,sIQ:50,oIQ:45,handy:30,oms:40,trash:60,stub:60,weather:40,clout:70,night:45,dad:30},
+  look:{shirt:'#123c8c',pants:'#123c8c',skin:'#2f6fd6',hair:'none',hs:'short',hat:'horns',hatc:'#e2392b',beard:'goatee'}},
+ {id:'pig',secret:true,sig:'tgh',taunt:'Oink.',name:'The Pork Festival Pig',short:'The Pig',nick:'Greased Lightning',ht:40,wt:280,age:3,bio:'Escaped the greased pig chase years ago and has never been caught. Lives somewhere near the courthouse. Probably.',perks:[],quirks:['greased'],
+  base:{str:70,spd:50,sta:50,tgh:70,sIQ:40,oIQ:10,handy:0,oms:50,trash:20,stub:70,weather:60,clout:60,night:40,dad:10},
+  look:{kind:'pig'}},
+];
+const RIVALS=[
+ ['kyle','richie','Kyle swears Richie shorted him a slice back in 2004. Richie swears he didn’t. Neither one has let it go.'],
+ ['brian','travis','Two big shots, one town. Tonight settles who really runs Tipton.'],
+ ['addison','jay','The Plug vs. the prosecutor. Funny thing is, Jay never actually charged him.'],
+ ['jordan','adam','Jordan has wanted Adam’s weight room records since he was fifteen.'],
+ ['vittorio','leland','The computer lab grudge match. Leland still hasn’t forgiven him for blocking every game site.'],
+ ['nicholas','dena','Dena has cut Nicholas off more times than she can count. Tonight he wants a word.'],
+ ['kenny','stoker','Two old coaches and forty years of arguing over who had the better teams.'],
+ ['weaver','heston','The favorite teacher vs. the scariest principal. The whole town is picking sides.'],
+];
+const rivalOf=id=>{const r=RIVALS.find(x=>x[0]===id||x[1]===id);return r?(r[0]===id?r[1]:r[0]):null};
+const rivalLine=id=>RIVALS.find(x=>x[0]===id||x[1]===id)?.[2]||'';
+const hurt=(p,n)=>{p.hp=Math.max(1,p.hp-n)},heal=(p,n)=>{p.hp=Math.min(p.max,p.hp+n)};
+// Random arena events: at most one per fight. They never knock anyone out on their own.
+const EVENTS={
+ guffey:(P,nm)=>{const i=P[0].s.spd<P[1].s.spd?0:1;hurt(P[i],9);hurt(P[1-i],4);return `A car slips off the lift! Both fighters dive out of the way, and ${nm(i)} was a step slow.`},
+ courthouse:(P,nm)=>{const i=P[0].s.sIQ<P[1].s.sIQ?0:1;hurt(P[i],7);return `The courthouse clock strikes the hour. ${nm(i)} looks up to count the bells and eats a free shot.`},
+ inferno:(P,nm)=>{const i=P[0].s.clout>=P[1].s.clout?0:1;P[i].crowd+=.06;return `The student section starts chanting “${nm(i).toUpperCase()}! ${nm(i).toUpperCase()}!” The whole gym is behind ${nm(i)} now.`},
+ dollar:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],7);return `A runaway shopping cart comes flying across the lot and takes out ${nm(i)} at the knees.`},
+ junction:(P)=>{P.lastCall=true;return `Lights up! It’s last call at The Junction. This one goes to the judges after this round.`},
+ wheelies:(P,nm)=>{const i=P[0].s.trash>=P[1].s.trash?0:1;P[i].dmgMul=(P[i].dmgMul||1)*1.1;return `Somebody puts ${nm(i)}’s song on the jukebox. ${nm(i)} is feeling it now.`},
+ field:(P,nm)=>{const i=P[0].s.weather<P[1].s.weather?0:1;hurt(P[i],8);return `A combine rolls past and kicks up a wall of frozen dust. ${nm(i)} can’t see a thing and catches one.`},
+ park:(P,nm)=>{const i=P.findIndex(p=>(p.f.perks||[]).includes('parkreg'));if(i>=0){heal(P[i],10);return `A cop car rolls slowly through Tipton Park. ${nm(i)} vanishes behind the shelter house and comes back a minute later, weirdly refreshed.`}P.forEach(p=>heal(p,4));return `A cop car rolls slowly through Tipton Park. Both fighters stop and act natural.`},
+ golf:(P)=>{P.forEach(p=>heal(p,10));return `Lightning on the horizon! The weather horn sounds, and both fighters wait it out in a golf cart and catch their breath.`},
+ fair:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `Some 4-H kid left the pen open. A show pig plows straight into ${nm(i)}.`},
+ porkfest:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `A greased pig escapes the pig chase and bolts right between ${nm(i)}’s legs. Down goes ${nm(i)}!`},
+};
+const KEY='tiptonFightRoster.v6';
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
@@ -447,7 +553,10 @@ function ageMod(f){
 }
 function final(f){
   const o={},br={},ag=ageMod(f);
-  for(const s of STATS){let v=+f.base?.[s.k]||0,add=0;for(const p of f.perks||[])add+=PERKS[p]?.b[s.k]||0;o[s.k]=clamp(v+add+(ag[s.k]||0),0,100);br[s.k]=add}
+  for(const s of STATS){let v=+f.base?.[s.k]||0,add=0;for(const p of f.perks||[])add+=PERKS[p]?.b[s.k]||0;let x=clamp(v+add+(ag[s.k]||0),0,100);
+    // Specialty stat is guaranteed 90+; everything else above 55 gets squeezed so nobody is great at everything.
+    x=s.k===f.sig?Math.max(x,90):(x>55?55+(x-55)*.45:x);
+    o[s.k]=Math.round(x);br[s.k]=add}
   return {v:o,add:br,age:ag};
 }
 function eff(f,ar){
@@ -463,9 +572,10 @@ function ctx(f,ar){
   const hp=80+s.tgh*.5+(f.wt-150)*.1;
   const form=.8+R()*.4;
   return {f,s,home,iq,hp,max:hp,form,endur:clamp((s.sta*.6+s.night*.4)/100,0,1.2),
-    cold:1-ar.cold*(1-clamp(s.weather,0,100)/100)*.28,crowd:ar.crowd*s.clout/100*.06,got:false,dmg:0,hits:0};
+    cold:1-ar.cold*(1-clamp(s.weather,0,100)/100)*.28,crowd:Math.max(ar.crowd,hasQ(f,'chant')?1:0)*s.clout/100*.06,got:false,dmg:0,hits:0,dmgMul:1};
 }
 const pick=a=>a[Math.floor(R()*a.length)];
+const liq=p=>hasQ(p.f,'liquid')&&!p.noLiquid;
 function sim(A,B,ar,rec){
   const P=[ctx(A,ar),ctx(B,ar)],ev=[],push=rec?e=>ev.push({...e,hp:[P[0].hp/P[0].max,P[1].hp/P[1].max]}):()=>{};
   const nm=i=>short(P[i].f);
@@ -475,18 +585,31 @@ function sim(A,B,ar,rec){
   for(const i of[0,1])if(hasQ(P[i].f,'seenit'))P[i].crowd*=2;
   for(const i of[0,1])if(hasQ(P[i].f,'stache')&&!hasQ(P[1-i].f,'seenit')){comp[1-i]+=.03;rec&&push({t:'note',w:i,x:pick([`${nm(1-i)} can't stop staring at ${nm(i)}'s handlebar mustache.`,`${nm(i)} twists the ends of the handlebar. ${nm(1-i)} looks uneasy.`])})}
   for(const i of[0,1])if(P[i].home&&rec)push({t:'note',w:i,x:`${nm(i)} is on home turf here.`});
+  if(rivalOf(A.id)===B.id){
+    const ix=id=>[A.id,B.id].indexOf(id),both=(x,y)=>ix(x)>=0&&ix(y)>=0;
+    P.forEach(p=>p.dmgMul=1.05);
+    push({t:'note',w:0,x:`RIVALRY FIGHT. ${rivalLine(A.id)}`});
+    if(both('nicholas','dena')){P[ix('nicholas')].noLiquid=true;push({t:'note',w:ix('dena'),x:`Dena cuts Nicholas off before the opening bell. No liquid courage tonight.`})}
+    if(both('vittorio','leland')){P[ix('leland')].zLeft=2;push({t:'note',w:ix('leland'),x:`Leland has a backup save file for this one. Ctrl+Z works twice tonight.`})}
+    if(both('jordan','adam')){P[ix('jordan')].earlyCB=true}
+    if(both('addison','jay')){P[ix('jay')].plUsed=true;P[ix('addison')].pleaGift=true;push({t:'note',w:ix('jay'),x:`Jay offers Addison a plea deal before the bell. Addison pockets it for later.`})}
+    if(both('weaver','heston')){P[ix('heston')].quizUsed=true;push({t:'note',w:ix('weaver'),x:`Mrs. Weaver has never been sent to the office in her life, and it isn't starting tonight.`})}
+    if(both('kyle','richie')){P[ix('kyle')].fired=true;push({t:'note',w:ix('kyle'),x:`Kyle walks out already red in the face about that slice.`})}
+  }
+  const evAt=EVENTS[ar.id]&&R()<.45?8+Math.floor(R()*26):-1;
   for(let r=1;r<=3;r++){
     push({t:'round',r});
     const fat=P.map(p=>1-(r-1)*.15*(1-p.endur));
     for(let x=0;x<12;x++){
+      if((r-1)*12+x===evAt){const t=EVENTS[ar.id](P,nm);push({t:'event',w:-1,x:t})}
       const pa=clamp(.5+(P[0].s.spd-P[1].s.spd)/400+(P[0].iq-P[1].iq)/700,.25,.75);
       let a=R()<pa?0:1,nap=false;
       for(const i of[0,1])if(r>=2&&hasQ(P[i].f,'doze')&&R()<.025){a=1-i;nap=true}
       const d=1-a,p=P[a],q=P[d];
-      const glory=hasQ(p.f,'glory')?(r===1?1.15:r===3?.85:1):1, cb=hasQ(p.f,'comeback')&&r===3&&p.dmg<q.dmg;
+      const glory=hasQ(p.f,'glory')?(r===1?1.15:r===3?.85:1):1, cb=hasQ(p.f,'comeback')&&(r===3||(p.earlyCB&&r>=2))&&p.dmg<q.dmg;
       if(cb&&!p.cbSaid){p.cbSaid=true;rec&&push({t:'note',w:a,x:`${nm(a)} is behind and knows it. Here comes the comeback.`})}
       let hit=(.56+(p.iq-q.iq)/480+(p.s.spd-q.s.spd)/650-q.s.dad/100*.1+p.crowd-(r===1?comp[a]:0))*p.cold;
-      hit+=(glory>1?.04:0)+(cb?.05:0)-(hasQ(q.f,'ghost')?.05:0)-(hasQ(p.f,'liquid')?.04:0);
+      hit+=(glory>1?.04:0)+(cb?.05:0)-(hasQ(q.f,'ghost')?.05:0)-(liq(p)?.04:0)-(hasQ(q.f,'greased')?.1:0);
       hit=clamp(hit*p.form,.15,.88);
       let dmg=0,t='miss',txt='';
       if(nap){dmg=(6+p.s.str*.06)*fat[a]*(.8+R()*.4);t='special';txt=pick([`${nm(d)} "rests the eyes" for just a second... ${nm(a)} gets a free one in.`,`${nm(d)} drifts off like it's the couch after supper. Free shot for ${nm(a)}.`])}
@@ -504,18 +627,19 @@ function sim(A,B,ar,rec){
         t='hit';if(R()<(hasQ(p.f,'killer')?.16:.08)){dmg*=2.2;t='crit';txt=pick([`${nm(a)} lands a clean one. The crowd groans.`,`Big right hand from ${nm(a)}!`,`${nm(a)} finds the chin.`])}
         dmg=Math.max(1.5,dmg);
       }
-      if(dmg){if(hasQ(p.f,'liquid'))dmg*=1+.1*(r-1);if(hasQ(q.f,'liquid'))dmg*=1-.06*(r-1);if(hasQ(q.f,'favorite'))dmg*=.85}
+      if(dmg){if(liq(p))dmg*=1+.1*(r-1);if(liq(q))dmg*=1-.06*(r-1);if(hasQ(q.f,'favorite'))dmg*=.85;dmg*=p.dmgMul}
       if(dmg&&p.fired){dmg*=1.4;p.fired=false;if(!txt)txt=`${nm(a)}'s face goes red. That one had some temper on it.`}
       if(dmg){q.hp-=dmg;p.dmg+=dmg;p.hits++;if(hasQ(q.f,'hothead')&&dmg>9)q.fired=true}
-      if(dmg>=8&&hasQ(q.f,'ctrlz')&&!q.zUsed&&q.hp>0){push({t,w:a,x:txt,dmg});q.zUsed=true;q.hp+=dmg;p.dmg-=dmg;t='note';txt=`${nm(d)} hits Ctrl+Z. That last shot never happened.`}
+      if(dmg>=8&&hasQ(q.f,'ctrlz')&&(q.zLeft??1)>0&&q.hp>0){push({t,w:a,x:txt,dmg});q.zLeft=(q.zLeft??1)-1;q.hp+=dmg;p.dmg-=dmg;t='note';txt=`${nm(d)} hits Ctrl+Z. That last shot never happened.`}
       if(hasQ(q.f,'smoke')&&!q.smUsed&&q.hp>0&&q.hp<q.max*.4){q.smUsed=true;q.hp=Math.min(q.max,q.hp+12);push({t,w:a,x:txt,dmg});t='note';txt=`${nm(d)} steps out for a smoke break and comes back with more health and a worse attitude.`}
       push({t,w:a,x:txt,dmg});
       if(q.hp<=0){
-        if(hasQ(q.f,'plea')&&!q.plUsed){q.plUsed=true;q.hp=q.max*.2;push({t:'up',w:d,x:`${nm(d)} cuts a plea deal. Charges reduced, and he's back on his feet.`})}
+        if((hasQ(q.f,'plea')||q.pleaGift)&&!q.plUsed){q.plUsed=true;q.hp=q.max*.2;push({t:'up',w:d,x:`${nm(d)} cuts a plea deal. Charges reduced, and he's back on his feet.`})}
         else if(!q.got&&R()<q.s.stub/100*.5){q.got=true;q.hp=q.max*.15;push({t:'up',w:d,x:`${nm(d)} goes down... and gets back up out of pure stubbornness!`})}
         else{push({t:'ko',w:a,x:`${P[a].f.name} wins by knockout in round ${r}!`});return{w:a,how:'KO',r,ev}}
       }
     }
+    if(P.lastCall&&r<3){push({t:'note',w:-1,x:`The bartender kills the jukebox. That's the fight. To the judges.`});break}
     if(rec){const lead=P[0].dmg>P[1].dmg?0:1;push({t:'sum',w:lead,x:`End of round ${r}. ${nm(lead)} has done more damage so far (${Math.round(P[lead].dmg)} to ${Math.round(P[1-lead].dmg)}).`})}
   }
   let cards=[0,0];
@@ -527,6 +651,7 @@ function sim(A,B,ar,rec){
 
 /* ---------- sprite ---------- */
 function sprite(f){
+  if(f.look?.kind==='pig')return `<svg viewBox="0 -22 112 228" aria-hidden="true">${pig(46,172,1.3)}</svg>`;
   const L=f.look||{},sy=clamp(f.ht/70,.8,1.2),bw=clamp(.75+(f.wt-130)/200,.8,1.55);
   const sk=L.skin||'#e0ac8a',sh=L.shirt||'#555',pa=L.pants||'#333',hr=L.hair||'none',hc=L.hatc||'#c00';
   const W=34*bw,x0=50-W/2;
@@ -535,6 +660,7 @@ function sprite(f){
   if(L.hat==='trucker')hat=`<path d="M37 40Q37 23 52 23Q66 23 66 38Z" fill="${hc}"/><path d="M37 40Q37 30 44 26L46 39Z" fill="#fff" opacity=".85"/><path d="M62 36L80 38Q74 42 62 40Z" fill="${hc}"/>`;
   else if(L.hat==='ball')hat=`<path d="M37 40Q37 24 52 24Q66 24 66 38Z" fill="${hc}"/><path d="M62 36L79 39Q73 42 62 40Z" fill="${hc}"/>`;
   else if(L.hat==='cowboy')hat=`<ellipse cx="52" cy="34" rx="24" ry="4.5" fill="${hc}"/><path d="M42 34Q41 18 52 19Q63 18 62 34Z" fill="${hc}"/><rect x="42" y="30" width="20" height="3" fill="#000" opacity=".3"/>`;
+  else if(L.hat==='horns')hat=`<path d="M41 33L35 15L48 29Z" fill="${hc}"/><path d="M58 29L68 14L65 33Z" fill="${hc}"/>`;
   else if(L.hat==='beanie')hat=`<path d="M37 41Q36 22 52 22Q67 22 66 41Z" fill="${hc}"/><rect x="36" y="36" width="31" height="6" rx="3" fill="${hc}"/><rect x="36" y="36" width="31" height="6" rx="3" fill="#000" opacity=".2"/>`;
   const bc=hr==='none'?'#8a8580':hr;
   if(L.beard==='full')beard=`<path d="M42 46Q43 62 55 62Q66 60 66 46Q61 54 53 53Q47 52 42 46Z" fill="${bc}"/>`;
@@ -674,14 +800,19 @@ ${pig(250,172,.55)}<path d="M120 200q-10 -24 6 -40q-14 -10 2 -26" stroke="#fff" 
 const scene=id=>SCENES[id]();
 
 /* ---------- UI ---------- */
-const byId=id=>S.roster.find(f=>f.id===id);
+const UKEY='tiptonUnlocks.v1',RKEY='tiptonFightRecords.v1',CKEY='tiptonCup.v1',HKEY='tiptonChamps.v1';
+const ls={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let UNL=ls.get(UKEY,false),REC=ls.get(RKEY,{}),CUP=ls.get(CKEY,null),CHAMPS=ls.get(HKEY,[]),OVR={},cupPending=null,lastRecap='';
+const allF=()=>S.roster.concat(UNL?SECRETS:[]);
+const byId=id=>allF().find(f=>f.id===id);
+const rec=id=>REC[id]||{w:0,l:0,ko:0};
 function render(){
-  const opts=S.roster.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+  const opts=allF().map(f=>`<option value="${esc(f.id)}">${esc(f.name)}${f.secret?' (secret)':''}</option>`).join('');
   $('selA').innerHTML=opts;$('selB').innerHTML=opts;
   if(!byId(S.a))S.a=S.roster[0].id;
   if(!byId(S.b)||S.b===S.a)S.b=(S.roster.find(f=>f.id!==S.a)||S.roster[0]).id;
   $('selA').value=S.a;$('selB').value=S.b;$('selAr').value=S.ar;
-  renderRoster();renderArenas();setup();
+  renderRoster();renderArenas();setup();renderCup();renderStand();calcOVR();
 }
 function setup(){
   const A=byId(S.a),B=byId(S.b),ar=AR[S.ar];
@@ -692,7 +823,7 @@ function setup(){
   $('hp0').style.width=$('hp1').style.width='100%';
   $('rnd').textContent='VS';$('banner').innerHTML='';
   $('cap').textContent=ar.n;
-  $('tally').textContent='';
+  $('tally').textContent='';$('recap').hidden=true;$('recapBox').hidden=true;$('vs').hidden=true;
   tape(A,B,ar);
 }
 function tape(A,B,ar){
@@ -722,16 +853,24 @@ function tape(A,B,ar){
 }
 
 let timer=null,fast=false,resume=null;
+const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function splash(A,B,ar){
+  const side=(f,c)=>`<div class="side ${c}">${sprite(f)}<b>${esc(f.name)}</b><span class="nk">${OVR[f.id]?`<span class="ovr">${OVR[f.id]}</span>`:''}${esc(f.nick||'')}</span><span class="q">“${esc(f.taunt||'Let’s go.')}”</span></div>`;
+  $('vs').innerHTML=side(A,'l')+`<div class="mid">VS<small>${esc(ar.n)}</small>${rivalOf(A.id)===B.id?'<em>Rivalry fight</em>':''}${cupPending?`<em>${esc(roundName(CUP.rounds.length-1))}</em>`:''}</div>`+side(B,'r');
+  $('vs').hidden=false;
+}
 function fight(){
   setup();
   const A=byId(S.a),B=byId(S.b),ar=AR[S.ar];
   const res=sim(A,B,ar,true);
   const log=$('log');log.innerHTML='';
   $('fight').disabled=true;$('skip').disabled=false;fast=false;
+  addLog(`${short(A)}: “${A.taunt||'Let’s go.'}”`,'r0');addLog(`${short(B)}: “${B.taunt||'Let’s go.'}”`,'r1');
   let i=0;
   const show=e=>{
     if(e.t==='round'){$('rnd').textContent='ROUND '+e.r;addLog(`Round ${e.r}`,'rd');return 650}
     $('hp0').style.width=Math.max(0,e.hp[0]*100)+'%';$('hp1').style.width=Math.max(0,e.hp[1]*100)+'%';
+    if(e.t==='event'){addLog(e.x,'ev big');$('cap').textContent=e.x;return 1400}
     if(e.x)addLog(e.x,'r'+e.w+(['special','crit','up','ko','dec'].includes(e.t)?' big':''));
     if(['hit','crit','special','miss'].includes(e.t)&&!fast){
       const at=$('f'+e.w),df=$('f'+(1-e.w));
@@ -747,8 +886,9 @@ function fight(){
     if(i>=res.ev.length)return done(res,A,B);
     const d=show(res.ev[i++]);timer=setTimeout(step,d);
   };
-  resume=step;
-  step();
+  splash(A,B,ar);
+  resume=()=>{$('vs').hidden=true;resume=step;step()};
+  timer=setTimeout(()=>resume&&resume(),reduce()?900:2600);
 }
 function addLog(t,c){const p=document.createElement('p');p.className=c;p.textContent=t;$('log').appendChild(p);$('log').scrollTop=1e9}
 function done(res,A,B){
@@ -759,7 +899,25 @@ function done(res,A,B){
   $('banner').innerHTML=`${esc(W.name)}<small>${res.how==='KO'?`wins by KO, round ${res.r}`:`wins by ${esc(res.how.toLowerCase())}`}</small>`;
   $('cap').textContent=AR[S.ar].n;
   $('fight').disabled=false;$('skip').disabled=true;$('fight').textContent='Rematch';
+  record(A,B,res);
+  const L=[A,B][1-res.w],how=res.how==='KO'?`by KO in round ${res.r}`:`by ${res.how.toLowerCase()}`;
+  const hl=res.ev.filter(e=>['special','crit','up','event'].includes(e.t)&&e.x).slice(0,5).map(e=>'• '+e.x);
+  const cupNote=cupPending?`${roundName(CUP.rounds.length-1)}, Tipton County Championship\n`:'';
+  lastRecap=`TIPTON FIGHT NIGHT\n${cupNote}${W.name} def. ${L.name} ${how}\n${AR[S.ar].n}${rivalOf(A.id)===B.id?' · Rivalry fight':''}\n\n${hl.join('\n')}\n\nRecords: ${short(W)} ${rec(W.id).w}–${rec(W.id).l}, ${short(L)} ${rec(L.id).w}–${rec(L.id).l}`;
+  $('recap').hidden=false;
+  if(cupPending){cupResult(cupPending,res);cupPending=null}
+  renderRoster();
 }
+function record(A,B,res){
+  const W=[A,B][res.w],L=[A,B][1-res.w];
+  REC[W.id]={...rec(W.id)};REC[L.id]={...rec(L.id)};
+  REC[W.id].w++;if(res.how==='KO')REC[W.id].ko++;REC[L.id].l++;
+  ls.set(RKEY,REC);renderStand();
+}
+$('recap').onclick=async()=>{
+  try{await navigator.clipboard.writeText(lastRecap);$('recap').textContent='Copied!';setTimeout(()=>$('recap').textContent='Copy fight recap',2000)}
+  catch(e){$('recapBox').hidden=false;$('recapBox').value=lastRecap;$('recapBox').select()}
+};
 $('fight').onclick=fight;
 $('skip').onclick=()=>{fast=true;clearTimeout(timer);resume&&resume()};
 $('sim100').onclick=()=>{
@@ -771,28 +929,95 @@ $('selA').onchange=e=>{S.a=e.target.value;if(S.a===S.b)S.b=(S.roster.find(f=>f.i
 $('selB').onchange=e=>{S.b=e.target.value;if(S.a===S.b)S.a=(S.roster.find(f=>f.id!==S.b)||S.roster[0]).id;$('selA').value=S.a;resetFight();setup();snap()};
 $('selAr').innerHTML=ARENAS.map(a=>`<option value="${a.id}">${a.n}</option>`).join('');
 $('selAr').onchange=e=>{S.ar=e.target.value;resetFight();setup();renderArenas();snap()};
-function resetFight(){clearTimeout(timer);timer=null;resume=null;$('fight').disabled=false;$('skip').disabled=true;$('fight').textContent='Fight';$('log').innerHTML='<p class="empty">Hit Fight and the call will show up here.</p>'}
+function resetFight(){clearTimeout(timer);timer=null;resume=null;cupPending=null;$('vs').hidden=true;$('fight').disabled=false;$('skip').disabled=true;$('fight').textContent='Fight';$('log').innerHTML='<p class="empty">Hit Fight and the call will show up here.</p>'}
 
 function renderRoster(){
-  $('roster').innerHTML=S.roster.map(f=>{
-    const fv=final(f).v;
-    const tops=STATS.filter(s=>s.g==='odd').sort((a,b)=>fv[b.k]-fv[a.k]).slice(0,2).map(s=>`${s.n} <b>${fv[s.k]}</b>`).join(' · ');
-    return `<div class="card fc"><div class="pic">${sprite(f)}</div><h3>${esc(f.name)}</h3><div class="nick">${esc(f.nick||'')}</div>
+  $('roster').innerHTML=allF().map(f=>{
+    const fv=final(f).v,top=f.sig&&fv[f.sig]!=null?f.sig:STATS.slice().sort((a,b)=>fv[b.k]-fv[a.k])[0].k,rv=byId(rivalOf(f.id)),r=rec(f.id);
+    const tops=`${f.sig?'Specialty':'Best stat'}: ${SN[top]} <b>${fv[top]}</b>`;
+    return `<div class="card fc"><div class="pic">${sprite(f)}</div><h3>${esc(f.name)}</h3><div class="nick">${OVR[f.id]?`<span class="ovr" title="Overall rating">${OVR[f.id]}</span>`:''}${esc(f.nick||'')}</div>
 <div style="font-size:14px">${Math.floor(f.ht/12)}′${f.ht%12}″ · ${f.wt} lb · age ${+f.age||35}</div>
 <p class="bio">${esc(f.bio||'')}</p><div class="chips">${(f.perks||[]).map(p=>`<span class="chip">${esc(PERKS[p]?.n||p)}</span>`).join('')}${(f.quirks||[]).filter(q=>QUIRKS[q]).map(q=>`<span class="chip q" title="${esc(QUIRKS[q].d)}">${esc(QUIRKS[q].n)}</span>`).join('')}</div>
 <div class="tops">${tops}</div>
-<div class="btns"><button data-ed="${esc(f.id)}">Edit</button><button class="br" data-ca="${esc(f.id)}">Red corner</button><button class="bb" data-cb="${esc(f.id)}">Blue corner</button></div></div>`}).join('')
+<div class="meta"><span>Record <b>${r.w}–${r.l}</b></span>${rv?`<span>Rival <b>${esc(rv.name)}</b></span>`:''}</div>
+<div class="btns">${f.secret?'':`<button data-ed="${esc(f.id)}">Edit</button>`}<button class="br" data-ca="${esc(f.id)}">Red corner</button><button class="bb" data-cb="${esc(f.id)}">Blue corner</button></div></div>`}).join('')
+  +(UNL?'':SECRETS.map(()=>`<div class="card fc locked"><div class="pic">?</div><h3>Secret fighter</h3><p class="bio">Finish a Tipton County Championship to unlock.</p></div>`).join(''))
   +`<button class="card add" id="addF">+ Add a fighter</button>`;
 }
 $('roster').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='addF')return openEd(null);
   if(b.dataset.ed)return openEd(b.dataset.ed);
+  resetFight();
   if(b.dataset.ca){S.a=b.dataset.ca;if(S.a===S.b)S.b=(S.roster.find(f=>f.id!==S.a)||S.roster[0]).id}
   if(b.dataset.cb){S.b=b.dataset.cb;if(S.a===S.b)S.a=(S.roster.find(f=>f.id!==S.b)||S.roster[0]).id}
   $('selA').value=S.a;$('selB').value=S.b;resetFight();setup();snap();
   $('stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 };
+/* ---------- championship ---------- */
+const roundName=i=>{const n=CUP?CUP.rounds[0].length*2/2**i:0;return n<=2?'Championship':n===4?'Semifinals':n===8?'Quarterfinals':`Round of ${n}`};
+const mk=(a,b)=>({a,b,ar:pick(ARENAS).id,w:a&&!b?a:!a&&b?b:null,how:a&&b?null:'Bye'});
+function newCup(){
+  const ids=S.roster.map(f=>f.id).sort(()=>R()-.5);let n=2;while(n<ids.length)n*=2;
+  const sl=[...ids,...Array(n-ids.length).fill(null)],r0=[];
+  for(let i=0;i<n/2;i++)r0.push(mk(sl[i],sl[n-1-i]));
+  CUP={rounds:[r0],champ:null,year:new Date().getFullYear()};advance();saveCup();
+}
+function advance(){
+  const cur=CUP.rounds.at(-1);
+  for(const m of cur)if(!m.w&&(!byId(m.a)||!byId(m.b))){m.w=byId(m.a)?m.a:m.b;m.how='Forfeit'}
+  if(!cur.every(m=>m.w))return;
+  if(cur.length===1){if(!CUP.champ){CUP.champ=cur[0].w;const f=byId(CUP.champ);CHAMPS.unshift({id:f.id,name:f.name,year:CUP.year});ls.set(HKEY,CHAMPS);if(!UNL){UNL=true;ls.set(UKEY,true);render()}}return}
+  const nx=[];for(let i=0;i<cur.length;i+=2)nx.push(mk(cur[i].w,cur[i+1].w));CUP.rounds.push(nx);advance();
+}
+const saveCup=()=>{ls.set(CKEY,CUP);renderCup()};
+const nextM=()=>CUP&&!CUP.champ?CUP.rounds.at(-1).find(m=>!m.w):null;
+function cupResult(m,res){m.w=res.w===0?m.a:m.b;m.how=res.how==='KO'?`KO, rd ${res.r}`:res.how.replace(' decision',' dec.');advance();saveCup()}
+function cupSim(){const m=nextM();if(!m)return;const A=byId(m.a),B=byId(m.b),res=sim(A,B,AR[m.ar],false);record(A,B,res);cupResult(m,res)}
+$('cupNew').onclick=()=>{if(CUP&&!CUP.champ&&$('cupNew').dataset.sure!=='1'){$('cupNew').dataset.sure='1';$('cupNew').textContent='Tap again to scrap this one';setTimeout(()=>{$('cupNew').dataset.sure='';$('cupNew').textContent='New championship'},4000);return}$('cupNew').dataset.sure='';$('cupNew').textContent='New championship';newCup()};
+$('cupSim').onclick=cupSim;
+$('cupSimAll').onclick=()=>{let g=0;while(nextM()&&g++<200)cupSim();renderRoster()};
+$('cupFight').onclick=()=>{
+  const m=nextM();if(!m)return;
+  resetFight();S.a=m.a;S.b=m.b;S.ar=m.ar;$('selA').value=S.a;$('selB').value=S.b;$('selAr').value=S.ar;renderArenas();
+  cupPending=m;$('stage').scrollIntoView({behavior:reduce()?'auto':'smooth'});fight();
+};
+function renderCup(){
+  if(!CUP){$('cupInfo').textContent='Every fighter on the roster, one bracket, a random arena for every match. Start one below.';$('bracket').innerHTML='';$('champ').innerHTML='';
+    ['cupFight','cupSim','cupSimAll'].forEach(i=>$(i).disabled=true);$('cupNew').textContent='Start the championship';}
+  else{
+    const nm=id=>id?esc(byId(id)?.name||'Gone'):'Bye',tot=Math.log2(CUP.rounds[0].length*2),nx=nextM();
+    let h='';
+    for(let i=0;i<tot;i++){const rd=CUP.rounds[i];h+=`<div class="col"><h3>${roundName(i)}</h3>${rd?rd.map(m=>`<div class="m ${m===nx?'nx':''}"><div class="${m.w&&m.w===m.a?'w':''}"><span>${nm(m.a)}</span></div><div class="${m.w&&m.w===m.b?'w':''}"><span>${nm(m.b)}</span></div><small>${esc(AR[m.ar].n)}${m.how?` · ${esc(m.how)}`:''}</small></div>`).join(''):Array(CUP.rounds[0].length/2**i).fill('<div class="m"><div><span>TBD</span></div><div><span>TBD</span></div><small>&nbsp;</small></div>').join('')}</div>`}
+    $('bracket').innerHTML=h;
+    const c=CUP.champ&&byId(CUP.champ);
+    $('champ').innerHTML=c?`<div class="champ">${sprite(c)}<div><span class="sample">${CUP.year} Tipton County Champion</span><b>${esc(c.name)}</b><span class="sample">${esc(c.nick||'')}</span></div></div>`:'';
+    $('cupInfo').textContent=c?'The belt has a new home. Start another one whenever you want.':nx?`Up next: ${byId(nx.a)?.name} vs. ${byId(nx.b)?.name} at ${AR[nx.ar].n}.`:'';
+    ['cupFight','cupSim','cupSimAll'].forEach(i=>$(i).disabled=!nx);
+    if($('cupNew').dataset.sure!=='1')$('cupNew').textContent='New championship';
+  }
+  const t={};CHAMPS.forEach(c=>t[c.name]=(t[c.name]||0)+1);
+  $('champs').textContent=CHAMPS.length?'Past champions: '+Object.entries(t).map(([n,k])=>k>1?`${n} ×${k}`:n).join(', '):'';
+}
+/* ---------- standings ---------- */
+function renderStand(){
+  const rows=allF().map(f=>({f,...rec(f.id)})).sort((a,b)=>(b.w/(b.w+b.l||1))-(a.w/(a.w+a.l||1))||b.w-a.w||a.l-b.l);
+  $('stand').innerHTML=`<div class="srow h"><span>#</span><span>Fighter</span><span>W–L</span><span>KOs</span><span>Win %</span></div>`+rows.map((x,i)=>`<div class="srow"><span>${i+1}</span><b>${esc(x.f.name)}</b><span>${x.w}–${x.l}</span><span>${x.ko}</span><span>${x.w+x.l?Math.round(x.w/(x.w+x.l)*100)+'%':'—'}</span></div>`).join('');
+}
+$('recReset').onclick=()=>{if($('recReset').dataset.sure!=='1'){$('recReset').dataset.sure='1';$('recReset').textContent='Tap again to wipe every record';setTimeout(()=>{$('recReset').dataset.sure='';$('recReset').textContent='Reset records'},4000);return}
+  $('recReset').dataset.sure='';$('recReset').textContent='Reset records';REC={};ls.set(RKEY,REC);renderStand();renderRoster()};
+/* ---------- overall ratings: average win rate vs. everyone, in every arena ---------- */
+let ovrJob=0;
+function calcOVR(){
+  const job=++ovrJob,L=allF(),wins={},games={},pairs=[];
+  L.forEach(f=>{wins[f.id]=0;games[f.id]=0});
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)pairs.push([L[i],L[j]]);
+  let k=0;
+  const go=()=>{if(job!==ovrJob)return;
+    for(const end=Math.min(k+10,pairs.length);k<end;k++){const [a,b]=pairs[k];for(const ar of ARENAS)for(let t=0;t<12;t++){const r=sim(a,b,ar,false);wins[(r.w?b:a).id]++;games[a.id]++;games[b.id]++}}
+    if(k<pairs.length)setTimeout(go,0);else{OVR={};L.forEach(f=>OVR[f.id]=Math.round(58+wins[f.id]/games[f.id]*40));renderRoster()}};
+  setTimeout(go,60);
+}
 function renderArenas(){
   $('arenas').innerHTML=ARENAS.map(a=>`<button class="card ac ${a.id===S.ar?'on':''}" data-ar="${a.id}"><svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${scene(a.id)}</svg><div><h3>${a.n}</h3><p>${a.d}</p><p class="bo">Boosts ${Object.entries(a.mult).map(([k,v])=>`${SN[k].toLowerCase()} ×${v}`).join(', ')}. Home turf for: ${a.fav.map(p=>PERKS[p].n).join(', ')}.</p></div></button>`).join('');
 }
@@ -805,11 +1030,12 @@ const fill=(id,arr)=>$(id).innerHTML=arr.map(([n,v])=>`<option value="${v}">${n}
 fill('eSkin',SKIN);fill('eHair',HAIR);fill('eHat',HATS);fill('eBeard',BEARDS);
 $('ePerks').innerHTML=Object.entries(PERKS).map(([k,p])=>`<label><input type="checkbox" id="p_${k}" value="${k}"><span>${p.n}<small>${pText(k)}</small></span></label>`).join('');
 $('eQuirks').innerHTML=Object.entries(QUIRKS).map(([k,q])=>`<label><input type="checkbox" id="q_${k}" value="${k}"><span>${q.n}<small>${q.d}</small></span></label>`).join('');
+$('eSig').innerHTML='<option value="">None</option>'+STATS.map(s=>`<option value="${s.k}">${s.n}</option>`).join('');
 $('eStats').innerHTML=STATS.map(s=>`<div class="sl"><label for="s_${s.k}">${s.n}</label><input type="range" id="s_${s.k}" min="0" max="100"><output id="o_${s.k}"></output></div>`).join('');
 function openEd(id){
   const f=id?byId(id):{id:null,name:'',nick:'',ht:70,wt:190,bio:'',perks:[],base:blank(),look:{shirt:'#2c5aa0',pants:'#333333',skin:'#e0ac8a',hair:'#5b4332',hat:'none',hatc:'#c8102e',beard:'none'}};
   ed=JSON.parse(JSON.stringify(f));
-  $('eName').value=ed.name;$('eNick').value=ed.nick||'';$('eFt').value=Math.floor(ed.ht/12);$('eIn').value=ed.ht%12;$('eWt').value=ed.wt;$('eAge').value=ed.age||35;$('eBio').value=ed.bio||'';
+  $('eName').value=ed.name;$('eNick').value=ed.nick||'';$('eFt').value=Math.floor(ed.ht/12);$('eIn').value=ed.ht%12;$('eWt').value=ed.wt;$('eAge').value=ed.age||35;$('eBio').value=ed.bio||'';$('eTaunt').value=ed.taunt||'';$('eSig').value=ed.sig||'';
   const L=ed.look;$('eShirt').value=L.shirt;$('ePants').value=L.pants;$('eSkin').value=L.skin;$('eHair').value=L.hair;$('eHat').value=L.hat;$('eHatc').value=L.hatc;$('eBeard').value=L.beard;$('eHs').value=L.hs||'short';$('eGl').value=L.glasses?'1':'';
   for(const k in PERKS)$('p_'+k).checked=ed.perks.includes(k);
   for(const k in QUIRKS)$('q_'+k).checked=(ed.quirks||[]).includes(k);
@@ -819,7 +1045,7 @@ function openEd(id){
 }
 function readEd(){
   ed.name=$('eName').value.trim();ed.nick=$('eNick').value.trim();
-  ed.ht=clamp((+$('eFt').value||5)*12+(+$('eIn').value||0),54,90);ed.wt=clamp(+$('eWt').value||180,90,400);ed.age=clamp(+$('eAge').value||35,10,100);ed.bio=$('eBio').value.trim();
+  ed.ht=clamp((+$('eFt').value||5)*12+(+$('eIn').value||0),54,90);ed.wt=clamp(+$('eWt').value||180,90,400);ed.age=clamp(+$('eAge').value||35,10,100);ed.bio=$('eBio').value.trim();ed.taunt=$('eTaunt').value.trim();ed.sig=$('eSig').value||undefined;
   ed.look={shirt:$('eShirt').value,pants:$('ePants').value,skin:$('eSkin').value,hair:$('eHair').value,hat:$('eHat').value,hatc:$('eHatc').value,beard:$('eBeard').value,hs:$('eHs').value,glasses:!!$('eGl').value};
   ed.perks=Object.keys(PERKS).filter(k=>$('p_'+k).checked);
   ed.quirks=Object.keys(QUIRKS).filter(k=>$('q_'+k).checked);
@@ -869,11 +1095,11 @@ $('reset').onclick=()=>{
 /* ---------- boot ---------- */
 const snap=()=>{};
 function start(d){
-  S={roster:(d?.v===5&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
+  S={roster:(d?.v===6&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S&&{v:5,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.snapshot?.(()=>S&&{v:6,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
