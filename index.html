@@ -309,7 +309,7 @@ footer{color:var(--dim);font-size:14px}
           <div><label for="eHat">Hat</label><select id="eHat"></select></div>
           <div><label for="eHatc">Hat color</label><input id="eHatc" type="color"></div>
           <div><label for="eBeard">Facial hair</label><select id="eBeard"></select></div>
-          <div><label for="eHs">Hair style</label><select id="eHs"><option value="short">Short</option><option value="long">Long</option><option value="bun">Bun</option><option value="slick">Slicked back</option><option value="spiky">Spiked</option><option value="curly">Curly</option></select></div>
+          <div><label for="eHs">Hair style</label><select id="eHs"><option value="short">Short</option><option value="long">Long</option><option value="bun">Bun</option><option value="slick">Slicked back</option><option value="spiky">Spiked</option><option value="curly">Curly</option><option value="bob">Bob</option></select></div>
           <div><label for="eCh">Double chin</label><select id="eCh"><option value="">No</option><option value="1">Yes</option></select></div>
           <div><label for="eGl">Glasses</label><select id="eGl"><option value="">No</option><option value="1">Yes</option></select></div>
           <div><label for="eTop">Top</label><select id="eTop"><option value="tee">T-shirt</option><option value="qzip">Quarter-zip</option><option value="jersey">Basketball jersey</option><option value="singlet">Wrestling singlet</option><option value="polo">Golf polo</option></select></div>
@@ -489,7 +489,7 @@ const DEFAULT=[
  {id:'weaver',sig:'dad',taunt:'I’m not mad. I’m just disappointed.',name:'Mrs. Weaver',short:'Mrs. Weaver',nick:'Everybody’s Favorite',ht:63,wt:140,age:65,bio:'The greatest third grade teacher in Tipton history. Nobody remembers a single thing she taught them, and every one of them would still take a bullet for her.',perks:['teacher','lifer'],
   quirks:['favorite'],
   base:{str:34,spd:52,sta:54,tgh:48,sIQ:46,oIQ:32,handy:35,oms:38,trash:30,stub:62,weather:40,clout:50,night:30,dad:58},
-  look:{shirt:'#a64d79',pants:'#3b3b3b',skin:'#f1c7a5',hair:'#9c9c98',hs:'bun',glasses:true,hat:'none',hatc:'#333333',beard:'none'}},
+  look:{shirt:'#a64d79',pants:'#3b3b3b',skin:'#f1c7a5',hair:'#d6b46a',hs:'bob',glasses:true,hat:'none',hatc:'#333333',beard:'none'}},
  {id:'jay',taunt:'Relax. I go easy on everybody.',name:'Jay Rich',short:'Jay',nick:'Plea Deal',ht:72,wt:215,age:50,bio:'Tipton County prosecutor and the best friend a defendant ever had. He’ll drop the charges, reduce the charges or lose the charges, anything to avoid one more form. Nobody likes him, and nobody can figure out how he keeps the job.',perks:['prosecutor'],
   quirks:['plea'],
   base:{str:56,spd:50,sta:50,tgh:60,sIQ:54,oIQ:44,handy:25,oms:44,trash:58,stub:50,weather:35,clout:42,night:35,dad:40},
@@ -543,7 +543,7 @@ const EVENTS={
  fair:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `Some 4-H kid left the pen open. A show pig plows straight into ${nm(i)}.`},
  porkfest:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `A greased pig escapes the pig chase and bolts right between ${nm(i)}’s legs. Down goes ${nm(i)}!`},
 };
-const KEY='tiptonFightRoster.v15';
+const KEY='tiptonFightRoster.v16';
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
@@ -660,7 +660,7 @@ function sprite(f){
   const sk=L.skin||'#e0ac8a',sh=L.shirt||'#555',pa=L.pants||'#333',hr=L.hair||'none',hc=L.hatc||'#c00';
   const W=34*bw,x0=50-W/2;
   let hair='',hat='',beard='';
-  if(hr!=='none')hair=L.hs==='curly'?`<path d="M38.5 45Q36 30 52 29Q66 29.5 66 39Q58 34 48 35Q42 38 41 46Z" fill="${hr}"/>${[[39.5,41],[40,35.5],[43.5,31],[48.5,28.5],[54,28],[59,29],[63,31.5],[65.5,35.5]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3" fill="${hr}"/><path d="M${x-2} ${y}q2 -2.5 4 0" stroke="#000" stroke-opacity=".22" stroke-width="1" fill="none"/>`).join('')}`:L.hs==='spiky'?`<path d="M38 45Q36 33 39.5 31L40 25L44.5 29L46.5 22.5L50.5 27.5L54 21.5L57 26.5L61.5 23L62 29L66 28.5Q67.5 34 66 40Q58 33.5 48 34.5Q42 37 41 46Z" fill="${hr}"/>`:L.hs==='slick'?`<path d="M38 46Q35 27 53 27.5Q66 28.5 66.5 38Q59 31.5 48 33Q41 36 40.5 47Z" fill="${hr}"/><path d="M42 37Q48 30.5 61 31.5" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M41 42Q46 34 57 33" stroke="#000" stroke-opacity=".2" stroke-width="1" fill="none"/>`:`<path d="M37 46Q35 28 52 29Q67 30 66 41L61 36Q50 33 42 40L41 48Z" fill="${hr}"/>`;
+  if(hr!=='none')hair=L.hs==='bob'?`<path d="M37.5 51Q33.5 27 52 27Q67.5 27.5 67 41Q64 35.5 58.5 34.5Q55 38.5 48.5 37.5Q44 39.5 43.5 46L45 58.5Q38.5 59.5 37.5 51Z" fill="${hr}"/><path d="M41 33Q48 29 58 30" stroke="#fff" stroke-opacity=".3" stroke-width="1.4" fill="none"/><path d="M40 44Q40 52 42 57" stroke="#000" stroke-opacity=".15" stroke-width="1.2" fill="none"/>`:L.hs==='curly'?`<path d="M38.5 45Q36 30 52 29Q66 29.5 66 39Q58 34 48 35Q42 38 41 46Z" fill="${hr}"/>${[[39.5,41],[40,35.5],[43.5,31],[48.5,28.5],[54,28],[59,29],[63,31.5],[65.5,35.5]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3" fill="${hr}"/><path d="M${x-2} ${y}q2 -2.5 4 0" stroke="#000" stroke-opacity=".22" stroke-width="1" fill="none"/>`).join('')}`:L.hs==='spiky'?`<path d="M38 45Q36 33 39.5 31L40 25L44.5 29L46.5 22.5L50.5 27.5L54 21.5L57 26.5L61.5 23L62 29L66 28.5Q67.5 34 66 40Q58 33.5 48 34.5Q42 37 41 46Z" fill="${hr}"/>`:L.hs==='slick'?`<path d="M38 46Q35 27 53 27.5Q66 28.5 66.5 38Q59 31.5 48 33Q41 36 40.5 47Z" fill="${hr}"/><path d="M42 37Q48 30.5 61 31.5" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M41 42Q46 34 57 33" stroke="#000" stroke-opacity=".2" stroke-width="1" fill="none"/>`:`<path d="M37 46Q35 28 52 29Q67 30 66 41L61 36Q50 33 42 40L41 48Z" fill="${hr}"/>`;
   if(L.hat==='trucker')hat=`<path d="M37 40Q37 23 52 23Q66 23 66 38Z" fill="${hc}"/><path d="M37 40Q37 30 44 26L46 39Z" fill="#fff" opacity=".85"/><path d="M62 36L80 38Q74 42 62 40Z" fill="${hc}"/>`;
   else if(L.hat==='ball')hat=`<path d="M37 40Q37 24 52 24Q66 24 66 38Z" fill="${hc}"/><path d="M62 36L79 39Q73 42 62 40Z" fill="${hc}"/>`;
   else if(L.hat==='cowboy')hat=`<ellipse cx="52" cy="34" rx="24" ry="4.5" fill="${hc}"/><path d="M42 34Q41 18 52 19Q63 18 62 34Z" fill="${hc}"/><rect x="42" y="30" width="20" height="3" fill="#000" opacity=".3"/>`;
@@ -1106,11 +1106,11 @@ $('reset').onclick=()=>{
 /* ---------- boot ---------- */
 const snap=()=>{};
 function start(d){
-  S={roster:(d?.v===15&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
+  S={roster:(d?.v===16&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S&&{v:15,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.snapshot?.(()=>S&&{v:16,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
