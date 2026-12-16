@@ -452,7 +452,7 @@ const DEFAULT=[
  {id:'travis',sig:'oIQ',taunt:'First lesson’s free. The second one costs a premium.',name:'Travis Phifer',short:'Travis',nick:'Sensei',ht:70,wt:230,age:50,bio:'Owns the gym, owns The South Pole, and will sell you an insurance policy on your way out of both. Black belt in karate, so every handshake is a little bit of a threat. Busiest man in Tipton County.',perks:['bigshot','martial','fit','parent'],
   quirks:['roundhouse'],
   base:{str:53,spd:51,sta:52,tgh:55,sIQ:45,oIQ:45,handy:35,oms:48,trash:48,stub:55,weather:40,clout:45,night:35,dad:45},
-  look:{shirt:'#f4f4f0',pants:'#f4f4f0',skin:'#e0ac8a',hair:'#5b4332',hat:'none',hatc:'#222222',beard:'none'}},
+  look:{shirt:'#f4f4f0',pants:'#f4f4f0',skin:'#e0ac8a',hair:'none',hat:'none',hatc:'#222222',beard:'goatee',bc:'#5b4332'}},
  {id:'addison',sig:'sIQ',taunt:'You know where to find me. Actually, you don’t.',name:'Addison Sprinkle',short:'Addison',nick:'The Curveball',ht:71,wt:145,age:27,bio:'The Plug. If you needed something back in the day, you went to the park and found Addison. Coasted through school doing absolutely nothing except throwing the nastiest curveball in the county. Then one day he just vanished. Sightings are reported, never confirmed.',perks:['parkreg'],
   quirks:['curveball','ghost'],
   base:{str:22,spd:34,sta:40,tgh:30,sIQ:56,oIQ:12,handy:30,oms:32,trash:55,stub:35,weather:48,clout:22,night:45,dad:20},
@@ -542,7 +542,7 @@ const EVENTS={
  fair:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `Some 4-H kid left the pen open. A show pig plows straight into ${nm(i)}.`},
  porkfest:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `A greased pig escapes the pig chase and bolts right between ${nm(i)}’s legs. Down goes ${nm(i)}!`},
 };
-const KEY='tiptonFightRoster.v9';
+const KEY='tiptonFightRoster.v10';
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
@@ -665,7 +665,7 @@ function sprite(f){
   else if(L.hat==='cowboy')hat=`<ellipse cx="52" cy="34" rx="24" ry="4.5" fill="${hc}"/><path d="M42 34Q41 18 52 19Q63 18 62 34Z" fill="${hc}"/><rect x="42" y="30" width="20" height="3" fill="#000" opacity=".3"/>`;
   else if(L.hat==='horns')hat=`<path d="M41 33L35 15L48 29Z" fill="${hc}"/><path d="M58 29L68 14L65 33Z" fill="${hc}"/>`;
   else if(L.hat==='beanie')hat=`<path d="M37 41Q36 22 52 22Q67 22 66 41Z" fill="${hc}"/><rect x="36" y="36" width="31" height="6" rx="3" fill="${hc}"/><rect x="36" y="36" width="31" height="6" rx="3" fill="#000" opacity=".2"/>`;
-  const bc=hr==='none'?'#8a8580':hr;
+  const bc=L.bc||(hr==='none'?'#8a8580':hr);
   if(L.beard==='full')beard=`<path d="M42 46Q43 62 55 62Q66 60 66 46Q61 54 53 53Q47 52 42 46Z" fill="${bc}"/>`;
   else if(L.beard==='goatee')beard=`<path d="M55 50Q60 48 65 50L64 52Q60 51 56 52Z" fill="${bc}"/><path d="M55 55Q60 54 63 55Q62 61 58 61Q55 59 55 55Z" fill="${bc}"/>`;
   else if(L.beard==='handlebar')beard=`<path d="M60 49Q66 46.5 70 50Q73 52 73.5 47Q76.5 51.5 72 55Q67 54 61 52Q56 54.5 51 55Q47 52 49 47Q50.5 51.5 53.5 50Q57 48 60 49Z" fill="${bc}"/>`;
@@ -688,7 +688,7 @@ function sprite(f){
 <rect x="${x0}" y="114" width="${W}" height="7" fill="#2a211c" opacity=".8"/>${zip}
 ${L.hs==='long'&&hr!=='none'?`<path d="M38 40Q30 72 44 80L53 70Q42 60 44 44Z" fill="${hr}"/>`:''}${L.hs==='bun'&&hr!=='none'?`<circle cx="38" cy="33" r="7.5" fill="${hr}"/>`:''}<circle cx="52" cy="43" r="14.5" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="#000" opacity=".15"/>
 <path d="M38 46A14.5 14.5 0 0 0 52 57.5L50 57Q40 54 38 46Z" fill="#000" opacity=".12"/>
-${hair}<circle cx="59" cy="42" r="1.9" fill="#1b1b1b"/><path d="M56 38L62 37" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"/>${L.glasses?'<circle cx="59.5" cy="42" r="4.3" fill="#cfe6f5" fill-opacity=".3" stroke="#1b1b1b" stroke-width="1.5"/><path d="M55.2 41.6L46 40.5" stroke="#1b1b1b" stroke-width="1.3"/>':''}${beard}${hat}
+${hr==='none'&&(!L.hat||L.hat==='none')?'<path d="M46 32Q53 28.5 60 31" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round" fill="none"/>':''}${hair}<circle cx="59" cy="42" r="1.9" fill="#1b1b1b"/><path d="M56 38L62 37" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"/>${L.glasses?'<circle cx="59.5" cy="42" r="4.3" fill="#cfe6f5" fill-opacity=".3" stroke="#1b1b1b" stroke-width="1.5"/><path d="M55.2 41.6L46 40.5" stroke="#1b1b1b" stroke-width="1.3"/>':''}${beard}${hat}
 <path d="M${50+7*bw} 74L${74+3*bw} 100L88 72" stroke="${up?sk:sh}" stroke-width="${(up?8.5:9.5)*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${up?`<path d="M${50+7*bw} 74L${72+3*bw} 96" stroke="${sh}" stroke-width="${10*bw}" stroke-linecap="round" fill="none"/><circle cx="${72.5+3*bw}" cy="97" r="${5.8*bw}" fill="${sh}"/>`:''}
 <circle cx="89" cy="69" r="6.8" fill="${sk}"/><path d="M85 66Q89 63 94 67" stroke="#fff" opacity=".35" stroke-width="1.5" fill="none"/>
 </g></svg>`;
@@ -1052,7 +1052,7 @@ function openEd(id){
 function readEd(){
   ed.name=$('eName').value.trim();ed.nick=$('eNick').value.trim();
   ed.ht=clamp((+$('eFt').value||5)*12+(+$('eIn').value||0),54,90);ed.wt=clamp(+$('eWt').value||180,90,400);ed.age=clamp(+$('eAge').value||35,10,100);ed.bio=$('eBio').value.trim();ed.taunt=$('eTaunt').value.trim();ed.sig=$('eSig').value||undefined;
-  ed.look={shirt:$('eShirt').value,pants:$('ePants').value,skin:$('eSkin').value,hair:$('eHair').value,hat:$('eHat').value,hatc:$('eHatc').value,beard:$('eBeard').value,hs:$('eHs').value,glasses:!!$('eGl').value,top:$('eTop').value,sleeves:$('eSl').value,pstyle:$('ePs').value};
+  ed.look={shirt:$('eShirt').value,pants:$('ePants').value,skin:$('eSkin').value,hair:$('eHair').value,hat:$('eHat').value,hatc:$('eHatc').value,beard:$('eBeard').value,hs:$('eHs').value,glasses:!!$('eGl').value,top:$('eTop').value,sleeves:$('eSl').value,pstyle:$('ePs').value,bc:ed.look?.bc};
   ed.perks=Object.keys(PERKS).filter(k=>$('p_'+k).checked);
   ed.quirks=Object.keys(QUIRKS).filter(k=>$('q_'+k).checked);
   for(const s of STATS)ed.base[s.k]=+$('s_'+s.k).value;
@@ -1101,11 +1101,11 @@ $('reset').onclick=()=>{
 /* ---------- boot ---------- */
 const snap=()=>{};
 function start(d){
-  S={roster:(d?.v===9&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
+  S={roster:(d?.v===10&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S&&{v:9,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.snapshot?.(()=>S&&{v:10,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
