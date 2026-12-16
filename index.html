@@ -446,9 +446,9 @@ const DEFAULT=[
   quirks:['boss','glory'],
   base:{str:62,spd:56,sta:52,tgh:64,sIQ:56,oIQ:34,handy:30,oms:52,trash:58,stub:58,weather:40,clout:58,night:35,dad:50},
   look:{shirt:'#1f2f5a',pants:'#b8a47a',skin:'#e0ac8a',hair:'#9c9c98',hat:'none',hatc:'#1f2f5a',beard:'none'}},
- {id:'travis',sig:'clout',taunt:'First lesson’s free. The second one costs a premium.',name:'Travis Phifer',short:'Travis',nick:'Sensei',ht:70,wt:230,age:50,bio:'Owns the gym, owns The South Pole, and will sell you an insurance policy on your way out of both. Black belt in karate, so every handshake is a little bit of a threat. Busiest man in Tipton County.',perks:['bigshot','martial','fit','parent'],
+ {id:'travis',sig:'oIQ',taunt:'First lesson’s free. The second one costs a premium.',name:'Travis Phifer',short:'Travis',nick:'Sensei',ht:70,wt:230,age:50,bio:'Owns the gym, owns The South Pole, and will sell you an insurance policy on your way out of both. Black belt in karate, so every handshake is a little bit of a threat. Busiest man in Tipton County.',perks:['bigshot','martial','fit','parent'],
   quirks:['roundhouse'],
-  base:{str:58,spd:54,sta:52,tgh:60,sIQ:48,oIQ:45,handy:35,oms:48,trash:48,stub:55,weather:40,clout:45,night:35,dad:45},
+  base:{str:53,spd:51,sta:52,tgh:55,sIQ:45,oIQ:45,handy:35,oms:48,trash:48,stub:55,weather:40,clout:45,night:35,dad:45},
   look:{shirt:'#f4f4f0',pants:'#f4f4f0',skin:'#e0ac8a',hair:'#5b4332',hat:'none',hatc:'#222222',beard:'none'}},
  {id:'addison',sig:'sIQ',taunt:'You know where to find me. Actually, you don’t.',name:'Addison Sprinkle',short:'Addison',nick:'The Curveball',ht:71,wt:145,age:27,bio:'The Plug. If you needed something back in the day, you went to the park and found Addison. Coasted through school doing absolutely nothing except throwing the nastiest curveball in the county. Then one day he just vanished. Sightings are reported, never confirmed.',perks:['parkreg'],
   quirks:['curveball','ghost'],
@@ -480,7 +480,7 @@ const DEFAULT=[
   look:{shirt:'#2f5a8a',pants:'#3a4a63',skin:'#f1c7a5',hair:'#5b4332',hs:'short',hat:'ball',hatc:'#222222',beard:'full'}},
  {id:'kenny',sig:'clout',taunt:'I’ve coached better than you. I coached your dad.',name:'Kenny Day',short:'Kenny',nick:'The Tipton Legend',ht:74,wt:245,age:68,bio:'Coached every sport the high school offers, and a couple it doesn’t. Great golfer, basketball junkie, and the only man who gets a standing ovation at the Pork Festival just for walking in. Retired, but the whistle never really comes off.',perks:['legend','coach','golfer'],
   quirks:['seenit'],
-  base:{str:40,spd:32,sta:44,tgh:42,sIQ:42,oIQ:46,handy:40,oms:38,trash:50,stub:48,weather:50,clout:52,night:35,dad:50},
+  base:{str:40,spd:32,sta:44,tgh:42,sIQ:42,oIQ:44,handy:40,oms:38,trash:50,stub:48,weather:50,clout:52,night:35,dad:50},
   look:{shirt:'#123c8c',pants:'#b8a47a',skin:'#f1c7a5',hair:'#e8e6e0',hs:'short',hat:'ball',hatc:'#123c8c',beard:'none'}},
  {id:'weaver',sig:'dad',taunt:'I’m not mad. I’m just disappointed.',name:'Mrs. Weaver',short:'Mrs. Weaver',nick:'Everybody’s Favorite',ht:63,wt:140,age:65,bio:'The greatest third grade teacher in Tipton history. Nobody remembers a single thing she taught them, and every one of them would still take a bullet for her.',perks:['teacher','lifer'],
   quirks:['favorite'],
@@ -539,7 +539,7 @@ const EVENTS={
  fair:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `Some 4-H kid left the pen open. A show pig plows straight into ${nm(i)}.`},
  porkfest:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `A greased pig escapes the pig chase and bolts right between ${nm(i)}’s legs. Down goes ${nm(i)}!`},
 };
-const KEY='tiptonFightRoster.v7';
+const KEY='tiptonFightRoster.v8';
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
@@ -1095,11 +1095,11 @@ $('reset').onclick=()=>{
 /* ---------- boot ---------- */
 const snap=()=>{};
 function start(d){
-  S={roster:(d?.v===7&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
+  S={roster:(d?.v===8&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S&&{v:7,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.snapshot?.(()=>S&&{v:8,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
