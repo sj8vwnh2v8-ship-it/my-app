@@ -241,6 +241,8 @@ footer{color:var(--dim);font-size:14px}
           <div><label for="eHat">Hat</label><select id="eHat"></select></div>
           <div><label for="eHatc">Hat color</label><input id="eHatc" type="color"></div>
           <div><label for="eBeard">Facial hair</label><select id="eBeard"></select></div>
+          <div><label for="eHs">Hair style</label><select id="eHs"><option value="short">Short</option><option value="long">Long</option><option value="bun">Bun</option></select></div>
+          <div><label for="eGl">Glasses</label><select id="eGl"><option value="">No</option><option value="1">Yes</option></select></div>
         </div>
         <h3>Quirks (change how they fight)</h3>
         <div class="perks" id="eQuirks"></div>
@@ -305,6 +307,13 @@ const PERKS={
  fit:{n:'Gym rat',b:{str:12,sta:8,tgh:4}},
  parkreg:{n:'The Plug',b:{sIQ:12,spd:8,night:10}},
  comp:{n:'Computer teacher',b:{oIQ:8,sIQ:4,handy:6}},
+ nerd:{n:'Computer nerd',b:{oIQ:6,sIQ:4,handy:8,night:10}},
+ pizza:{n:'Runs Pizza King',b:{sta:10,clout:14,handy:5,weather:6}},
+ golfer:{n:'Golfer',b:{trash:6,clout:6,sta:4,oIQ:4}},
+ legend:{n:'Tipton legend',b:{clout:28,stub:5}},
+ prosecutor:{n:'County prosecutor',b:{oIQ:8,trash:10,clout:8}},
+ bartender:{n:'Bartender',b:{sIQ:12,trash:10,night:15,clout:8}},
+ principal:{n:'Principal',b:{trash:12,tgh:6,oIQ:4,clout:6}},
  inelig:{n:'Academically ineligible',b:{spd:5,str:4,sIQ:-6,oIQ:-8}},
 };
 const QUIRKS={
@@ -322,6 +331,15 @@ Object.assign(QUIRKS,{
  ghost:{n:'Whereabouts unknown',d:'Hard to pin down. Opponents have 5% less accuracy against them.'},
  comeback:{n:'Still chasing it',d:'Trailing going into round three? +25% damage and better accuracy for the comeback.'},
  popquiz:{n:'Pop quiz',d:'Once per fight, announces a pop quiz. The opponent freezes and eats a free shot.'},
+ ctrlz:{n:'Ctrl+Z',d:'Once per fight, undoes a big hit they just took. Like it never happened.'},
+ pizzathrow:{n:'Hot pizza',d:'Flings a fresh pie from the oven. Extra cheese, extra damage.'},
+ liquid:{n:'Liquid courage',d:'Gets tougher and hits harder every round, but a little less accurate.'},
+ seenit:{n:'Seen every play',d:'Immune to trash talk, and home crowds cheer twice as loud for a legend.'},
+ favorite:{n:'Everybody’s favorite',d:'Nobody really wants to hit their old favorite teacher. Opponents do 15% less damage.'},
+ plea:{n:'Plea deal',d:'The first time they get knocked out, they cut a deal and get back up.'},
+ smoke:{n:'Smoke break',d:'Once per fight, when hurting, steps out for a cigarette and comes back with more health.'},
+ redpen:{n:'Red pen',d:'Grades everything. Judges’ scorecards lean their way in a decision.'},
+ office:{n:'Principal’s office',d:'Once per fight, sends the opponent to the office. They freeze and eat a free shot.'},
  killer:{n:'Military trained',d:'Double the chance to land a clean, fight-changing shot.'},
 });
 const hasQ=(f,q)=>(f.quirks||[]).includes(q);
@@ -329,16 +347,16 @@ const pText=p=>Object.entries(PERKS[p].b).map(([k,v])=>`+${v} ${SN[k].toLowerCas
 
 const ARENAS=[
  {id:'guffey',n:"Guffey's Garage",d:'Lifts, air hoses and a pegboard full of tools. Anyone who knows what a torque wrench is has a real edge in here.',mult:{handy:1.3,str:1.05},fav:['mechanic','trucker','construction','jack'],handyX:1.8,prop:'a torque wrench',cold:0,crowd:0},
- {id:'courthouse',n:'Courthouse lawn',d:'Right on the square under the clock tower, with half of downtown watching from the sidewalk. Everybody knows everybody here.',mult:{clout:1.3,stub:1.1,trash:1.05},fav:['bigshot','lifer','teacher','coach'],handyX:.8,prop:'a folding lawn chair',cold:.2,crowd:.8},
- {id:'inferno',n:'The Inferno',d:'The Blue Devil gym, packed to the rafters. A ref, mats and a student section that never sits down. Organized fight IQ counts here.',mult:{oIQ:1.25,spd:1.05,sta:1.05},fav:['hsstar','martial','wrestler','coach','boxer','teacher'],handyX:.6,prop:'a folding chair from the scorer’s table',cold:0,crowd:1,org:true},
+ {id:'courthouse',n:'Courthouse lawn',d:'Right on the square under the clock tower, with half of downtown watching from the sidewalk. Everybody knows everybody here.',mult:{clout:1.3,stub:1.1,trash:1.05},fav:['prosecutor','legend','bigshot','lifer','teacher','coach'],handyX:.8,prop:'a folding lawn chair',cold:.2,crowd:.8},
+ {id:'inferno',n:'The Inferno',d:'The Blue Devil gym, packed to the rafters. A ref, mats and a student section that never sits down. Organized fight IQ counts here.',mult:{oIQ:1.25,spd:1.05,sta:1.05},fav:['principal','legend','hsstar','martial','wrestler','coach','boxer','teacher'],handyX:.6,prop:'a folding chair from the scorer’s table',cold:0,crowd:1,org:true},
  {id:'dollar',n:'Dollar store parking lot',d:'Cracked asphalt, runaway carts and a parked pickup with the engine running. Street smarts and dad reflexes rule this lot.',mult:{sIQ:1.2,trash:1.15,dad:1.15},fav:['parkreg','parent','bar','resourceful'],handyX:1.3,prop:'a runaway shopping cart',cold:.3,crowd:.2},
- {id:'junction',n:'The Junction',d:'Open until 3 a.m., and this fight starts at 2:45. Whoever is still wide awake has the edge.',mult:{night:1.35,sIQ:1.15,tgh:1.05},fav:['trucker','factory','bar'],handyX:1,prop:'a bar stool',cold:0,crowd:.4},
- {id:'wheelies',n:'Wheelies',d:'A downtown bar with a room full of opinions. Trash talk carries and the regulars pick sides fast.',mult:{trash:1.3,clout:1.15,sIQ:1.05},fav:['bar','lifer'],handyX:1,prop:'a pool cue',cold:0,crowd:.6},
+ {id:'junction',n:'The Junction',d:'Open until 3 a.m., and this fight starts at 2:45. Whoever is still wide awake has the edge.',mult:{night:1.35,sIQ:1.15,tgh:1.05},fav:['bartender','trucker','factory','bar'],handyX:1,prop:'a bar stool',cold:0,crowd:.4},
+ {id:'wheelies',n:'Wheelies',d:'A downtown bar with a room full of opinions. Trash talk carries and the regulars pick sides fast.',mult:{trash:1.3,clout:1.15,sIQ:1.05},fav:['bartender','bar','lifer'],handyX:1,prop:'a pool cue',cold:0,crowd:.6},
  {id:'field',n:'Cornfield in January',d:'Frozen stubble out on a county road, wind out of the northwest. Anyone soft on weather loses power and accuracy.',mult:{weather:1.4,oms:1.15,tgh:1.05},fav:['farmer','hunter'],handyX:.8,prop:'a loose fence post',cold:1,crowd:0},
  {id:'park',n:'Tipton Park',d:'Shelter house, swing set and a lot of open grass. Room to move, so speed and stamina count, and anyone who has chased kids around a playground is at home.',mult:{spd:1.15,sta:1.1,dad:1.1},fav:['parkreg','fit','parent'],handyX:1,prop:'a picnic table bench',cold:.3,crowd:.3},
- {id:'golf',n:'Tipton golf course',d:'Out on the fairway, where everyone has an opinion about your swing. Trash talk carries, and the longer arms have the reach.',mult:{trash:1.25,clout:1.1,oIQ:1.05},fav:['bigshot','coach'],handyX:1.2,prop:'a 7-iron',cold:.2,crowd:.3,reachX:2},
+ {id:'golf',n:'Tipton golf course',d:'Out on the fairway, where everyone has an opinion about your swing. Trash talk carries, and the longer arms have the reach.',mult:{trash:1.25,clout:1.1,oIQ:1.05},fav:['golfer','bigshot','coach'],handyX:1.2,prop:'a 7-iron',cold:.2,crowd:.3,reachX:2},
  {id:'fair',n:'Tipton County Fair',d:'The livestock barns in July: straw, show pens, a judging ring and heat you can see. Farm strength and weather tolerance win here.',mult:{oms:1.25,weather:1.15,str:1.05},fav:['farmer','hunter'],handyX:1,prop:'a 5-gallon water bucket',cold:.5,crowd:.6},
- {id:'porkfest',n:'Pork Festival midway',d:'September on the square: chops on a stick, carnival rides and the whole county out at once. Clout and stubbornness get loud.',mult:{clout:1.35,stub:1.15,oms:1.05},fav:['lifer'],handyX:1,prop:'a pork chop on a stick',cold:0,crowd:1},
+ {id:'porkfest',n:'Pork Festival midway',d:'September on the square: chops on a stick, carnival rides and the whole county out at once. Clout and stubbornness get loud.',mult:{clout:1.35,stub:1.15,oms:1.05},fav:['pizza','legend','lifer'],handyX:1,prop:'a pork chop on a stick',cold:0,crowd:1},
 ];
 const AR=Object.fromEntries(ARENAS.map(a=>[a.id,a]));
 
@@ -377,9 +395,45 @@ const DEFAULT=[
   quirks:['killer'],
   base:{str:64,spd:52,sta:56,tgh:64,sIQ:50,oIQ:36,handy:40,oms:52,trash:45,stub:60,weather:52,clout:40,night:42,dad:38},
   look:{shirt:'#4b5a2a',pants:'#3a3f2a',skin:'#f1c7a5',hair:'#5b4332',hat:'none',hatc:'#4b5a2a',beard:'none'}},
+ {id:'leland',name:'Leland Watkins',short:'Leland',nick:'Ctrl+Z',ht:64,wt:100,age:26,bio:'Always the small, nerdy kid. Builds his own computers and would rather be playing on one right now.',perks:['nerd'],
+  quirks:['ctrlz'],
+  base:{str:20,spd:56,sta:42,tgh:30,sIQ:42,oIQ:36,handy:48,oms:18,trash:45,stub:52,weather:25,clout:20,night:50,dad:30},
+  look:{shirt:'#3b6ea5',pants:'#4a4a4a',skin:'#f1c7a5',hair:'#5b4332',hs:'short',glasses:true,hat:'none',hatc:'#333333',beard:'none'}},
+ {id:'richie',name:'Pizza King Richie',short:'Richie',nick:'Extra Cheese',ht:67,wt:170,age:55,bio:'Has worked at Pizza King his whole life and runs the place now. Family man, and the whole town knows his face.',perks:['pizza','parent','lifer'],
+  quirks:['pizzathrow'],
+  base:{str:55,spd:52,sta:52,tgh:60,sIQ:54,oIQ:25,handy:42,oms:46,trash:45,stub:58,weather:42,clout:38,night:45,dad:48},
+  look:{shirt:'#c0262d',pants:'#2b2b2b',skin:'#e0ac8a',hair:'#22191a',hs:'short',hat:'ball',hatc:'#c0262d',beard:'stache'}},
+ {id:'nicholas',name:'Nicholas Overdorf',short:'Nicholas',nick:'Happy Hour',ht:74,wt:195,age:26,bio:'Skipped high school sports for the party scene, and he’s still a regular. Somehow a decent athlete anyway.',perks:['bar'],
+  quirks:['liquid'],
+  base:{str:60,spd:62,sta:46,tgh:58,sIQ:48,oIQ:25,handy:35,oms:36,trash:55,stub:55,weather:50,clout:35,night:58,dad:20},
+  look:{shirt:'#2f5a8a',pants:'#3a4a63',skin:'#f1c7a5',hair:'#5b4332',hs:'short',hat:'ball',hatc:'#222222',beard:'full'}},
+ {id:'kenny',name:'Kenny Day',short:'Kenny',nick:'The Tipton Legend',ht:74,wt:245,age:68,bio:'Coached just about every sport the high school has. Great golfer, loves basketball, now happily retired.',perks:['legend','coach','golfer'],
+  quirks:['seenit'],
+  base:{str:58,spd:50,sta:54,tgh:62,sIQ:55,oIQ:52,handy:40,oms:48,trash:50,stub:58,weather:50,clout:52,night:35,dad:50},
+  look:{shirt:'#123c8c',pants:'#b8a47a',skin:'#f1c7a5',hair:'#e8e6e0',hs:'short',hat:'ball',hatc:'#123c8c',beard:'none'}},
+ {id:'weaver',name:'Mrs. Weaver',short:'Mrs. Weaver',nick:'Everybody’s Favorite',ht:63,wt:140,age:65,bio:'Beloved third grade teacher. Ask anyone in town and they’ll tell you she was their favorite.',perks:['teacher','lifer'],
+  quirks:['favorite'],
+  base:{str:34,spd:52,sta:54,tgh:48,sIQ:46,oIQ:32,handy:35,oms:38,trash:30,stub:62,weather:40,clout:50,night:30,dad:58},
+  look:{shirt:'#a64d79',pants:'#3b3b3b',skin:'#f1c7a5',hair:'#9c9c98',hs:'bun',glasses:true,hat:'none',hatc:'#333333',beard:'none'}},
+ {id:'jay',name:'Jay Rich',short:'Jay',nick:'Plea Deal',ht:72,wt:215,age:50,bio:'Tipton County prosecutor. Famous for going easy on just about everybody, and for hating paperwork.',perks:['prosecutor'],
+  quirks:['plea'],
+  base:{str:56,spd:50,sta:50,tgh:56,sIQ:50,oIQ:44,handy:25,oms:44,trash:58,stub:50,weather:35,clout:42,night:35,dad:40},
+  look:{shirt:'#2b2f3a',pants:'#2b2f3a',skin:'#f1c7a5',hair:'#5b4332',hs:'short',hat:'none',hatc:'#333333',beard:'none'}},
+ {id:'dena',name:'Dena Murray',short:'Dena',nick:'Last Call',ht:64,wt:200,age:57,bio:'Has poured drinks at The Junction for years. Usually found out back with a cigarette.',perks:['bartender'],
+  quirks:['smoke'],
+  base:{str:56,spd:42,sta:42,tgh:66,sIQ:62,oIQ:20,handy:40,oms:46,trash:58,stub:60,weather:45,clout:42,night:50,dad:45},
+  look:{shirt:'#1f1f1f',pants:'#3a4a63',skin:'#f1c7a5',hair:'#d6b46a',hs:'long',hat:'none',hatc:'#333333',beard:'none'}},
+ {id:'stoker',name:'Mr. Stoker',short:'Stoker',nick:'The Red Pen',ht:70,wt:215,age:62,bio:'Long-time 11th grade English teacher who coached a little of everything. Was a real athlete once upon a time.',perks:['teacher','coach','hsstar'],
+  quirks:['redpen'],
+  base:{str:58,spd:52,sta:52,tgh:60,sIQ:48,oIQ:42,handy:35,oms:44,trash:50,stub:55,weather:45,clout:42,night:30,dad:45},
+  look:{shirt:'#5a6b7a',pants:'#3b3b3b',skin:'#f1c7a5',hair:'#9c9c98',hs:'short',hat:'none',hatc:'#333333',beard:'stache'}},
+ {id:'heston',name:'Ms. Heston',short:'Heston',nick:'The Principal’s Office',ht:65,wt:300,age:60,bio:'Elementary school principal. Terrifying in the building, perfectly nice everywhere else.',perks:['principal'],
+  quirks:['office'],
+  base:{str:62,spd:38,sta:42,tgh:70,sIQ:48,oIQ:46,handy:30,oms:48,trash:58,stub:62,weather:40,clout:42,night:30,dad:45},
+  look:{shirt:'#5b2a4a',pants:'#2b2b2b',skin:'#f1c7a5',hair:'#5b4332',hs:'bun',hat:'none',hatc:'#333333',beard:'none'}},
 ];
 
-const KEY='tiptonFightRoster.v3';
+const KEY='tiptonFightRoster.v4';
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
@@ -416,9 +470,10 @@ function sim(A,B,ar,rec){
   const P=[ctx(A,ar),ctx(B,ar)],ev=[],push=rec?e=>ev.push({...e,hp:[P[0].hp/P[0].max,P[1].hp/P[1].max]}):()=>{};
   const nm=i=>short(P[i].f);
   const comp=[0,0];
-  for(const i of[0,1]){const o=1-i,edge=(P[i].s.trash-P[o].s.stub*.6)/100;if(edge>.05){comp[o]=edge*.14*(hasQ(P[o].f,'hothead')?1.5:1);
+  for(const i of[0,1]){const o=1-i,edge=(P[i].s.trash-P[o].s.stub*.6)/100;if(edge>.05&&!hasQ(P[o].f,'seenit')){comp[o]=edge*.14*(hasQ(P[o].f,'hothead')?1.5:1);
     rec&&push({t:'note',w:i,x:pick([`${nm(i)} spends the walkout running their mouth. ${nm(o)} looks rattled.`,`${nm(i)} brings up something from 1998. ${nm(o)} is not over it.`,`${nm(i)} says something about ${nm(o)}'s truck. It lands.`])})}}
-  for(const i of[0,1])if(hasQ(P[i].f,'stache')){comp[1-i]+=.03;rec&&push({t:'note',w:i,x:pick([`${nm(1-i)} can't stop staring at ${nm(i)}'s handlebar mustache.`,`${nm(i)} twists the ends of the handlebar. ${nm(1-i)} looks uneasy.`])})}
+  for(const i of[0,1])if(hasQ(P[i].f,'seenit'))P[i].crowd*=2;
+  for(const i of[0,1])if(hasQ(P[i].f,'stache')&&!hasQ(P[1-i].f,'seenit')){comp[1-i]+=.03;rec&&push({t:'note',w:i,x:pick([`${nm(1-i)} can't stop staring at ${nm(i)}'s handlebar mustache.`,`${nm(i)} twists the ends of the handlebar. ${nm(1-i)} looks uneasy.`])})}
   for(const i of[0,1])if(P[i].home&&rec)push({t:'note',w:i,x:`${nm(i)} is on home turf here.`});
   for(let r=1;r<=3;r++){
     push({t:'round',r});
@@ -431,11 +486,13 @@ function sim(A,B,ar,rec){
       const glory=hasQ(p.f,'glory')?(r===1?1.15:r===3?.85:1):1, cb=hasQ(p.f,'comeback')&&r===3&&p.dmg<q.dmg;
       if(cb&&!p.cbSaid){p.cbSaid=true;rec&&push({t:'note',w:a,x:`${nm(a)} is behind and knows it. Here comes the comeback.`})}
       let hit=(.56+(p.iq-q.iq)/480+(p.s.spd-q.s.spd)/650-q.s.dad/100*.1+p.crowd-(r===1?comp[a]:0))*p.cold;
-      hit+=(glory>1?.04:0)+(cb?.05:0)-(hasQ(q.f,'ghost')?.05:0);
+      hit+=(glory>1?.04:0)+(cb?.05:0)-(hasQ(q.f,'ghost')?.05:0)-(hasQ(p.f,'liquid')?.04:0);
       hit=clamp(hit*p.form,.15,.88);
       let dmg=0,t='miss',txt='';
       if(nap){dmg=(6+p.s.str*.06)*fat[a]*(.8+R()*.4);t='special';txt=pick([`${nm(d)} "rests the eyes" for just a second... ${nm(a)} gets a free one in.`,`${nm(d)} drifts off like it's the couch after supper. Free shot for ${nm(a)}.`])}
       else if(hasQ(p.f,'boss')&&!p.bossUsed&&p.hp/p.max<.5){p.bossUsed=true;dmg=8+R()*5;t='special';txt=pick([`One of ${nm(a)}'s guys steps out of the crowd. ${nm(d)} never saw him coming.`,`${nm(a)} makes one phone call. Somebody shows up and handles it.`])}
+      else if(hasQ(p.f,'office')&&!p.quizUsed&&R()<.05){p.quizUsed=true;dmg=(7+R()*5)*fat[a];t='special';txt=`${nm(a)} points down the hall: "Office. Now." ${nm(d)} freezes. Free shot.`}
+      else if(hasQ(p.f,'pizzathrow')&&R()<.045){dmg=(6+R()*5)*fat[a];t='special';txt=pick([`${nm(a)} flings a fresh pie straight out of the oven. ${nm(d)} is wearing a large supreme.`,`Hot pizza! ${nm(a)} delivers in under 30 seconds.`])}
       else if(hasQ(p.f,'popquiz')&&!p.quizUsed&&r<=2&&R()<.06){p.quizUsed=true;dmg=(7+R()*5)*fat[a];t='special';txt=`${nm(a)} announces a pop quiz. ${nm(d)} freezes. Free shot.`}
       else if(hasQ(p.f,'curveball')&&R()<.05){dmg=(6+R()*6)*fat[a];t='special';txt=pick([`${nm(a)} snaps off the curveball with ${ar.prop}. It breaks late and catches ${nm(d)} in the ribs.`,`${nm(a)} winds up from the stretch. Nasty break. ${nm(d)} had no chance.`])}
       else if(hasQ(p.f,'roundhouse')&&R()<.07*p.s.oIQ/100){dmg=(9+R()*7)*fat[a];t='special';txt=pick([`Spinning back kick from ${nm(a)}! Black belt stuff.`,`${nm(a)} bows, then lands a roundhouse. ${nm(d)} did not bow back.`])}
@@ -447,18 +504,22 @@ function sim(A,B,ar,rec){
         t='hit';if(R()<(hasQ(p.f,'killer')?.16:.08)){dmg*=2.2;t='crit';txt=pick([`${nm(a)} lands a clean one. The crowd groans.`,`Big right hand from ${nm(a)}!`,`${nm(a)} finds the chin.`])}
         dmg=Math.max(1.5,dmg);
       }
+      if(dmg){if(hasQ(p.f,'liquid'))dmg*=1+.1*(r-1);if(hasQ(q.f,'liquid'))dmg*=1-.06*(r-1);if(hasQ(q.f,'favorite'))dmg*=.85}
       if(dmg&&p.fired){dmg*=1.4;p.fired=false;if(!txt)txt=`${nm(a)}'s face goes red. That one had some temper on it.`}
       if(dmg){q.hp-=dmg;p.dmg+=dmg;p.hits++;if(hasQ(q.f,'hothead')&&dmg>9)q.fired=true}
+      if(dmg>=8&&hasQ(q.f,'ctrlz')&&!q.zUsed&&q.hp>0){push({t,w:a,x:txt,dmg});q.zUsed=true;q.hp+=dmg;p.dmg-=dmg;t='note';txt=`${nm(d)} hits Ctrl+Z. That last shot never happened.`}
+      if(hasQ(q.f,'smoke')&&!q.smUsed&&q.hp>0&&q.hp<q.max*.4){q.smUsed=true;q.hp=Math.min(q.max,q.hp+12);push({t,w:a,x:txt,dmg});t='note';txt=`${nm(d)} steps out for a smoke break and comes back with more health and a worse attitude.`}
       push({t,w:a,x:txt,dmg});
       if(q.hp<=0){
-        if(!q.got&&R()<q.s.stub/100*.5){q.got=true;q.hp=q.max*.15;push({t:'up',w:d,x:`${nm(d)} goes down... and gets back up out of pure stubbornness!`})}
+        if(hasQ(q.f,'plea')&&!q.plUsed){q.plUsed=true;q.hp=q.max*.2;push({t:'up',w:d,x:`${nm(d)} cuts a plea deal. Charges reduced, and he's back on his feet.`})}
+        else if(!q.got&&R()<q.s.stub/100*.5){q.got=true;q.hp=q.max*.15;push({t:'up',w:d,x:`${nm(d)} goes down... and gets back up out of pure stubbornness!`})}
         else{push({t:'ko',w:a,x:`${P[a].f.name} wins by knockout in round ${r}!`});return{w:a,how:'KO',r,ev}}
       }
     }
     if(rec){const lead=P[0].dmg>P[1].dmg?0:1;push({t:'sum',w:lead,x:`End of round ${r}. ${nm(lead)} has done more damage so far (${Math.round(P[lead].dmg)} to ${Math.round(P[1-lead].dmg)}).`})}
   }
   let cards=[0,0];
-  for(let j=0;j<3;j++){const sc=P.map(p=>(p.dmg+p.hits*.6)*(.92+R()*.16)+p.crowd*80);cards[sc[0]>=sc[1]?0:1]++}
+  for(let j=0;j<3;j++){const sc=P.map(p=>(p.dmg+p.hits*.6)*(.92+R()*.16)+p.crowd*80+(hasQ(p.f,'redpen')?12:0));cards[sc[0]>=sc[1]?0:1]++}
   const w=cards[0]>cards[1]?0:1;
   push({t:'dec',w,x:`To the judges... ${P[w].f.name} wins by ${cards[w]===3?'unanimous':'split'} decision.`});
   return{w,how:cards[w]===3?'Unanimous decision':'Split decision',r:3,ev};
@@ -493,9 +554,9 @@ function sprite(f){
 <rect x="${x0}" y="62" width="${W}" height="64" rx="${10*bw}" fill="${sh}"/>${belly}
 <rect x="${x0}" y="62" width="${W*.35}" height="64" rx="${8*bw}" fill="#000" opacity=".18"/>
 <rect x="${x0}" y="114" width="${W}" height="7" fill="#2a211c" opacity=".8"/>
-<circle cx="52" cy="43" r="14.5" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="#000" opacity=".15"/>
+${L.hs==='long'&&hr!=='none'?`<path d="M38 40Q30 72 44 80L53 70Q42 60 44 44Z" fill="${hr}"/>`:''}${L.hs==='bun'&&hr!=='none'?`<circle cx="38" cy="33" r="7.5" fill="${hr}"/>`:''}<circle cx="52" cy="43" r="14.5" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="#000" opacity=".15"/>
 <path d="M38 46A14.5 14.5 0 0 0 52 57.5L50 57Q40 54 38 46Z" fill="#000" opacity=".12"/>
-${hair}<circle cx="59" cy="42" r="1.9" fill="#1b1b1b"/><path d="M56 38L62 37" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"/>${beard}${hat}
+${hair}<circle cx="59" cy="42" r="1.9" fill="#1b1b1b"/><path d="M56 38L62 37" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"/>${L.glasses?'<circle cx="59.5" cy="42" r="4.3" fill="#cfe6f5" fill-opacity=".3" stroke="#1b1b1b" stroke-width="1.5"/><path d="M55.2 41.6L46 40.5" stroke="#1b1b1b" stroke-width="1.3"/>':''}${beard}${hat}
 <path d="M${50+7*bw} 74L${74+3*bw} 100L88 72" stroke="${sh}" stroke-width="${9.5*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <circle cx="89" cy="69" r="6.8" fill="${sk}"/><path d="M85 66Q89 63 94 67" stroke="#fff" opacity=".35" stroke-width="1.5" fill="none"/>
 </g></svg>`;
@@ -749,7 +810,7 @@ function openEd(id){
   const f=id?byId(id):{id:null,name:'',nick:'',ht:70,wt:190,bio:'',perks:[],base:blank(),look:{shirt:'#2c5aa0',pants:'#333333',skin:'#e0ac8a',hair:'#5b4332',hat:'none',hatc:'#c8102e',beard:'none'}};
   ed=JSON.parse(JSON.stringify(f));
   $('eName').value=ed.name;$('eNick').value=ed.nick||'';$('eFt').value=Math.floor(ed.ht/12);$('eIn').value=ed.ht%12;$('eWt').value=ed.wt;$('eAge').value=ed.age||35;$('eBio').value=ed.bio||'';
-  const L=ed.look;$('eShirt').value=L.shirt;$('ePants').value=L.pants;$('eSkin').value=L.skin;$('eHair').value=L.hair;$('eHat').value=L.hat;$('eHatc').value=L.hatc;$('eBeard').value=L.beard;
+  const L=ed.look;$('eShirt').value=L.shirt;$('ePants').value=L.pants;$('eSkin').value=L.skin;$('eHair').value=L.hair;$('eHat').value=L.hat;$('eHatc').value=L.hatc;$('eBeard').value=L.beard;$('eHs').value=L.hs||'short';$('eGl').value=L.glasses?'1':'';
   for(const k in PERKS)$('p_'+k).checked=ed.perks.includes(k);
   for(const k in QUIRKS)$('q_'+k).checked=(ed.quirks||[]).includes(k);
   for(const s of STATS)$('s_'+s.k).value=ed.base[s.k]??40;
@@ -759,7 +820,7 @@ function openEd(id){
 function readEd(){
   ed.name=$('eName').value.trim();ed.nick=$('eNick').value.trim();
   ed.ht=clamp((+$('eFt').value||5)*12+(+$('eIn').value||0),54,90);ed.wt=clamp(+$('eWt').value||180,90,400);ed.age=clamp(+$('eAge').value||35,10,100);ed.bio=$('eBio').value.trim();
-  ed.look={shirt:$('eShirt').value,pants:$('ePants').value,skin:$('eSkin').value,hair:$('eHair').value,hat:$('eHat').value,hatc:$('eHatc').value,beard:$('eBeard').value};
+  ed.look={shirt:$('eShirt').value,pants:$('ePants').value,skin:$('eSkin').value,hair:$('eHair').value,hat:$('eHat').value,hatc:$('eHatc').value,beard:$('eBeard').value,hs:$('eHs').value,glasses:!!$('eGl').value};
   ed.perks=Object.keys(PERKS).filter(k=>$('p_'+k).checked);
   ed.quirks=Object.keys(QUIRKS).filter(k=>$('q_'+k).checked);
   for(const s of STATS)ed.base[s.k]=+$('s_'+s.k).value;
@@ -808,11 +869,11 @@ $('reset').onclick=()=>{
 /* ---------- boot ---------- */
 const snap=()=>{};
 function start(d){
-  S={roster:(d?.v===3&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
+  S={roster:(d?.v===4&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S&&{v:3,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.snapshot?.(()=>S&&{v:4,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
