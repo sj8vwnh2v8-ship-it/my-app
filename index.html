@@ -309,7 +309,8 @@ footer{color:var(--dim);font-size:14px}
           <div><label for="eHat">Hat</label><select id="eHat"></select></div>
           <div><label for="eHatc">Hat color</label><input id="eHatc" type="color"></div>
           <div><label for="eBeard">Facial hair</label><select id="eBeard"></select></div>
-          <div><label for="eHs">Hair style</label><select id="eHs"><option value="short">Short</option><option value="long">Long</option><option value="bun">Bun</option><option value="slick">Slicked back</option></select></div>
+          <div><label for="eHs">Hair style</label><select id="eHs"><option value="short">Short</option><option value="long">Long</option><option value="bun">Bun</option><option value="slick">Slicked back</option><option value="spiky">Spiked</option></select></div>
+          <div><label for="eCh">Double chin</label><select id="eCh"><option value="">No</option><option value="1">Yes</option></select></div>
           <div><label for="eGl">Glasses</label><select id="eGl"><option value="">No</option><option value="1">Yes</option></select></div>
           <div><label for="eTop">Top</label><select id="eTop"><option value="tee">T-shirt</option><option value="qzip">Quarter-zip</option><option value="jersey">Basketball jersey</option></select></div>
           <div><label for="eSl">Sleeves</label><select id="eSl"><option value="down">Down</option><option value="up">Pushed up</option></select></div>
@@ -464,7 +465,7 @@ const DEFAULT=[
  {id:'vittorio',taunt:'Phones away. Eyes up here. This will be on the test.',name:'Mr. Vittorio',short:'Vittorio',nick:'Pop Quiz',ht:67,wt:260,age:60,bio:'Ran the middle school computer lab like a prison yard: zero fun, zero exceptions. Every student’s face was photographed on his iPad, and nobody ever got told why.',perks:['comp','teacher'],
   quirks:['popquiz'],
   base:{str:54,spd:34,sta:52,tgh:62,sIQ:42,oIQ:38,handy:42,oms:50,trash:42,stub:52,weather:35,clout:40,night:30,dad:40},
-  look:{shirt:'#7a5a3a',pants:'#3b3b3b',skin:'#e0ac8a',hair:'none',hat:'none',hatc:'#333333',beard:'none'}},
+  look:{shirt:'#7a5a3a',pants:'#3b3b3b',skin:'#e0ac8a',hair:'#9c9c98',hs:'spiky',chin:true,hat:'none',hatc:'#333333',beard:'none'}},
  {id:'adam',sig:'str',taunt:'I don’t do warm-ups.',name:'Adam Moats',short:'Adam',nick:'The Government',ht:66,wt:225,age:40,bio:'Officially: military veteran, middle school wrestling coach, weight room record holder. Unofficially: a government-trained killer who runs youth wrestling practice. Was a lock for state until he got hurt in practice, and he’s been taking it out on barbells ever since.',perks:['wrestler','military','coach','fit','hsstar'],
   quirks:['killer'],
   base:{str:64,spd:58,sta:60,tgh:80,sIQ:58,oIQ:52,handy:40,oms:52,trash:45,stub:60,weather:52,clout:40,night:42,dad:38},
@@ -542,7 +543,7 @@ const EVENTS={
  fair:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `Some 4-H kid left the pen open. A show pig plows straight into ${nm(i)}.`},
  porkfest:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `A greased pig escapes the pig chase and bolts right between ${nm(i)}’s legs. Down goes ${nm(i)}!`},
 };
-const KEY='tiptonFightRoster.v11';
+const KEY='tiptonFightRoster.v12';
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
@@ -659,7 +660,7 @@ function sprite(f){
   const sk=L.skin||'#e0ac8a',sh=L.shirt||'#555',pa=L.pants||'#333',hr=L.hair||'none',hc=L.hatc||'#c00';
   const W=34*bw,x0=50-W/2;
   let hair='',hat='',beard='';
-  if(hr!=='none')hair=L.hs==='slick'?`<path d="M38 46Q35 27 53 27.5Q66 28.5 66.5 38Q59 31.5 48 33Q41 36 40.5 47Z" fill="${hr}"/><path d="M42 37Q48 30.5 61 31.5" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M41 42Q46 34 57 33" stroke="#000" stroke-opacity=".2" stroke-width="1" fill="none"/>`:`<path d="M37 46Q35 28 52 29Q67 30 66 41L61 36Q50 33 42 40L41 48Z" fill="${hr}"/>`;
+  if(hr!=='none')hair=L.hs==='spiky'?`<path d="M38 45Q36 33 39.5 31L40 25L44.5 29L46.5 22.5L50.5 27.5L54 21.5L57 26.5L61.5 23L62 29L66 28.5Q67.5 34 66 40Q58 33.5 48 34.5Q42 37 41 46Z" fill="${hr}"/>`:L.hs==='slick'?`<path d="M38 46Q35 27 53 27.5Q66 28.5 66.5 38Q59 31.5 48 33Q41 36 40.5 47Z" fill="${hr}"/><path d="M42 37Q48 30.5 61 31.5" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M41 42Q46 34 57 33" stroke="#000" stroke-opacity=".2" stroke-width="1" fill="none"/>`:`<path d="M37 46Q35 28 52 29Q67 30 66 41L61 36Q50 33 42 40L41 48Z" fill="${hr}"/>`;
   if(L.hat==='trucker')hat=`<path d="M37 40Q37 23 52 23Q66 23 66 38Z" fill="${hc}"/><path d="M37 40Q37 30 44 26L46 39Z" fill="#fff" opacity=".85"/><path d="M62 36L80 38Q74 42 62 40Z" fill="${hc}"/>`;
   else if(L.hat==='ball')hat=`<path d="M37 40Q37 24 52 24Q66 24 66 38Z" fill="${hc}"/><path d="M62 36L79 39Q73 42 62 40Z" fill="${hc}"/>`;
   else if(L.hat==='cowboy')hat=`<ellipse cx="52" cy="34" rx="24" ry="4.5" fill="${hc}"/><path d="M42 34Q41 18 52 19Q63 18 62 34Z" fill="${hc}"/><rect x="42" y="30" width="20" height="3" fill="#000" opacity=".3"/>`;
@@ -674,7 +675,8 @@ function sprite(f){
   const up=L.sleeves==='up',bare=L.top==='jersey',dk=`<path d="M${50-6*bw} 122L${40-2*bw} 160L36 197" stroke="#fff" stroke-opacity=".18" stroke-width="1" fill="none"/><path d="M${50+6*bw} 122L${62+2*bw} 160L68 197" stroke="#fff" stroke-opacity=".18" stroke-width="1" fill="none"/>`;
   const jer=bare?`<path d="M44 62Q52 75 60 62Z" fill="${sk}"/><path d="M44 62Q52 75 60 62" stroke="#fff" stroke-width="2" fill="none"/><text x="${53+2*bw}" y="98" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${15*bw}" fill="#fff" stroke="#000" stroke-opacity=".25" stroke-width=".8">3</text>`:'';
   const zip=L.top==='qzip'?`<path d="M44 58L60 58L61 66L55 64L52 70L49 64L43 66Z" fill="${sh}"/><path d="M44 58L60 58L61 66L55 64L52 70L49 64L43 66Z" fill="#000" opacity=".25"/><path d="M52 64L53 86" stroke="#c9c9c9" stroke-width="1.3"/><rect x="51.3" y="84" width="3" height="4" rx="1" fill="#d8d8d8"/>`:'';
-  const belly=f.wt>215?`<ellipse cx="${54+3*bw}" cy="104" rx="${14*bw}" ry="${12+(f.wt-215)/30}" fill="${sh}"/>`:'';
+  const gx=Math.min(3.5,Math.max(0,f.wt-240)/8);
+  const belly=f.wt>215?`<ellipse cx="${54+3*bw+gx*.6}" cy="104" rx="${(14+gx)*bw}" ry="${12+(f.wt-215)/30+gx*.6}" fill="${sh}"/>${gx>1?`<path d="M${60+3*bw} ${112+gx} Q${70+6*bw} ${110+gx} ${72+8*bw} ${98}" stroke="#000" stroke-opacity=".18" stroke-width="2" fill="none"/>`:''}`:'';
   return `<svg viewBox="0 -22 112 228" aria-hidden="true"><g transform="translate(50 203) scale(${sy}) translate(-50 -203)">
 <path d="M${50-6*bw} 120L${40-2*bw} 160L36 199" stroke="${pa}" stroke-width="${11*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M${50+6*bw} 120L${62+2*bw} 160L68 199" stroke="${pa}" stroke-width="${11*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -688,7 +690,7 @@ function sprite(f){
 <rect x="${x0}" y="62" width="${W*.35}" height="64" rx="${8*bw}" fill="#000" opacity=".18"/>
 <rect x="${x0}" y="114" width="${W}" height="7" fill="#2a211c" opacity=".8"/>${zip}${jer}
 ${L.hs==='long'&&hr!=='none'?`<path d="M38 40Q30 72 44 80L53 70Q42 60 44 44Z" fill="${hr}"/>`:''}${L.hs==='bun'&&hr!=='none'?`<circle cx="38" cy="33" r="7.5" fill="${hr}"/>`:''}<circle cx="52" cy="43" r="14.5" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="#000" opacity=".15"/>
-<path d="M38 46A14.5 14.5 0 0 0 52 57.5L50 57Q40 54 38 46Z" fill="#000" opacity=".12"/>
+<path d="M38 46A14.5 14.5 0 0 0 52 57.5L50 57Q40 54 38 46Z" fill="#000" opacity=".12"/>${L.chin?`<path d="M41 51Q52 64 64.5 52Q65.5 65 53 67Q42.5 65.5 41 51Z" fill="${sk}"/><path d="M42 60Q52 66 63 59" stroke="#000" stroke-opacity=".12" stroke-width="3" fill="none"/><path d="M44 58.5Q53 64.5 62 58" stroke="#000" stroke-opacity=".22" stroke-width="1.2" fill="none"/>`:''}
 ${hr==='none'&&(!L.hat||L.hat==='none')?'<path d="M46 32Q53 28.5 60 31" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round" fill="none"/>':''}${hair}<circle cx="59" cy="42" r="1.9" fill="#1b1b1b"/><path d="M56 38L62 37" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"/>${L.glasses?'<circle cx="59.5" cy="42" r="4.3" fill="#cfe6f5" fill-opacity=".3" stroke="#1b1b1b" stroke-width="1.5"/><path d="M55.2 41.6L46 40.5" stroke="#1b1b1b" stroke-width="1.3"/>':''}${beard}${hat}
 <path d="M${50+7*bw} 74L${74+3*bw} 100L88 72" stroke="${up||bare?sk:sh}" stroke-width="${(up||bare?8.5:9.5)*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${up?`<path d="M${50+7*bw} 74L${72+3*bw} 96" stroke="${sh}" stroke-width="${10*bw}" stroke-linecap="round" fill="none"/><circle cx="${72.5+3*bw}" cy="97" r="${5.8*bw}" fill="${sh}"/>`:''}
 <circle cx="89" cy="69" r="6.8" fill="${sk}"/><path d="M85 66Q89 63 94 67" stroke="#fff" opacity=".35" stroke-width="1.5" fill="none"/>
@@ -1043,7 +1045,7 @@ function openEd(id){
   const f=id?byId(id):{id:null,name:'',nick:'',ht:70,wt:190,bio:'',perks:[],base:blank(),look:{shirt:'#2c5aa0',pants:'#333333',skin:'#e0ac8a',hair:'#5b4332',hat:'none',hatc:'#c8102e',beard:'none'}};
   ed=JSON.parse(JSON.stringify(f));
   $('eName').value=ed.name;$('eNick').value=ed.nick||'';$('eFt').value=Math.floor(ed.ht/12);$('eIn').value=ed.ht%12;$('eWt').value=ed.wt;$('eAge').value=ed.age||35;$('eBio').value=ed.bio||'';$('eTaunt').value=ed.taunt||'';$('eSig').value=ed.sig||'';
-  const L=ed.look;$('eShirt').value=L.shirt;$('ePants').value=L.pants;$('eSkin').value=L.skin;$('eHair').value=L.hair;$('eHat').value=L.hat;$('eHatc').value=L.hatc;$('eBeard').value=L.beard;$('eHs').value=L.hs||'short';$('eGl').value=L.glasses?'1':'';$('eTop').value=L.top||'tee';$('eSl').value=L.sleeves||'down';$('ePs').value=L.pstyle||'reg';
+  const L=ed.look;$('eShirt').value=L.shirt;$('ePants').value=L.pants;$('eSkin').value=L.skin;$('eHair').value=L.hair;$('eHat').value=L.hat;$('eHatc').value=L.hatc;$('eBeard').value=L.beard;$('eHs').value=L.hs||'short';$('eGl').value=L.glasses?'1':'';$('eCh').value=L.chin?'1':'';$('eTop').value=L.top||'tee';$('eSl').value=L.sleeves||'down';$('ePs').value=L.pstyle||'reg';
   for(const k in PERKS)$('p_'+k).checked=ed.perks.includes(k);
   for(const k in QUIRKS)$('q_'+k).checked=(ed.quirks||[]).includes(k);
   for(const s of STATS)$('s_'+s.k).value=ed.base[s.k]??40;
@@ -1053,7 +1055,7 @@ function openEd(id){
 function readEd(){
   ed.name=$('eName').value.trim();ed.nick=$('eNick').value.trim();
   ed.ht=clamp((+$('eFt').value||5)*12+(+$('eIn').value||0),54,90);ed.wt=clamp(+$('eWt').value||180,90,400);ed.age=clamp(+$('eAge').value||35,10,100);ed.bio=$('eBio').value.trim();ed.taunt=$('eTaunt').value.trim();ed.sig=$('eSig').value||undefined;
-  ed.look={shirt:$('eShirt').value,pants:$('ePants').value,skin:$('eSkin').value,hair:$('eHair').value,hat:$('eHat').value,hatc:$('eHatc').value,beard:$('eBeard').value,hs:$('eHs').value,glasses:!!$('eGl').value,top:$('eTop').value,sleeves:$('eSl').value,pstyle:$('ePs').value,bc:ed.look?.bc};
+  ed.look={shirt:$('eShirt').value,pants:$('ePants').value,skin:$('eSkin').value,hair:$('eHair').value,hat:$('eHat').value,hatc:$('eHatc').value,beard:$('eBeard').value,hs:$('eHs').value,glasses:!!$('eGl').value,chin:!!$('eCh').value,top:$('eTop').value,sleeves:$('eSl').value,pstyle:$('ePs').value,bc:ed.look?.bc};
   ed.perks=Object.keys(PERKS).filter(k=>$('p_'+k).checked);
   ed.quirks=Object.keys(QUIRKS).filter(k=>$('q_'+k).checked);
   for(const s of STATS)ed.base[s.k]=+$('s_'+s.k).value;
@@ -1102,11 +1104,11 @@ $('reset').onclick=()=>{
 /* ---------- boot ---------- */
 const snap=()=>{};
 function start(d){
-  S={roster:(d?.v===11&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
+  S={roster:(d?.v===12&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S&&{v:11,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.snapshot?.(()=>S&&{v:12,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
