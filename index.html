@@ -303,8 +303,9 @@ const PERKS={
  hsstar:{n:'High school star',b:{spd:8,oIQ:8,sta:5,str:4}},
  martial:{n:'Black belt',b:{oIQ:22,spd:8,sIQ:5}},
  fit:{n:'Gym rat',b:{str:12,sta:8,tgh:4}},
- parkreg:{n:'Park regular',b:{sIQ:12,spd:8,night:10}},
- shop:{n:'Shop teacher',b:{handy:22,oIQ:4}},
+ parkreg:{n:'The Plug',b:{sIQ:12,spd:8,night:10}},
+ comp:{n:'Computer teacher',b:{oIQ:8,sIQ:4,handy:6}},
+ inelig:{n:'Academically ineligible',b:{spd:5,str:4,sIQ:-6,oIQ:-8}},
 };
 const QUIRKS={
  stache:{n:'The handlebar',d:'The mustache does the talking. Opponent loses 3% accuracy in round one, no matter what.'},
@@ -327,7 +328,7 @@ const hasQ=(f,q)=>(f.quirks||[]).includes(q);
 const pText=p=>Object.entries(PERKS[p].b).map(([k,v])=>`+${v} ${SN[k].toLowerCase()}`).join(', ');
 
 const ARENAS=[
- {id:'guffey',n:"Guffey's Garage",d:'Lifts, air hoses and a pegboard full of tools. Anyone who knows what a torque wrench is has a real edge in here.',mult:{handy:1.3,str:1.05},fav:['shop','mechanic','trucker','construction','jack'],handyX:1.8,prop:'a torque wrench',cold:0,crowd:0},
+ {id:'guffey',n:"Guffey's Garage",d:'Lifts, air hoses and a pegboard full of tools. Anyone who knows what a torque wrench is has a real edge in here.',mult:{handy:1.3,str:1.05},fav:['mechanic','trucker','construction','jack'],handyX:1.8,prop:'a torque wrench',cold:0,crowd:0},
  {id:'courthouse',n:'Courthouse lawn',d:'Right on the square under the clock tower, with half of downtown watching from the sidewalk. Everybody knows everybody here.',mult:{clout:1.3,stub:1.1,trash:1.05},fav:['bigshot','lifer','teacher','coach'],handyX:.8,prop:'a folding lawn chair',cold:.2,crowd:.8},
  {id:'inferno',n:'The Inferno',d:'The Blue Devil gym, packed to the rafters. A ref, mats and a student section that never sits down. Organized fight IQ counts here.',mult:{oIQ:1.25,spd:1.05,sta:1.05},fav:['hsstar','martial','wrestler','coach','boxer','teacher'],handyX:.6,prop:'a folding chair from the scorer’s table',cold:0,crowd:1,org:true},
  {id:'dollar',n:'Dollar store parking lot',d:'Cracked asphalt, runaway carts and a parked pickup with the engine running. Street smarts and dad reflexes rule this lot.',mult:{sIQ:1.2,trash:1.15,dad:1.15},fav:['parkreg','parent','bar','resourceful'],handyX:1.3,prop:'a runaway shopping cart',cold:.3,crowd:.2},
@@ -364,13 +365,13 @@ const DEFAULT=[
   quirks:['curveball','ghost'],
   base:{str:42,spd:62,sta:54,tgh:48,sIQ:56,oIQ:22,handy:30,oms:32,trash:55,stub:45,weather:48,clout:22,night:45,dad:20},
   look:{shirt:'#6b6b6b',pants:'#2f3e57',skin:'#f1c7a5',hair:'#5b4332',hat:'beanie',hatc:'#222222',beard:'none'}},
- {id:'jordan',name:'Jordan Reeves',short:'Jordan',nick:'Still Chasing It',ht:72,wt:195,age:29,bio:'Always the best athlete in the gym. Tried rec league ball, tried boxing, and is still chasing the dream with a kid in tow.',perks:['boxer','parent','resourceful'],
+ {id:'jordan',name:'Jordan Reeves',short:'Jordan',nick:'Still Chasing It',ht:72,wt:195,age:29,bio:'Always the best athlete in the gym, but could never keep the grades up to play in high school. Tried rec league ball, tried boxing, and is still chasing the dream with a kid in tow.',perks:['boxer','inelig','parent'],
   quirks:['comeback'],
-  base:{str:60,spd:66,sta:62,tgh:56,sIQ:36,oIQ:26,handy:30,oms:40,trash:50,stub:56,weather:45,clout:30,night:40,dad:32},
+  base:{str:58,spd:62,sta:62,tgh:60,sIQ:40,oIQ:30,handy:30,oms:40,trash:50,stub:56,weather:45,clout:30,night:40,dad:32},
   look:{shirt:'#c0262d',pants:'#222222',skin:'#c68e65',hair:'#22191a',hat:'none',hatc:'#c0262d',beard:'none'}},
- {id:'vittorio',name:'Mr. Vittorio',short:'Vittorio',nick:'Pop Quiz',ht:67,wt:260,age:60,bio:'Middle school tech, engineering and shop teacher. Runs the class strictly by the book.',perks:['shop','teacher'],
+ {id:'vittorio',name:'Mr. Vittorio',short:'Vittorio',nick:'Pop Quiz',ht:67,wt:260,age:60,bio:'Middle school computer teacher. Runs the lab strictly by the book.',perks:['comp','teacher'],
   quirks:['popquiz'],
-  base:{str:62,spd:42,sta:52,tgh:70,sIQ:50,oIQ:34,handy:62,oms:50,trash:42,stub:52,weather:35,clout:40,night:30,dad:40},
+  base:{str:62,spd:42,sta:52,tgh:70,sIQ:50,oIQ:38,handy:42,oms:50,trash:42,stub:52,weather:35,clout:40,night:30,dad:40},
   look:{shirt:'#7a5a3a',pants:'#3b3b3b',skin:'#e0ac8a',hair:'none',hat:'none',hatc:'#333333',beard:'none'}},
  {id:'adam',name:'Adam Moats',short:'Adam',nick:'The Government',ht:66,wt:225,age:40,bio:'Military veteran, former star wrestler, middle school wrestling coach and holder of weight room records.',perks:['wrestler','military','coach','fit','hsstar'],
   quirks:['killer'],
