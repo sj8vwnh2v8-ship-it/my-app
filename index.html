@@ -481,7 +481,7 @@ const DEFAULT=[
  {id:'nicholas',taunt:'I’m three beers in. This is when I’m at my best.',name:'Nicholas Overdorf',short:'Nicholas',nick:'Happy Hour',ht:74,wt:195,age:26,bio:'Started drinking at 12 and hasn’t taken a day off since. Skipped every high school sport because practice conflicted with the party, and he’s still a halfway decent athlete anyway. Not great, not bad, just decent, which honestly is impressive given the circumstances.',perks:['bar'],
   quirks:['liquid'],
   base:{str:58,spd:54,sta:44,tgh:58,sIQ:48,oIQ:25,handy:35,oms:36,trash:55,stub:55,weather:50,clout:35,night:58,dad:20},
-  look:{shirt:'#2f5a8a',pants:'#3a4a63',skin:'#f1c7a5',hair:'#5b4332',hs:'short',hat:'ball',hatc:'#222222',beard:'full'}},
+  look:{shirt:'#2f5a8a',pants:'#3a4a63',skin:'#f1c7a5',hair:'#5b4332',hs:'short',hat:'none',hatc:'#222222',beard:'none'}},
  {id:'kenny',sig:'clout',taunt:'I’ve coached better than you. I coached your dad.',name:'Kenny Day',short:'Kenny',nick:'The Tipton Legend',ht:74,wt:245,age:68,bio:'Coached every sport the high school offers, and a couple it doesn’t. Great golfer, basketball junkie, and the only man who gets a standing ovation at the Pork Festival just for walking in. Retired, but the whistle never really comes off.',perks:['legend','coach','golfer'],
   quirks:['seenit'],
   base:{str:40,spd:32,sta:44,tgh:42,sIQ:42,oIQ:44,handy:40,oms:38,trash:50,stub:48,weather:50,clout:52,night:35,dad:50},
@@ -543,7 +543,7 @@ const EVENTS={
  fair:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `Some 4-H kid left the pen open. A show pig plows straight into ${nm(i)}.`},
  porkfest:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `A greased pig escapes the pig chase and bolts right between ${nm(i)}’s legs. Down goes ${nm(i)}!`},
 };
-const KEY='tiptonFightRoster.v13';
+const KEY='tiptonFightRoster.v14';
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
@@ -1105,11 +1105,11 @@ $('reset').onclick=()=>{
 /* ---------- boot ---------- */
 const snap=()=>{};
 function start(d){
-  S={roster:(d?.v===13&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
+  S={roster:(d?.v===14&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S&&{v:13,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.snapshot?.(()=>S&&{v:14,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
