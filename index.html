@@ -95,6 +95,7 @@ label{font-weight:600;font-size:14px;color:var(--dim);display:block}
 .fc .nick{color:var(--hp);font-weight:700;font-size:14px}
 .fc .bio{font-size:14px;color:var(--dim);margin:0;grid-column:1/-1}
 .chips{display:flex;flex-wrap:wrap;gap:4px;grid-column:1/-1}
+.chip.q{border-color:var(--hp);color:var(--hp)}
 .chip{font-size:13px;background:#140e0c;border:1px solid var(--line);border-radius:20px;padding:1px 9px}
 .tops{grid-column:1/-1;font-size:14px}
 .tops b{color:var(--hp)}
@@ -240,6 +241,8 @@ footer{color:var(--dim);font-size:14px}
           <div><label for="eHatc">Hat color</label><input id="eHatc" type="color"></div>
           <div><label for="eBeard">Facial hair</label><select id="eBeard"></select></div>
         </div>
+        <h3>Quirks (change how they fight)</h3>
+        <div class="perks" id="eQuirks"></div>
         <h3>Background perks (these feed the stats)</h3>
         <div class="perks" id="ePerks"></div>
         <h3>Stats: base + background = final</h3>
@@ -293,14 +296,23 @@ const PERKS={
  parent:{n:'Raised kids',b:{dad:20,sta:5,stub:8}},
  hunter:{n:'Hunter',b:{weather:12,sIQ:5,stub:5}},
  lifer:{n:'Lifelong Tipton local',b:{clout:20}},
+ resourceful:{n:'Resourceful',b:{handy:5,stub:8,tgh:5}},
 };
+const QUIRKS={
+ stache:{n:'The handlebar',d:'The mustache does the talking. Opponent loses 3% accuracy in round one, no matter what.'},
+ hothead:{n:'Hothead',d:'Trash talk gets under their skin (rattled 50% more), but every big hit they take makes their next punch 40% harder.'},
+ oldschool:{n:'Old-school mechanic',d:'Handiness moves hit 15% harder. If it was built before 2015, they can work with it.'},
+ doze:{n:'Rests the eyes',d:'From round two on, a small chance each exchange to nod off for a second and eat a free shot.'},
+};
+const short=f=>f.short||f.name.split(' ')[0];
+const hasQ=(f,q)=>(f.quirks||[]).includes(q);
 const pText=p=>Object.entries(PERKS[p].b).map(([k,v])=>`+${v} ${SN[k].toLowerCase()}`).join(', ');
 
 const ARENAS=[
  {id:'guffey',n:"Guffey's Garage",d:'Lifts, air hoses and a pegboard full of tools. Anyone who knows what a torque wrench is has a real edge in here.',mult:{handy:1.3,str:1.05},fav:['mechanic','trucker','construction','jack'],handyX:1.8,prop:'a torque wrench',cold:0,crowd:0},
  {id:'courthouse',n:'Courthouse lawn',d:'Right on the square under the clock tower, with half of downtown watching from the sidewalk. Everybody knows everybody here.',mult:{clout:1.3,stub:1.1,trash:1.05},fav:['lifer','teacher','coach'],handyX:.8,prop:'a folding lawn chair',cold:.2,crowd:.8},
  {id:'inferno',n:'The Inferno',d:'The Blue Devil gym, packed to the rafters. A ref, mats and a student section that never sits down. Organized fight IQ counts here.',mult:{oIQ:1.25,spd:1.05,sta:1.05},fav:['wrestler','coach','boxer','teacher'],handyX:.6,prop:'a folding chair from the scorer’s table',cold:0,crowd:1,org:true},
- {id:'dollar',n:'Dollar store parking lot',d:'Cracked asphalt, runaway carts and a parked pickup with the engine running. Street smarts and dad reflexes rule this lot.',mult:{sIQ:1.2,trash:1.15,dad:1.15},fav:['parent','bar'],handyX:1.3,prop:'a runaway shopping cart',cold:.3,crowd:.2},
+ {id:'dollar',n:'Dollar store parking lot',d:'Cracked asphalt, runaway carts and a parked pickup with the engine running. Street smarts and dad reflexes rule this lot.',mult:{sIQ:1.2,trash:1.15,dad:1.15},fav:['parent','bar','resourceful'],handyX:1.3,prop:'a runaway shopping cart',cold:.3,crowd:.2},
  {id:'junction',n:'The Junction',d:'Open until 3 a.m., and this fight starts at 2:45. Whoever is still wide awake has the edge.',mult:{night:1.35,sIQ:1.15,tgh:1.05},fav:['trucker','factory','bar'],handyX:1,prop:'a bar stool',cold:0,crowd:.4},
  {id:'wheelies',n:'Wheelies',d:'A downtown bar with a room full of opinions. Trash talk carries and the regulars pick sides fast.',mult:{trash:1.3,clout:1.15,sIQ:1.05},fav:['bar','lifer'],handyX:1,prop:'a pool cue',cold:0,crowd:.6},
  {id:'field',n:'Cornfield in January',d:'Frozen stubble out on a county road, wind out of the northwest. Anyone soft on weather loses power and accuracy.',mult:{weather:1.4,oms:1.15,tgh:1.05},fav:['farmer','hunter'],handyX:.8,prop:'a loose fence post',cold:1,crowd:0},
@@ -314,31 +326,40 @@ const AR=Object.fromEntries(ARENAS.map(a=>[a.id,a]));
 const SKIN=[['Light','#f1c7a5'],['Fair','#e0ac8a'],['Tan','#c68e65'],['Brown','#9a6544'],['Dark','#6b4630']];
 const HAIR=[['Bald','none'],['Gray','#9c9c98'],['White','#e8e6e0'],['Brown','#5b4332'],['Black','#22191a'],['Blond','#d6b46a'],['Red','#a4452a'],['Salt and pepper','#6f6a66']];
 const HATS=[['None','none'],['Trucker cap','trucker'],['Ball cap','ball'],['Cowboy hat','cowboy'],['Beanie','beanie']];
-const BEARDS=[['None','none'],['Mustache','stache'],['Goatee','goatee'],['Full beard','full']];
+const BEARDS=[['None','none'],['Mustache','stache'],['Handlebar mustache','handlebar'],['Goatee','goatee'],['Full beard','full']];
 
 const blank=()=>Object.fromEntries(STATS.map(s=>[s.k,40]));
 const DEFAULT=[
- {id:'kyle',name:'Kyle Dell',nick:'The Long Hauler',ht:71,wt:215,bio:'Truck driver of 35 years. Jack of all trades, master of none.',perks:['trucker','jack','mechanic','parent','lifer'],
-  base:{str:62,spd:45,sta:58,tgh:70,sIQ:58,oIQ:30,handy:65,oms:62,trash:45,stub:72,weather:58,clout:45,night:55,dad:62},
-  look:{shirt:'#3d6b3a',pants:'#3a4a63',skin:'#e0ac8a',hair:'#6f6a66',hat:'trucker',hatc:'#c8102e',beard:'goatee'}},
- {id:'gary',name:'Grain Elevator Gary',nick:'The Auger',ht:75,wt:255,bio:'Ran the elevator through 30 harvests. Has thrown more 50-pound bags than anyone in the county.',perks:['farmer','lifer','hunter'],
+ /* Kyle Dell. PRIVATE notes, never shown in game, only used for stats:
+    - Never had a ton of money: gets the 'Resourceful' perk (makes do and fixes instead of buying:
+      +handiness, +stubbornness, +toughness, home turf at the dollar store lot).
+    - Only drinks with his son and friends: NOT a bar regular, so no bar perk and no bar home turf.
+    - 6'3" 255: power, reach and health come from ht/wt directly.
+    - Truck driver for life: high night-shift endurance and weather tolerance, average stamina (lots of sitting).
+    - Fixes anything on a truck made before 2015: handiness maxed, 'Old-school mechanic' quirk.
+    - Hothead: 'Hothead' quirk. Falls asleep on the couch: 'Rests his eyes' quirk. */
+ {id:'kyle',name:'Kyle Dell',nick:'The Long Hauler',ht:75,wt:255,bio:'Truck driver for life. Can fix anything on a truck built before 2015. Known around town for the handlebar mustache and a short fuse.',perks:['trucker','mechanic','jack','parent','lifer','resourceful'],
+  quirks:['stache','hothead','oldschool','doze'],
+  base:{str:66,spd:38,sta:48,tgh:70,sIQ:55,oIQ:22,handy:65,oms:64,trash:48,stub:66,weather:55,clout:45,night:55,dad:58},
+  look:{shirt:'#3d6b3a',pants:'#3a4a63',skin:'#e0ac8a',hair:'#6f6a66',hat:'trucker',hatc:'#c8102e',beard:'handlebar'}},
+ {id:'gary',short:'Gary',name:'Grain Elevator Gary',nick:'The Auger',ht:75,wt:255,bio:'Ran the elevator through 30 harvests. Has thrown more 50-pound bags than anyone in the county.',perks:['farmer','lifer','hunter'],
   base:{str:70,spd:32,sta:55,tgh:68,sIQ:45,oIQ:25,handy:50,oms:72,trash:25,stub:60,weather:62,clout:40,night:35,dad:40},
   look:{shirt:'#b5562b',pants:'#2f3e57',skin:'#c68e65',hair:'#9c9c98',hat:'ball',hatc:'#2e5e3a',beard:'full'}},
- {id:'deb',name:'Coach Deb',nick:'Two-a-Days',ht:66,wt:160,bio:'Twenty years running the wrestling room. Still demonstrates the single-leg on kids half her age.',perks:['coach','wrestler','teacher'],
+ {id:'deb',short:'Deb',name:'Coach Deb',nick:'Two-a-Days',ht:66,wt:160,bio:'Twenty years running the wrestling room. Still demonstrates the single-leg on kids half her age.',perks:['coach','wrestler','teacher'],
   base:{str:48,spd:62,sta:66,tgh:58,sIQ:50,oIQ:52,handy:30,oms:40,trash:62,stub:68,weather:40,clout:50,night:35,dad:55},
   look:{shirt:'#7a1f2b',pants:'#222222',skin:'#f1c7a5',hair:'#5b4332',hat:'none',hatc:'#7a1f2b',beard:'none'}},
- {id:'rick',name:'Big Rick',nick:'Last Call',ht:73,wt:285,bio:'Pours concrete by day, holds down the end stool by night. Has never once left a fight early.',perks:['bar','construction'],
+ {id:'rick',short:'Rick',name:'Big Rick',nick:'Last Call',ht:73,wt:285,bio:'Pours concrete by day, holds down the end stool by night. Has never once left a fight early.',perks:['bar','construction'],
   base:{str:72,spd:28,sta:42,tgh:72,sIQ:55,oIQ:20,handy:45,oms:55,trash:60,stub:55,weather:45,clout:45,night:50,dad:30},
   look:{shirt:'#2b2b2b',pants:'#4a5b78',skin:'#e0ac8a',hair:'#22191a',hat:'none',hatc:'#333333',beard:'full'}},
- {id:'dale',name:'Dale Jr.',nick:'Night Shift',ht:69,wt:185,bio:'Third shift at the plant, Golden Gloves as a teenager, deer camp every November.',perks:['factory','boxer','hunter'],
+ {id:'dale',short:'Dale',name:'Dale Jr.',nick:'Night Shift',ht:69,wt:185,bio:'Third shift at the plant, Golden Gloves as a teenager, deer camp every November.',perks:['factory','boxer','hunter'],
   base:{str:58,spd:64,sta:60,tgh:55,sIQ:55,oIQ:45,handy:40,oms:40,trash:40,stub:50,weather:45,clout:30,night:55,dad:35},
   look:{shirt:'#c8a23a',pants:'#3b3b3b',skin:'#9a6544',hair:'#22191a',hat:'beanie',hatc:'#e06a1b',beard:'stache'}},
- {id:'pam',name:'Lunch Lady Pam',nick:'The Ladle',ht:64,wt:175,bio:'Fed three generations of Tipton kids. Knows every family, every grudge and every allergy.',perks:['parent','lifer','teacher'],
+ {id:'pam',short:'Pam',name:'Lunch Lady Pam',nick:'The Ladle',ht:64,wt:175,bio:'Fed three generations of Tipton kids. Knows every family, every grudge and every allergy.',perks:['parent','lifer','teacher'],
   base:{str:52,spd:50,sta:60,tgh:68,sIQ:60,oIQ:25,handy:45,oms:55,trash:70,stub:70,weather:40,clout:62,night:30,dad:60},
   look:{shirt:'#4f8fb0',pants:'#2f3e57',skin:'#f1c7a5',hair:'#e8e6e0',hat:'none',hatc:'#ffffff',beard:'none'}},
 ];
 
-const KEY='tiptonFightRoster.v1';
+const KEY='tiptonFightRoster.v2';
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
@@ -367,29 +388,34 @@ function ctx(f,ar){
 const pick=a=>a[Math.floor(R()*a.length)];
 function sim(A,B,ar,rec){
   const P=[ctx(A,ar),ctx(B,ar)],ev=[],push=rec?e=>ev.push({...e,hp:[P[0].hp/P[0].max,P[1].hp/P[1].max]}):()=>{};
-  const nm=i=>P[i].f.name.split(' ')[0];
+  const nm=i=>short(P[i].f);
   const comp=[0,0];
-  for(const i of[0,1]){const o=1-i,edge=(P[i].s.trash-P[o].s.stub*.6)/100;if(edge>.05){comp[o]=edge*.14;
+  for(const i of[0,1]){const o=1-i,edge=(P[i].s.trash-P[o].s.stub*.6)/100;if(edge>.05){comp[o]=edge*.14*(hasQ(P[o].f,'hothead')?1.5:1);
     rec&&push({t:'note',w:i,x:pick([`${nm(i)} spends the walkout running their mouth. ${nm(o)} looks rattled.`,`${nm(i)} brings up something from 1998. ${nm(o)} is not over it.`,`${nm(i)} says something about ${nm(o)}'s truck. It lands.`])})}}
+  for(const i of[0,1])if(hasQ(P[i].f,'stache')){comp[1-i]+=.03;rec&&push({t:'note',w:i,x:pick([`${nm(1-i)} can't stop staring at ${nm(i)}'s handlebar mustache.`,`${nm(i)} twists the ends of the handlebar. ${nm(1-i)} looks uneasy.`])})}
   for(const i of[0,1])if(P[i].home&&rec)push({t:'note',w:i,x:`${nm(i)} is on home turf here.`});
   for(let r=1;r<=3;r++){
     push({t:'round',r});
     const fat=P.map(p=>1-(r-1)*.15*(1-p.endur));
     for(let x=0;x<12;x++){
       const pa=clamp(.5+(P[0].s.spd-P[1].s.spd)/400+(P[0].iq-P[1].iq)/700,.25,.75);
-      const a=R()<pa?0:1,d=1-a,p=P[a],q=P[d];
+      let a=R()<pa?0:1,nap=false;
+      for(const i of[0,1])if(r>=2&&hasQ(P[i].f,'doze')&&R()<.025){a=1-i;nap=true}
+      const d=1-a,p=P[a],q=P[d];
       let hit=(.56+(p.iq-q.iq)/480+(p.s.spd-q.s.spd)/650-q.s.dad/100*.1+p.crowd-(r===1?comp[a]:0))*p.cold;
       hit=clamp(hit*p.form,.15,.88);
       let dmg=0,t='miss',txt='';
-      if(R()<p.s.handy/100*.035*ar.handyX){dmg=(7+R()*7)*fat[a];t='special';
-        txt=pick([`${nm(a)} grabs ${ar.prop} and knows exactly what to do with it.`,`${nm(a)} improvises with ${ar.prop}. Jack of all trades.`,`${nm(a)} sizes up the problem and fixes it with ${ar.prop}.`]);}
+      if(nap){dmg=(6+p.s.str*.06)*fat[a]*(.8+R()*.4);t='special';txt=pick([`${nm(d)} "rests the eyes" for just a second... ${nm(a)} gets a free one in.`,`${nm(d)} drifts off like it's the couch after supper. Free shot for ${nm(a)}.`])}
+      else if(R()<p.s.handy/100*.035*ar.handyX){dmg=(7+R()*7)*fat[a]*(hasQ(p.f,'oldschool')?1.15:1);t='special';
+        txt=hasQ(p.f,'oldschool')&&R()<.4?`${nm(a)} grabs ${ar.prop}. Pre-2015 build. Knows exactly how it works.`:pick([`${nm(a)} grabs ${ar.prop} and knows exactly what to do with it.`,`${nm(a)} improvises with ${ar.prop}. Jack of all trades.`,`${nm(a)} sizes up the problem and fixes it with ${ar.prop}.`]);}
       else if(R()<p.s.oms/100*.04){dmg=(6+R()*6)*fat[a];t='special';txt=pick([`Old man strength! ${nm(a)} clinches and tosses ${nm(d)} like a feed sack.`,`${nm(a)} gets a grip and ${nm(d)} is going nowhere.`]);}
       else if(R()<hit){
         dmg=(5+p.s.str*.06+(p.f.wt-q.f.wt)*.02+(p.f.ht-q.f.ht)*.12*(ar.reachX||1))*fat[a]*p.cold*p.form*(.4+R()*1.2);
         t='hit';if(R()<.08){dmg*=2.2;t='crit';txt=pick([`${nm(a)} lands a clean one. The crowd groans.`,`Big right hand from ${nm(a)}!`,`${nm(a)} finds the chin.`])}
         dmg=Math.max(1.5,dmg);
       }
-      if(dmg){q.hp-=dmg;p.dmg+=dmg;p.hits++}
+      if(dmg&&p.fired){dmg*=1.4;p.fired=false;if(!txt)txt=`${nm(a)}'s face goes red. That one had some temper on it.`}
+      if(dmg){q.hp-=dmg;p.dmg+=dmg;p.hits++;if(hasQ(q.f,'hothead')&&dmg>9)q.fired=true}
       push({t,w:a,x:txt,dmg});
       if(q.hp<=0){
         if(!q.got&&R()<q.s.stub/100*.5){q.got=true;q.hp=q.max*.15;push({t:'up',w:d,x:`${nm(d)} goes down... and gets back up out of pure stubbornness!`})}
@@ -419,6 +445,7 @@ function sprite(f){
   const bc=hr==='none'?'#8a8580':hr;
   if(L.beard==='full')beard=`<path d="M42 46Q43 62 55 62Q66 60 66 46Q61 54 53 53Q47 52 42 46Z" fill="${bc}"/>`;
   else if(L.beard==='goatee')beard=`<path d="M55 50Q60 48 65 50L64 52Q60 51 56 52Z" fill="${bc}"/><path d="M55 55Q60 54 63 55Q62 61 58 61Q55 59 55 55Z" fill="${bc}"/>`;
+  else if(L.beard==='handlebar')beard=`<path d="M60 49Q66 46.5 70 50Q73 52 73.5 47Q76.5 51.5 72 55Q67 54 61 52Q56 54.5 51 55Q47 52 49 47Q50.5 51.5 53.5 50Q57 48 60 49Z" fill="${bc}"/>`;
   else if(L.beard==='stache')beard=`<path d="M54 50Q60 47 66 50Q64 53 60 52Q56 53 54 50Z" fill="${bc}"/>`;
   const belly=f.wt>215?`<ellipse cx="${54+3*bw}" cy="104" rx="${14*bw}" ry="${12+(f.wt-215)/30}" fill="${sh}"/>`:'';
   return `<svg viewBox="0 -22 112 228" aria-hidden="true"><g transform="translate(50 203) scale(${sy}) translate(-50 -203)">
@@ -591,7 +618,7 @@ function tape(A,B,ar){
   $('tape').innerHTML=h;
   const fa=final(A).v,fb=final(B).v;
   const diffs=STATS.map(s=>({s,d:(ea.s[s.k]-eb.s[s.k])})).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,3);
-  const nm=f=>esc(f.name.split(' ')[0]);
+  const nm=f=>esc(short(f));
   const e=[];
   for(const [f,x] of[[A,ea],[B,eb]])if(x.home)e.push(`<b>${nm(f)}</b> is on home turf (${esc(f.perks.filter(p=>ar.fav.includes(p)).map(p=>PERKS[p].n).join(', '))}): +5 to every fighting stat.`);
   for(const {s,d} of diffs)if(Math.abs(d)>=8)e.push(`<b>${nm(d>0?A:B)}</b> has the edge in ${s.n.toLowerCase()} by ${Math.round(Math.abs(d))}.`);
@@ -658,7 +685,7 @@ function renderRoster(){
     const tops=STATS.filter(s=>s.g==='odd').sort((a,b)=>fv[b.k]-fv[a.k]).slice(0,2).map(s=>`${s.n} <b>${fv[s.k]}</b>`).join(' · ');
     return `<div class="card fc"><div class="pic">${sprite(f)}</div><h3>${esc(f.name)}</h3><div class="nick">${esc(f.nick||'')}</div>
 <div style="font-size:14px">${Math.floor(f.ht/12)}′${f.ht%12}″ · ${f.wt} lb</div>
-<p class="bio">${esc(f.bio||'')}</p><div class="chips">${(f.perks||[]).map(p=>`<span class="chip">${esc(PERKS[p]?.n||p)}</span>`).join('')}</div>
+<p class="bio">${esc(f.bio||'')}</p><div class="chips">${(f.perks||[]).map(p=>`<span class="chip">${esc(PERKS[p]?.n||p)}</span>`).join('')}${(f.quirks||[]).filter(q=>QUIRKS[q]).map(q=>`<span class="chip q" title="${esc(QUIRKS[q].d)}">${esc(QUIRKS[q].n)}</span>`).join('')}</div>
 <div class="tops">${tops}</div>
 <div class="btns"><button data-ed="${esc(f.id)}">Edit</button><button class="br" data-ca="${esc(f.id)}">Red corner</button><button class="bb" data-cb="${esc(f.id)}">Blue corner</button></div></div>`}).join('')
   +`<button class="card add" id="addF">+ Add a fighter</button>`;
@@ -676,13 +703,14 @@ function renderArenas(){
   $('arenas').innerHTML=ARENAS.map(a=>`<button class="card ac ${a.id===S.ar?'on':''}" data-ar="${a.id}"><svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${scene(a.id)}</svg><div><h3>${a.n}</h3><p>${a.d}</p><p class="bo">Boosts ${Object.entries(a.mult).map(([k,v])=>`${SN[k].toLowerCase()} ×${v}`).join(', ')}. Home turf for: ${a.fav.map(p=>PERKS[p].n).join(', ')}.</p></div></button>`).join('');
 }
 $('arenas').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b)return;S.ar=b.dataset.ar;$('selAr').value=S.ar;resetFight();setup();renderArenas();snap();$('stage').scrollIntoView({behavior:'smooth'})};
-$('statHelp').innerHTML=STATS.map(s=>`<div class="st"><b>${s.n}</b><span>${s.d}</span></div>`).join('');
+$('statHelp').innerHTML=STATS.map(s=>`<div class="st"><b>${s.n}</b><span>${s.d}</span></div>`).join('')+Object.values(QUIRKS).map(q=>`<div class="st"><b style="color:var(--hp)">Quirk: ${q.n}</b><span>${q.d}</span></div>`).join('');
 
 /* ---------- editor ---------- */
 let ed=null;
 const fill=(id,arr)=>$(id).innerHTML=arr.map(([n,v])=>`<option value="${v}">${n}</option>`).join('');
 fill('eSkin',SKIN);fill('eHair',HAIR);fill('eHat',HATS);fill('eBeard',BEARDS);
 $('ePerks').innerHTML=Object.entries(PERKS).map(([k,p])=>`<label><input type="checkbox" id="p_${k}" value="${k}"><span>${p.n}<small>${pText(k)}</small></span></label>`).join('');
+$('eQuirks').innerHTML=Object.entries(QUIRKS).map(([k,q])=>`<label><input type="checkbox" id="q_${k}" value="${k}"><span>${q.n}<small>${q.d}</small></span></label>`).join('');
 $('eStats').innerHTML=STATS.map(s=>`<div class="sl"><label for="s_${s.k}">${s.n}</label><input type="range" id="s_${s.k}" min="0" max="100"><output id="o_${s.k}"></output></div>`).join('');
 function openEd(id){
   const f=id?byId(id):{id:null,name:'',nick:'',ht:70,wt:190,bio:'',perks:[],base:blank(),look:{shirt:'#2c5aa0',pants:'#333333',skin:'#e0ac8a',hair:'#5b4332',hat:'none',hatc:'#c8102e',beard:'none'}};
@@ -690,6 +718,7 @@ function openEd(id){
   $('eName').value=ed.name;$('eNick').value=ed.nick||'';$('eFt').value=Math.floor(ed.ht/12);$('eIn').value=ed.ht%12;$('eWt').value=ed.wt;$('eBio').value=ed.bio||'';
   const L=ed.look;$('eShirt').value=L.shirt;$('ePants').value=L.pants;$('eSkin').value=L.skin;$('eHair').value=L.hair;$('eHat').value=L.hat;$('eHatc').value=L.hatc;$('eBeard').value=L.beard;
   for(const k in PERKS)$('p_'+k).checked=ed.perks.includes(k);
+  for(const k in QUIRKS)$('q_'+k).checked=(ed.quirks||[]).includes(k);
   for(const s of STATS)$('s_'+s.k).value=ed.base[s.k]??40;
   $('eDel').hidden=!id||S.roster.length<=2;
   readEd();$('dlg').showModal();
@@ -699,6 +728,7 @@ function readEd(){
   ed.ht=clamp((+$('eFt').value||5)*12+(+$('eIn').value||0),54,90);ed.wt=clamp(+$('eWt').value||180,90,400);ed.bio=$('eBio').value.trim();
   ed.look={shirt:$('eShirt').value,pants:$('ePants').value,skin:$('eSkin').value,hair:$('eHair').value,hat:$('eHat').value,hatc:$('eHatc').value,beard:$('eBeard').value};
   ed.perks=Object.keys(PERKS).filter(k=>$('p_'+k).checked);
+  ed.quirks=Object.keys(QUIRKS).filter(k=>$('q_'+k).checked);
   for(const s of STATS)ed.base[s.k]=+$('s_'+s.k).value;
   const F=final(ed);
   for(const s of STATS)$('o_'+s.k).innerHTML=`${ed.base[s.k]}${F.add[s.k]?` +${F.add[s.k]}`:''} → <b>${F.v[s.k]}</b>`;
@@ -733,7 +763,7 @@ $('load').onclick=()=>{
     const raw=$('code').value.trim();
     const r=JSON.parse(raw.startsWith('[')?raw:decodeURIComponent(escape(atob(raw))));
     if(!Array.isArray(r)||r.length<2||!r.every(valid))throw 0;
-    r.forEach((f,i)=>{f.id=String(f.id||'f'+i);f.look=f.look||DEFAULT[0].look;f.perks=f.perks.filter(p=>PERKS[p])});
+    r.forEach((f,i)=>{f.id=String(f.id||'f'+i);f.look=f.look||DEFAULT[0].look;f.perks=f.perks.filter(p=>PERKS[p]);f.quirks=(f.quirks||[]).filter(q=>QUIRKS[q])});
     S.roster=r;save();resetFight();render();snap();msg(`Loaded ${r.length} fighters.`);
   }catch(e){msg('That code did not load. Make sure the whole thing was pasted.')}
 };
@@ -745,11 +775,11 @@ $('reset').onclick=()=>{
 /* ---------- boot ---------- */
 const snap=()=>{};
 function start(d){
-  S={roster:(Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'gary',ar:d?.ar||'guffey'};
+  S={roster:(d?.v===2&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'gary',ar:d?.ar||'guffey'};
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S&&{roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.snapshot?.(()=>S&&{v:2,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
