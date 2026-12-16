@@ -367,73 +367,73 @@ const BEARDS=[['None','none'],['Mustache','stache'],['Handlebar mustache','handl
 
 const blank=()=>Object.fromEntries(STATS.map(s=>[s.k,40]));
 const DEFAULT=[
- {id:'kyle',name:'Kyle Dell',nick:'The Long Hauler',ht:75,wt:255,age:55,bio:'Truck driver for life. Can fix anything on a truck built before 2015. Known around town for the handlebar mustache and a short fuse.',perks:['trucker','mechanic','jack','parent','lifer','resourceful'],
+ {id:'kyle',name:'Kyle Dell',nick:'The Long Hauler',ht:75,wt:255,age:55,bio:'Thirty-plus years behind the wheel, and he can rebuild a diesel with a ratchet and pure spite — as long as it was built before 2015. After that it’s “all computers now.” Famous handlebar, famously short fuse, and famously asleep on the couch by the second commercial. Only drinks with his son and the boys, so if Kyle’s at the bar, it’s a special occasion.',perks:['trucker','mechanic','jack','parent','lifer','resourceful'],
   quirks:['stache','hothead','oldschool','doze'],
   base:{str:66,spd:46,sta:54,tgh:70,sIQ:55,oIQ:22,handy:65,oms:56,trash:48,stub:63,weather:55,clout:45,night:55,dad:58},
   look:{shirt:'#3d6b3a',pants:'#3a4a63',skin:'#e0ac8a',hair:'#6f6a66',hat:'trucker',hatc:'#c8102e',beard:'handlebar'}},
- {id:'brian',name:'Brian Carter',short:'Brian',nick:'The Boss',ht:66,wt:225,age:53,bio:'The unofficial boss of Tipton. Self-made, raised four kids, and still talks about his days as a star running back.',perks:['bigshot','selfmade','hsstar','parent','lifer'],
+ {id:'brian',name:'Brian Carter',short:'Brian',nick:'The Boss',ht:66,wt:225,age:53,bio:'Tipton’s unofficial godfather. Nobody can prove anything, but everybody’s pretty sure he could make a problem disappear. Raised four kids, sits at the top of the Tipton food chain, and still can’t get through a holiday without bringing up the state title that got away.',perks:['bigshot','selfmade','hsstar','parent','lifer'],
   quirks:['boss','glory'],
   base:{str:62,spd:56,sta:52,tgh:64,sIQ:56,oIQ:34,handy:30,oms:52,trash:58,stub:58,weather:40,clout:58,night:35,dad:50},
   look:{shirt:'#1f2f5a',pants:'#b8a47a',skin:'#e0ac8a',hair:'#9c9c98',hat:'none',hatc:'#1f2f5a',beard:'none'}},
- {id:'travis',name:'Travis Phifer',short:'Travis',nick:'Sensei',ht:70,wt:230,age:50,bio:'Owns Phifer’s Fitness and The South Pole, runs an insurance firm, and holds a black belt in karate.',perks:['bigshot','martial','fit','parent'],
+ {id:'travis',name:'Travis Phifer',short:'Travis',nick:'Sensei',ht:70,wt:230,age:50,bio:'Owns the gym, owns The South Pole, and will sell you an insurance policy on your way out of both. Black belt in karate, so every handshake is a little bit of a threat. Busiest man in Tipton County.',perks:['bigshot','martial','fit','parent'],
   quirks:['roundhouse'],
   base:{str:58,spd:54,sta:52,tgh:60,sIQ:48,oIQ:45,handy:35,oms:48,trash:48,stub:55,weather:40,clout:45,night:35,dad:45},
   look:{shirt:'#f4f4f0',pants:'#f4f4f0',skin:'#e0ac8a',hair:'#5b4332',hat:'none',hatc:'#222222',beard:'none'}},
- {id:'addison',name:'Addison Sprinkle',short:'Addison',nick:'The Curveball',ht:71,wt:145,age:27,bio:'Had the nastiest curveball in town back in the day. Where he’s been since is anybody’s guess.',perks:['parkreg'],
+ {id:'addison',name:'Addison Sprinkle',short:'Addison',nick:'The Curveball',ht:71,wt:145,age:27,bio:'The Plug. If you needed something back in the day, you went to the park and found Addison. Coasted through school doing absolutely nothing except throwing the nastiest curveball in the county. Then one day he just vanished. Sightings are reported, never confirmed.',perks:['parkreg'],
   quirks:['curveball','ghost'],
   base:{str:42,spd:62,sta:54,tgh:48,sIQ:56,oIQ:22,handy:30,oms:32,trash:55,stub:45,weather:48,clout:22,night:45,dad:20},
   look:{shirt:'#6b6b6b',pants:'#2f3e57',skin:'#f1c7a5',hair:'#5b4332',hat:'beanie',hatc:'#222222',beard:'none'}},
- {id:'jordan',name:'Jordan Reeves',short:'Jordan',nick:'Still Chasing It',ht:72,wt:195,age:29,bio:'Always the best athlete in the gym, but could never keep the grades up to play in high school. Tried rec league ball, tried boxing, and is still chasing the dream with a kid in tow.',perks:['boxer','inelig','parent'],
+ {id:'jordan',name:'Jordan Reeves',short:'Jordan',nick:'Still Chasing It',ht:72,wt:195,age:29,bio:'The best pure athlete Tipton ever produced who never suited up for a single high school game, because the report card had other plans. Rec league hoops, a boxing phase and at least three “this is the year” comebacks. Still chasing the dream, now with a kid riding shotgun.',perks:['boxer','inelig','parent'],
   quirks:['comeback'],
   base:{str:58,spd:62,sta:62,tgh:60,sIQ:40,oIQ:30,handy:30,oms:40,trash:50,stub:56,weather:45,clout:30,night:40,dad:32},
   look:{shirt:'#c0262d',pants:'#222222',skin:'#c68e65',hair:'#22191a',hat:'none',hatc:'#c0262d',beard:'none'}},
- {id:'vittorio',name:'Mr. Vittorio',short:'Vittorio',nick:'Pop Quiz',ht:67,wt:260,age:60,bio:'Middle school computer teacher. Runs the lab strictly by the book.',perks:['comp','teacher'],
+ {id:'vittorio',name:'Mr. Vittorio',short:'Vittorio',nick:'Pop Quiz',ht:67,wt:260,age:60,bio:'Ran the middle school computer lab like a prison yard: zero fun, zero exceptions. Every student’s face was photographed on his iPad, and nobody ever got told why.',perks:['comp','teacher'],
   quirks:['popquiz'],
   base:{str:62,spd:42,sta:52,tgh:70,sIQ:50,oIQ:38,handy:42,oms:50,trash:42,stub:52,weather:35,clout:40,night:30,dad:40},
   look:{shirt:'#7a5a3a',pants:'#3b3b3b',skin:'#e0ac8a',hair:'none',hat:'none',hatc:'#333333',beard:'none'}},
- {id:'adam',name:'Adam Moats',short:'Adam',nick:'The Government',ht:66,wt:225,age:40,bio:'Military veteran, former star wrestler, middle school wrestling coach and holder of weight room records.',perks:['wrestler','military','coach','fit','hsstar'],
+ {id:'adam',name:'Adam Moats',short:'Adam',nick:'The Government',ht:66,wt:225,age:40,bio:'Officially: military veteran, middle school wrestling coach, weight room record holder. Unofficially: a government-trained killer who runs youth wrestling practice. Was a lock for state until he got hurt in practice, and he’s been taking it out on barbells ever since.',perks:['wrestler','military','coach','fit','hsstar'],
   quirks:['killer'],
   base:{str:64,spd:52,sta:56,tgh:64,sIQ:50,oIQ:36,handy:40,oms:52,trash:45,stub:60,weather:52,clout:40,night:42,dad:38},
   look:{shirt:'#4b5a2a',pants:'#3a3f2a',skin:'#f1c7a5',hair:'#5b4332',hat:'none',hatc:'#4b5a2a',beard:'none'}},
- {id:'leland',name:'Leland Watkins',short:'Leland',nick:'Ctrl+Z',ht:64,wt:100,age:26,bio:'Always the small, nerdy kid. Builds his own computers and would rather be playing on one right now.',perks:['nerd'],
+ {id:'leland',name:'Leland Watkins',short:'Leland',nick:'Ctrl+Z',ht:64,wt:100,age:26,bio:'Five-foot-four, a hundred pounds, and every ounce of it pure nerd. Builds his own PCs, and his glasses are permanently lit up by RGB lighting. Has never lost a fight online.',perks:['nerd'],
   quirks:['ctrlz'],
   base:{str:20,spd:56,sta:42,tgh:30,sIQ:42,oIQ:36,handy:48,oms:18,trash:45,stub:52,weather:25,clout:20,night:50,dad:30},
   look:{shirt:'#3b6ea5',pants:'#4a4a4a',skin:'#f1c7a5',hair:'#5b4332',hs:'short',glasses:true,hat:'none',hatc:'#333333',beard:'none'}},
- {id:'richie',name:'Pizza King Richie',short:'Richie',nick:'Extra Cheese',ht:67,wt:170,age:55,bio:'Has worked at Pizza King his whole life and runs the place now. Family man, and the whole town knows his face.',perks:['pizza','parent','lifer'],
+ {id:'richie',name:'Pizza King Richie',short:'Richie',nick:'Extra Cheese',ht:67,wt:170,age:55,bio:'Started at Pizza King folding boxes as a teenager and never left. Now he runs the whole operation. Wife, kid and a lifetime supply of breadsticks. Knows your order before you walk in.',perks:['pizza','parent','lifer'],
   quirks:['pizzathrow'],
   base:{str:55,spd:52,sta:52,tgh:60,sIQ:54,oIQ:25,handy:42,oms:46,trash:45,stub:58,weather:42,clout:38,night:45,dad:48},
   look:{shirt:'#c0262d',pants:'#2b2b2b',skin:'#e0ac8a',hair:'#22191a',hs:'short',hat:'ball',hatc:'#c0262d',beard:'stache'}},
- {id:'nicholas',name:'Nicholas Overdorf',short:'Nicholas',nick:'Happy Hour',ht:74,wt:195,age:26,bio:'Skipped high school sports for the party scene, and he’s still a regular. Somehow a decent athlete anyway.',perks:['bar'],
+ {id:'nicholas',name:'Nicholas Overdorf',short:'Nicholas',nick:'Happy Hour',ht:74,wt:195,age:26,bio:'Started drinking at 12 and hasn’t taken a day off since. Skipped every high school sport because practice conflicted with the party, and he’s still a halfway decent athlete anyway. Not great, not bad, just decent, which honestly is impressive given the circumstances.',perks:['bar'],
   quirks:['liquid'],
-  base:{str:60,spd:62,sta:46,tgh:58,sIQ:48,oIQ:25,handy:35,oms:36,trash:55,stub:55,weather:50,clout:35,night:58,dad:20},
+  base:{str:54,spd:54,sta:44,tgh:58,sIQ:48,oIQ:25,handy:35,oms:36,trash:55,stub:55,weather:50,clout:35,night:58,dad:20},
   look:{shirt:'#2f5a8a',pants:'#3a4a63',skin:'#f1c7a5',hair:'#5b4332',hs:'short',hat:'ball',hatc:'#222222',beard:'full'}},
- {id:'kenny',name:'Kenny Day',short:'Kenny',nick:'The Tipton Legend',ht:74,wt:245,age:68,bio:'Coached just about every sport the high school has. Great golfer, loves basketball, now happily retired.',perks:['legend','coach','golfer'],
+ {id:'kenny',name:'Kenny Day',short:'Kenny',nick:'The Tipton Legend',ht:74,wt:245,age:68,bio:'Coached every sport the high school offers, and a couple it doesn’t. Great golfer, basketball junkie, and the only man who gets a standing ovation at the Pork Festival just for walking in. Retired, but the whistle never really comes off.',perks:['legend','coach','golfer'],
   quirks:['seenit'],
   base:{str:58,spd:50,sta:54,tgh:62,sIQ:55,oIQ:52,handy:40,oms:48,trash:50,stub:58,weather:50,clout:52,night:35,dad:50},
   look:{shirt:'#123c8c',pants:'#b8a47a',skin:'#f1c7a5',hair:'#e8e6e0',hs:'short',hat:'ball',hatc:'#123c8c',beard:'none'}},
- {id:'weaver',name:'Mrs. Weaver',short:'Mrs. Weaver',nick:'Everybody’s Favorite',ht:63,wt:140,age:65,bio:'Beloved third grade teacher. Ask anyone in town and they’ll tell you she was their favorite.',perks:['teacher','lifer'],
+ {id:'weaver',name:'Mrs. Weaver',short:'Mrs. Weaver',nick:'Everybody’s Favorite',ht:63,wt:140,age:65,bio:'The greatest third grade teacher in Tipton history. Nobody remembers a single thing she taught them, and every one of them would still take a bullet for her.',perks:['teacher','lifer'],
   quirks:['favorite'],
   base:{str:34,spd:52,sta:54,tgh:48,sIQ:46,oIQ:32,handy:35,oms:38,trash:30,stub:62,weather:40,clout:50,night:30,dad:58},
   look:{shirt:'#a64d79',pants:'#3b3b3b',skin:'#f1c7a5',hair:'#9c9c98',hs:'bun',glasses:true,hat:'none',hatc:'#333333',beard:'none'}},
- {id:'jay',name:'Jay Rich',short:'Jay',nick:'Plea Deal',ht:72,wt:215,age:50,bio:'Tipton County prosecutor. Famous for going easy on just about everybody, and for hating paperwork.',perks:['prosecutor'],
+ {id:'jay',name:'Jay Rich',short:'Jay',nick:'Plea Deal',ht:72,wt:215,age:50,bio:'Tipton County prosecutor and the best friend a defendant ever had. He’ll drop the charges, reduce the charges or lose the charges, anything to avoid one more form. Nobody likes him, and nobody can figure out how he keeps the job.',perks:['prosecutor'],
   quirks:['plea'],
   base:{str:56,spd:50,sta:50,tgh:56,sIQ:50,oIQ:44,handy:25,oms:44,trash:58,stub:50,weather:35,clout:42,night:35,dad:40},
   look:{shirt:'#2b2f3a',pants:'#2b2f3a',skin:'#f1c7a5',hair:'#5b4332',hs:'short',hat:'none',hatc:'#333333',beard:'none'}},
- {id:'dena',name:'Dena Murray',short:'Dena',nick:'Last Call',ht:64,wt:200,age:57,bio:'Has poured drinks at The Junction for years. Usually found out back with a cigarette.',perks:['bartender'],
+ {id:'dena',name:'Dena Murray',short:'Dena',nick:'Last Call',ht:64,wt:200,age:57,bio:'Has worked the bar at The Junction longer than some of the regulars have been alive. Pours heavy, takes a smoke break every eleven minutes, and has heard every story in town at least twice.',perks:['bartender'],
   quirks:['smoke'],
   base:{str:56,spd:42,sta:42,tgh:66,sIQ:62,oIQ:20,handy:40,oms:46,trash:58,stub:60,weather:45,clout:42,night:50,dad:45},
   look:{shirt:'#1f1f1f',pants:'#3a4a63',skin:'#f1c7a5',hair:'#d6b46a',hs:'long',hat:'none',hatc:'#333333',beard:'none'}},
- {id:'stoker',name:'Mr. Stoker',short:'Stoker',nick:'The Red Pen',ht:70,wt:215,age:62,bio:'Long-time 11th grade English teacher who coached a little of everything. Was a real athlete once upon a time.',perks:['teacher','coach','hsstar'],
+ {id:'stoker',name:'Mr. Stoker',short:'Stoker',nick:'The Red Pen',ht:70,wt:215,age:62,bio:'Taught 11th grade English for roughly a century and coached anything with a scoreboard. Legend says he was a real athlete once. He bleeds blue, and he’ll still grade your form mid-fight.',perks:['teacher','coach','hsstar'],
   quirks:['redpen'],
   base:{str:58,spd:52,sta:52,tgh:60,sIQ:48,oIQ:42,handy:35,oms:44,trash:50,stub:55,weather:45,clout:42,night:30,dad:45},
   look:{shirt:'#5a6b7a',pants:'#3b3b3b',skin:'#f1c7a5',hair:'#9c9c98',hs:'short',hat:'none',hatc:'#333333',beard:'stache'}},
- {id:'heston',name:'Ms. Heston',short:'Heston',nick:'The Principal’s Office',ht:65,wt:300,age:60,bio:'Elementary school principal. Terrifying in the building, perfectly nice everywhere else.',perks:['principal'],
+ {id:'heston',name:'Ms. Heston',short:'Heston',nick:'The Principal’s Office',ht:65,wt:300,age:60,bio:'Three hundred pounds of pure principal. Inside the building she could clear a hallway with one look. Outside of school, she’s the sweetest lady you’ll ever meet, and nobody has ever explained it.',perks:['principal'],
   quirks:['office'],
   base:{str:62,spd:38,sta:42,tgh:70,sIQ:48,oIQ:46,handy:30,oms:48,trash:58,stub:62,weather:40,clout:42,night:30,dad:45},
   look:{shirt:'#5b2a4a',pants:'#2b2b2b',skin:'#f1c7a5',hair:'#5b4332',hs:'bun',hat:'none',hatc:'#333333',beard:'none'}},
 ];
 
-const KEY='tiptonFightRoster.v4';
+const KEY='tiptonFightRoster.v5';
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
@@ -869,11 +869,11 @@ $('reset').onclick=()=>{
 /* ---------- boot ---------- */
 const snap=()=>{};
 function start(d){
-  S={roster:(d?.v===4&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
+  S={roster:(d?.v===5&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S&&{v:4,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.snapshot?.(()=>S&&{v:5,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
