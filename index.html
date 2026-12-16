@@ -311,7 +311,7 @@ footer{color:var(--dim);font-size:14px}
           <div><label for="eBeard">Facial hair</label><select id="eBeard"></select></div>
           <div><label for="eHs">Hair style</label><select id="eHs"><option value="short">Short</option><option value="long">Long</option><option value="bun">Bun</option><option value="slick">Slicked back</option></select></div>
           <div><label for="eGl">Glasses</label><select id="eGl"><option value="">No</option><option value="1">Yes</option></select></div>
-          <div><label for="eTop">Top</label><select id="eTop"><option value="tee">T-shirt</option><option value="qzip">Quarter-zip</option></select></div>
+          <div><label for="eTop">Top</label><select id="eTop"><option value="tee">T-shirt</option><option value="qzip">Quarter-zip</option><option value="jersey">Basketball jersey</option></select></div>
           <div><label for="eSl">Sleeves</label><select id="eSl"><option value="down">Down</option><option value="up">Pushed up</option></select></div>
           <div><label for="ePs">Pants</label><select id="ePs"><option value="reg">Regular</option><option value="dress">Dress pants</option></select></div>
         </div>
@@ -434,8 +434,8 @@ const ARENAS=[
 ];
 const AR=Object.fromEntries(ARENAS.map(a=>[a.id,a]));
 
-const SKIN=[['Light','#f1c7a5'],['Fair','#e0ac8a'],['Tan','#c68e65'],['Brown','#9a6544'],['Dark','#6b4630']];
-const HAIR=[['Bald','none'],['Gray','#9c9c98'],['White','#e8e6e0'],['Brown','#5b4332'],['Black','#22191a'],['Blond','#d6b46a'],['Red','#a4452a'],['Salt and pepper','#6f6a66'],['Gray-brown','#857565']];
+const SKIN=[['Pale','#f8dcc8'],['Light','#f1c7a5'],['Fair','#e0ac8a'],['Tan','#c68e65'],['Brown','#9a6544'],['Dark','#6b4630']];
+const HAIR=[['Bald','none'],['Gray','#9c9c98'],['White','#e8e6e0'],['Brown','#5b4332'],['Black','#22191a'],['Blond','#d6b46a'],['Red','#a4452a'],['Salt and pepper','#6f6a66'],['Gray-brown','#857565'],['Ginger','#c9662f']];
 const HATS=[['None','none'],['Trucker cap','trucker'],['Ball cap','ball'],['Cowboy hat','cowboy'],['Beanie','beanie'],['Horns','horns']];
 const BEARDS=[['None','none'],['Mustache','stache'],['Handlebar mustache','handlebar'],['Goatee','goatee'],['Full beard','full'],['Scruff','stubble']];
 
@@ -460,7 +460,7 @@ const DEFAULT=[
  {id:'jordan',sig:'spd',taunt:'This is the year. For real this time.',name:'Jordan Reeves',short:'Jordan',nick:'Still Chasing It',ht:72,wt:195,age:29,bio:'The best pure athlete Tipton ever produced who never suited up for a single high school game, because the report card had other plans. Rec league hoops, a boxing phase and at least three “this is the year” comebacks. Still chasing the dream, now with a kid riding shotgun.',perks:['boxer','inelig','parent'],
   quirks:['comeback'],
   base:{str:42,spd:62,sta:52,tgh:48,sIQ:34,oIQ:24,handy:30,oms:40,trash:50,stub:56,weather:45,clout:30,night:40,dad:32},
-  look:{shirt:'#c0262d',pants:'#222222',skin:'#c68e65',hair:'#22191a',hat:'none',hatc:'#c0262d',beard:'none'}},
+  look:{shirt:'#1d4fb8',pants:'#222222',skin:'#f8dcc8',hair:'#c9662f',hs:'short',top:'jersey',hat:'none',hatc:'#1d4fb8',beard:'none'}},
  {id:'vittorio',taunt:'Phones away. Eyes up here. This will be on the test.',name:'Mr. Vittorio',short:'Vittorio',nick:'Pop Quiz',ht:67,wt:260,age:60,bio:'Ran the middle school computer lab like a prison yard: zero fun, zero exceptions. Every student’s face was photographed on his iPad, and nobody ever got told why.',perks:['comp','teacher'],
   quirks:['popquiz'],
   base:{str:54,spd:34,sta:52,tgh:62,sIQ:42,oIQ:38,handy:42,oms:50,trash:42,stub:52,weather:35,clout:40,night:30,dad:40},
@@ -542,7 +542,7 @@ const EVENTS={
  fair:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `Some 4-H kid left the pen open. A show pig plows straight into ${nm(i)}.`},
  porkfest:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `A greased pig escapes the pig chase and bolts right between ${nm(i)}’s legs. Down goes ${nm(i)}!`},
 };
-const KEY='tiptonFightRoster.v10';
+const KEY='tiptonFightRoster.v11';
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
@@ -671,7 +671,8 @@ function sprite(f){
   else if(L.beard==='handlebar')beard=`<path d="M60 49Q66 46.5 70 50Q73 52 73.5 47Q76.5 51.5 72 55Q67 54 61 52Q56 54.5 51 55Q47 52 49 47Q50.5 51.5 53.5 50Q57 48 60 49Z" fill="${bc}"/>`;
   else if(L.beard==='stubble')beard=`<path d="M42 46Q43 61 55 61Q66 59.5 66 46Q61 53 53 52.5Q47 52 42 46Z" fill="${bc}" opacity=".45"/><path d="M54 50Q60 47.5 66 50Q64 52 60 51.5Q56 52 54 50Z" fill="${bc}" opacity=".5"/>`;
   else if(L.beard==='stache')beard=`<path d="M54 50Q60 47 66 50Q64 53 60 52Q56 53 54 50Z" fill="${bc}"/>`;
-  const up=L.sleeves==='up',dk=`<path d="M${50-6*bw} 122L${40-2*bw} 160L36 197" stroke="#fff" stroke-opacity=".18" stroke-width="1" fill="none"/><path d="M${50+6*bw} 122L${62+2*bw} 160L68 197" stroke="#fff" stroke-opacity=".18" stroke-width="1" fill="none"/>`;
+  const up=L.sleeves==='up',bare=L.top==='jersey',dk=`<path d="M${50-6*bw} 122L${40-2*bw} 160L36 197" stroke="#fff" stroke-opacity=".18" stroke-width="1" fill="none"/><path d="M${50+6*bw} 122L${62+2*bw} 160L68 197" stroke="#fff" stroke-opacity=".18" stroke-width="1" fill="none"/>`;
+  const jer=bare?`<path d="M44 62Q52 75 60 62Z" fill="${sk}"/><path d="M44 62Q52 75 60 62" stroke="#fff" stroke-width="2" fill="none"/><text x="${53+2*bw}" y="98" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${15*bw}" fill="#fff" stroke="#000" stroke-opacity=".25" stroke-width=".8">3</text>`:'';
   const zip=L.top==='qzip'?`<path d="M44 58L60 58L61 66L55 64L52 70L49 64L43 66Z" fill="${sh}"/><path d="M44 58L60 58L61 66L55 64L52 70L49 64L43 66Z" fill="#000" opacity=".25"/><path d="M52 64L53 86" stroke="#c9c9c9" stroke-width="1.3"/><rect x="51.3" y="84" width="3" height="4" rx="1" fill="#d8d8d8"/>`:'';
   const belly=f.wt>215?`<ellipse cx="${54+3*bw}" cy="104" rx="${14*bw}" ry="${12+(f.wt-215)/30}" fill="${sh}"/>`:'';
   return `<svg viewBox="0 -22 112 228" aria-hidden="true"><g transform="translate(50 203) scale(${sy}) translate(-50 -203)">
@@ -679,17 +680,17 @@ function sprite(f){
 <path d="M${50+6*bw} 120L${62+2*bw} 160L68 199" stroke="${pa}" stroke-width="${11*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M${50+6*bw} 120L${62+2*bw} 160L68 199" stroke="#000" opacity=".15" stroke-width="${4*bw}" stroke-linecap="round" fill="none"/>${L.pstyle==='dress'?dk:''}
 <ellipse cx="33" cy="201" rx="10" ry="4.5" fill="#2a211c"/><ellipse cx="72" cy="201" rx="10" ry="4.5" fill="#2a211c"/>
-<path d="M${50-2*bw} 74L58 98L72 76" stroke="${up?sk:sh}" stroke-width="${(up?8:9)*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${up?`<path d="M${50-2*bw} 74L57 94" stroke="${sh}" stroke-width="${9.5*bw}" stroke-linecap="round" fill="none"/><circle cx="57" cy="95" r="${5.4*bw}" fill="${sh}"/>`:''}
+<path d="M${50-2*bw} 74L58 98L72 76" stroke="${up||bare?sk:sh}" stroke-width="${(up||bare?8:9)*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${up?`<path d="M${50-2*bw} 74L57 94" stroke="${sh}" stroke-width="${9.5*bw}" stroke-linecap="round" fill="none"/><circle cx="57" cy="95" r="${5.4*bw}" fill="${sh}"/>`:''}
 <path d="M${50-2*bw} 74L58 98L72 76" stroke="#000" opacity=".3" stroke-width="${9*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <circle cx="73" cy="73" r="6" fill="${sk}"/><circle cx="73" cy="73" r="6" fill="#000" opacity=".2"/>
 <rect x="47" y="52" width="10" height="12" fill="${sk}"/>
 <rect x="${x0}" y="62" width="${W}" height="64" rx="${10*bw}" fill="${sh}"/>${belly}
 <rect x="${x0}" y="62" width="${W*.35}" height="64" rx="${8*bw}" fill="#000" opacity=".18"/>
-<rect x="${x0}" y="114" width="${W}" height="7" fill="#2a211c" opacity=".8"/>${zip}
+<rect x="${x0}" y="114" width="${W}" height="7" fill="#2a211c" opacity=".8"/>${zip}${jer}
 ${L.hs==='long'&&hr!=='none'?`<path d="M38 40Q30 72 44 80L53 70Q42 60 44 44Z" fill="${hr}"/>`:''}${L.hs==='bun'&&hr!=='none'?`<circle cx="38" cy="33" r="7.5" fill="${hr}"/>`:''}<circle cx="52" cy="43" r="14.5" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="#000" opacity=".15"/>
 <path d="M38 46A14.5 14.5 0 0 0 52 57.5L50 57Q40 54 38 46Z" fill="#000" opacity=".12"/>
 ${hr==='none'&&(!L.hat||L.hat==='none')?'<path d="M46 32Q53 28.5 60 31" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round" fill="none"/>':''}${hair}<circle cx="59" cy="42" r="1.9" fill="#1b1b1b"/><path d="M56 38L62 37" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"/>${L.glasses?'<circle cx="59.5" cy="42" r="4.3" fill="#cfe6f5" fill-opacity=".3" stroke="#1b1b1b" stroke-width="1.5"/><path d="M55.2 41.6L46 40.5" stroke="#1b1b1b" stroke-width="1.3"/>':''}${beard}${hat}
-<path d="M${50+7*bw} 74L${74+3*bw} 100L88 72" stroke="${up?sk:sh}" stroke-width="${(up?8.5:9.5)*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${up?`<path d="M${50+7*bw} 74L${72+3*bw} 96" stroke="${sh}" stroke-width="${10*bw}" stroke-linecap="round" fill="none"/><circle cx="${72.5+3*bw}" cy="97" r="${5.8*bw}" fill="${sh}"/>`:''}
+<path d="M${50+7*bw} 74L${74+3*bw} 100L88 72" stroke="${up||bare?sk:sh}" stroke-width="${(up||bare?8.5:9.5)*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${up?`<path d="M${50+7*bw} 74L${72+3*bw} 96" stroke="${sh}" stroke-width="${10*bw}" stroke-linecap="round" fill="none"/><circle cx="${72.5+3*bw}" cy="97" r="${5.8*bw}" fill="${sh}"/>`:''}
 <circle cx="89" cy="69" r="6.8" fill="${sk}"/><path d="M85 66Q89 63 94 67" stroke="#fff" opacity=".35" stroke-width="1.5" fill="none"/>
 </g></svg>`;
 }
@@ -1101,11 +1102,11 @@ $('reset').onclick=()=>{
 /* ---------- boot ---------- */
 const snap=()=>{};
 function start(d){
-  S={roster:(d?.v===10&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
+  S={roster:(d?.v===11&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S&&{v:10,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.snapshot?.(()=>S&&{v:11,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
