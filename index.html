@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipton Fight Night</title>
+<meta name="claude:search" content="A small-town fighting game where hometown characters square off using real stats and odd ones like handiness, old man strength and trash talk. Pick a red corner and blue corner fighter and an arena such as a maintenance shop or a cornfield in January, check the tale of the tape and odds, then watch an animated arcade-style fight with a play-by-play. Fighters are built from their backgrounds and can be edited or added.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d1411;--panel:#2a1d18;--line:#4a3329;--ink:#f6ecdf;--dim:#c9b6a4;--red:#e2392b;--blue:#2f7fe0;--hp:#f5d000;--bone:#f4e7d2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,52px)}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px}
+header p{margin:0;font-weight:600;max-width:52ch}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--dim)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hp);outline-offset:2px}
+button.go{background:var(--hp);color:#1d1411;border-color:var(--hp);font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:20px;padding-inline:28px}
+button:disabled{opacity:.45;cursor:default}
+select,input,textarea{background:#140e0c;border:2px solid var(--line);border-radius:10px;min-height:44px;padding:8px 10px;width:100%}
+label{font-weight:600;font-size:14px;color:var(--dim);display:block}
+
+/* stage */
+.stage{position:relative;width:100%;aspect-ratio:16/8.4;min-height:260px;max-height:68vh;overflow:hidden;border-radius:16px;border:3px solid #000;background:#000}
+.stage>svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;padding:10px 12px;align-items:start;z-index:3}
+.bar{height:18px;border:3px solid #000;background:#5a0d0d;border-radius:4px;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(#fff36a,var(--hp));transition:width .18s}
+.hud .r .bar i{margin-left:auto}
+.hud b{display:block;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(12px,1.8vw,18px);color:#fff;text-shadow:2px 2px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.hud .r b{text-align:right}
+.hud .l b{color:#ffd0c9}.hud .r b{color:#cfe2ff}
+.rnd{font-family:Bungee,Impact,sans-serif;color:#fff;text-shadow:2px 2px 0 #000;font-size:clamp(13px,2vw,20px);text-align:center;background:rgba(0,0,0,.55);padding:2px 10px;border-radius:6px}
+.ftr{position:absolute;bottom:3%;height:74%;z-index:2}
+.ftr svg{height:100%;width:auto;display:block;overflow:visible}
+.f0{left:14%}.f1{right:14%;transform:scaleX(-1)}
+.ftr.atk svg{animation:lunge .2s ease-out}
+.ftr.hurt svg{animation:hurt .25s}
+.ftr.ko svg{transform:rotate(-80deg) translate(-35%,10%);transform-origin:50% 100%;transition:transform .5s}
+@keyframes lunge{50%{transform:translateX(22%)}}
+@keyframes hurt{30%{transform:translateX(-10%);filter:brightness(2.2) saturate(.3)}}
+.shadow{position:absolute;bottom:2%;height:5%;width:16%;background:rgba(0,0,0,.35);border-radius:50%;z-index:1}
+.s0{left:13%}.s1{right:13%}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;text-align:center;font-family:Bungee,Impact,sans-serif;color:#fff;text-shadow:3px 3px 0 #000,-1px -1px 0 #000;font-size:clamp(22px,5vw,48px);line-height:1.05;pointer-events:none;width:90%}
+.banner small{display:block;font-size:.45em;margin-top:6px}
+.caption{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:6px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-weight:600;font-size:14px;text-align:center}
+@media (prefers-reduced-motion:reduce){.ftr svg{animation:none!important;transition:none!important}.bar i{transition:none}}
+
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.pick .a select{border-color:var(--red)}.pick .b select{border-color:var(--blue)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.acts .note{color:var(--dim);font-size:14px}
+@media(max-width:640px){.pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pick .ar{grid-column:1/-1;order:3}}
+
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px}
+.odds{display:flex;height:40px;border-radius:8px;overflow:hidden;border:2px solid #000;font-family:Bungee,Impact,sans-serif;color:#fff;text-shadow:1px 1px 0 #000}
+.odds span{display:flex;align-items:center;padding:0 10px;white-space:nowrap;transition:flex-basis .3s}
+.odds .oa{background:var(--red)}.odds .ob{background:var(--blue);justify-content:flex-end}
+.oddsl{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin:6px 0 12px}
+.tape{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 8px;align-items:center}
+.tape .lab{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15px;text-align:center;white-space:nowrap}
+.tape .lab em{display:block;font-style:normal;font-size:12px;color:var(--hp);font-weight:600;line-height:1}
+.tape .sec{grid-column:1/-1;font-family:Bungee,Impact,sans-serif;font-size:14px;color:var(--dim);margin-top:10px;text-align:center}
+.tb{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.tb.l{flex-direction:row-reverse}
+.tb i{display:block;height:12px;border-radius:3px}
+.tb.l i{background:var(--red)}.tb.r i{background:var(--blue)}
+.tb.win{color:#fff}.tb:not(.win){color:var(--dim)}
+.tv{font-weight:700;font-size:16px;text-align:center}
+.edges{margin:12px 0 0;padding-left:20px;font-size:15px}
+.log{height:440px;overflow-y:auto;font-size:15px;padding-right:6px}
+.log p{margin:0 0 6px;padding-left:10px;border-left:4px solid var(--line)}
+.log p.r0{border-color:var(--red)}.log p.r1{border-color:var(--blue)}
+.log p.rd{border:0;padding:0;font-family:Bungee,Impact,sans-serif;color:var(--hp);margin-top:12px}
+.log p.big{font-weight:700;color:#fff}
+.log .empty{color:var(--dim)}
+
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.fc{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 12px;align-content:start}
+.fc .pic{grid-row:span 3;height:150px;background:radial-gradient(circle at 50% 90%,#3d2a22,transparent 70%);display:flex;justify-content:center;align-items:flex-end}
+.fc .pic svg{height:100%;width:auto}
+.fc h3{font-size:18px}
+.fc .nick{color:var(--hp);font-weight:700;font-size:14px}
+.fc .bio{font-size:14px;color:var(--dim);margin:0;grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:4px;grid-column:1/-1}
+.chip{font-size:13px;background:#140e0c;border:1px solid var(--line);border-radius:20px;padding:1px 9px}
+.tops{grid-column:1/-1;font-size:14px}
+.tops b{color:var(--hp)}
+.fc .btns{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.fc .btns button{padding:6px 10px;font-size:14px}
+.fc .btns .br{border-color:var(--red)}.fc .btns .bb{border-color:var(--blue)}
+.add{display:flex;align-items:center;justify-content:center;min-height:200px;border-style:dashed;font-family:Bungee,Impact,sans-serif;font-size:18px;color:var(--dim)}
+.sample{font-size:13px;color:var(--dim);margin:-6px 0 14px}
+
+.arenas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.ac{padding:0;overflow:hidden;cursor:pointer;text-align:left;display:block;width:100%}
+.ac svg{display:block;width:100%;aspect-ratio:2/1;height:auto}
+.ac div{padding:10px 14px 14px}
+.ac h3{font-size:16px;margin-bottom:4px}
+.ac p{margin:0;font-size:14px;color:var(--dim);font-weight:400}
+.ac .bo{color:var(--hp);font-weight:700;margin-top:6px}
+.ac.on{border-color:var(--hp)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 18px}
+.st{font-size:15px}.st b{display:block}.st span{color:var(--dim);font-size:14px}
+
+dialog{background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:16px;padding:0;width:min(860px,96vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.ed{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:18px}
+.ed .pv{position:sticky;top:0;height:260px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(circle at 50% 90%,#3d2a22,transparent 70%)}
+.ed .pv svg{height:100%;width:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.perks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.perks label{display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:600;font-size:15px;min-height:36px;background:#140e0c;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.perks input{width:20px;min-height:20px;accent-color:var(--hp)}
+.perks small{color:var(--dim);font-weight:400;display:block;font-size:13px;line-height:1.2}
+.sl{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:8px;align-items:center}
+.sl input{min-height:30px;padding:0;accent-color:var(--hp);border:0;background:none}
+.sl output{font-size:14px;text-align:right;white-space:nowrap}
+.sl output b{color:var(--hp);font-size:16px}
+.ed h3{font-size:15px;margin:16px 0 8px;color:var(--hp)}
+.edbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:12px 18px;border-top:2px solid var(--line);position:sticky;bottom:0;background:var(--panel)}
+@media(max-width:600px){.ed{grid-template-columns:minmax(0,1fr)}.ed .pv{position:static;height:180px}.sl{grid-template-columns:110px minmax(0,1fr) 80px}}
+textarea{min-height:90px;resize:vertical}
+.share textarea{font-size:13px;font-family:ui-monospace,monospace}
+footer{color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Tipton Fight Night</h1>
+  <p>Hometown fighters, real backgrounds, very real handiness. Pick a red corner, a blue corner and an arena.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap">
+  <div class="stage" id="stage">
+    <svg class="scene" id="scene" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice"></svg>
+    <div class="hud">
+      <div class="l"><div class="bar"><i id="hp0"></i></div><b id="n0"></b></div>
+      <div class="rnd" id="rnd">VS</div>
+      <div class="r"><div class="bar"><i id="hp1"></i></div><b id="n1"></b></div>
+    </div>
+    <div class="shadow s0"></div><div class="shadow s1"></div>
+    <div class="ftr f0" id="f0"></div><div class="ftr f1" id="f1"></div>
+    <div class="banner" id="banner"></div>
+    <div class="caption" id="cap"></div>
+  </div>
+  <div class="pick">
+    <div class="a"><label for="selA">Red corner</label><select id="selA"></select></div>
+    <div class="ar"><label for="selAr">Arena</label><select id="selAr"></select></div>
+    <div class="b"><label for="selB">Blue corner</label><select id="selB"></select></div>
+  </div>
+  <div class="acts">
+    <button class="go" id="fight">Fight</button>
+    <button id="skip" disabled>Skip to the end</button>
+    <button id="sim100">Run it 100 times</button>
+    <span class="note" id="tally"></span>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="card">
+    <h2>Tale of the tape</h2>
+    <div class="odds"><span class="oa" id="oa">50%</span><span class="ob" id="ob">50%</span></div>
+    <div class="oddsl"><span>Win odds from 2,000 simulated fights in this arena</span></div>
+    <div class="tape" id="tape"></div>
+    <ul class="edges" id="edges"></ul>
+  </div>
+  <div class="card">
+    <h2>Play-by-play</h2>
+    <div class="log" id="log"><p class="empty">Hit Fight and the call will show up here.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:#26190f"><div class="wrap">
+  <h2>The roster</h2>
+  <p class="sample">Kyle Dell is real. The other five are sample Tipton characters to fight against — edit them into real people or add new ones. Changes are saved in this browser.</p>
+  <div class="roster" id="roster"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Arenas</h2>
+  <div class="arenas" id="arenas"></div>
+</div></section>
+
+<section class="band" style="background:#26190f"><div class="wrap">
+  <h2>How the stats fight</h2>
+  <div class="stats" id="statHelp"></div>
+  <p style="color:var(--dim);font-size:15px;margin-top:16px">Each stat is a base value plus whatever the fighter's background adds, capped at 100, then boosted by the arena. Height adds reach, weight adds power and health. Fights are three rounds of twelve exchanges; dice decide each exchange, but the stats load the dice. No knockout after three rounds goes to the judges.</p>
+</div></section>
+
+<section class="band share"><div class="wrap">
+  <h2>Share your roster</h2>
+  <p style="color:var(--dim);margin-top:0">Rosters live in this browser. Copy the code and send it to whoever else is playing; they paste it here and load it.</p>
+  <textarea id="code" aria-label="Roster code" placeholder="Paste a roster code here"></textarea>
+  <div class="acts">
+    <button id="copy">Copy roster code</button>
+    <button id="load">Load pasted code</button>
+    <button id="reset">Reset to starting roster</button>
+    <span class="note" id="shareMsg"></span>
+  </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Tipton Fight Night. For bragging rights at the dinner table only.</div></footer>
+
+<dialog id="dlg">
+  <form method="dialog" id="edForm">
+    <div class="ed">
+      <div class="pv" id="pv"></div>
+      <div>
+        <div class="grid2">
+          <div><label for="eName">Name</label><input id="eName" required maxlength="40"></div>
+          <div><label for="eNick">Nickname</label><input id="eNick" maxlength="40"></div>
+          <div><label for="eFt">Height (ft)</label><input id="eFt" type="number" min="4" max="7"></div>
+          <div><label for="eIn">Height (in)</label><input id="eIn" type="number" min="0" max="11"></div>
+          <div><label for="eWt">Weight (lb)</label><input id="eWt" type="number" min="90" max="400"></div>
+        </div>
+        <div style="margin-top:10px"><label for="eBio">Background</label><textarea id="eBio" maxlength="400"></textarea></div>
+        <h3>Look</h3>
+        <div class="grid2">
+          <div><label for="eShirt">Shirt</label><input id="eShirt" type="color"></div>
+          <div><label for="ePants">Pants</label><input id="ePants" type="color"></div>
+          <div><label for="eSkin">Skin</label><select id="eSkin"></select></div>
+          <div><label for="eHair">Hair</label><select id="eHair"></select></div>
+          <div><label for="eHat">Hat</label><select id="eHat"></select></div>
+          <div><label for="eHatc">Hat color</label><input id="eHatc" type="color"></div>
+          <div><label for="eBeard">Facial hair</label><select id="eBeard"></select></div>
+        </div>
+        <h3>Background perks (these feed the stats)</h3>
+        <div class="perks" id="ePerks"></div>
+        <h3>Stats: base + background = final</h3>
+        <div id="eStats"></div>
+      </div>
+    </div>
+    <div class="edbar">
+      <button type="button" id="eDel">Delete fighter</button>
+      <span style="display:flex;gap:10px"><button type="button" id="eCancel">Cancel</button><button type="submit" class="go" id="eSave">Save</button></span>
+    </div>
+  </form>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=Math.random, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+const STATS=[
+ {k:'str',n:'Strength',g:'core',d:'Raw punching power.'},
+ {k:'spd',n:'Speed',g:'core',d:'Who throws first, and how often.'},
+ {k:'sta',n:'Stamina',g:'core',d:'How much is left in round three.'},
+ {k:'tgh',n:'Toughness',g:'core',d:'Health and the ability to eat a punch.'},
+ {k:'sIQ',n:'Street fight IQ',g:'core',d:'Accuracy everywhere except a real ring.'},
+ {k:'oIQ',n:'Organized fight IQ',g:'core',d:'Accuracy when there are rules, mats and a ref.'},
+ {k:'handy',n:'Handiness',g:'odd',d:'Turns whatever is lying around into a tool. Huge in the shop.'},
+ {k:'oms',n:'Old man strength',g:'odd',d:'Farm-built grip that shows up out of nowhere: clinches and tosses.'},
+ {k:'trash',n:'Trash talk',g:'odd',d:'Rattles the other fighter and costs them accuracy in round one.'},
+ {k:'stub',n:'Stubbornness',g:'odd',d:'A chance to get back up after being knocked out. Also resists trash talk.'},
+ {k:'weather',n:'Weather tolerance',g:'odd',d:'Cold outdoor arenas sap everyone else.'},
+ {k:'clout',n:'Small-town clout',g:'odd',d:'Knows everybody. Crowd support and friendly judges.'},
+ {k:'night',n:'Night-shift endurance',g:'odd',d:'Fresher late in the fight, especially at 2 a.m.'},
+ {k:'dad',n:'Dad reflexes',g:'odd',d:'The arm that shoots out at a red light. Blocks and slips punches.'},
+];
+const SN=Object.fromEntries(STATS.map(s=>[s.k,s.n]));
+
+const PERKS={
+ trucker:{n:'Truck driver',b:{night:20,weather:12,sIQ:6,sta:5}},
+ mechanic:{n:'Mechanic / handyman',b:{handy:25,str:5}},
+ jack:{n:'Jack of all trades',b:{handy:10,sIQ:5,oIQ:5,weather:5,stub:5}},
+ farmer:{n:'Farm raised',b:{oms:20,weather:15,str:8,tgh:6}},
+ construction:{n:'Construction / trades',b:{str:10,handy:12,weather:8}},
+ factory:{n:'Factory shift work',b:{night:15,sta:8,tgh:4}},
+ wrestler:{n:'High school wrestler',b:{oIQ:18,sta:8,oms:5}},
+ boxer:{n:'Boxed or took lessons',b:{oIQ:15,spd:8}},
+ military:{n:'Military',b:{tgh:10,oIQ:8,sta:8}},
+ bar:{n:'Bar regular',b:{sIQ:15,trash:12,tgh:5}},
+ coach:{n:'Coach',b:{oIQ:12,trash:10,clout:10}},
+ teacher:{n:'Teacher',b:{trash:8,stub:10,dad:5}},
+ parent:{n:'Raised kids',b:{dad:20,sta:5,stub:8}},
+ hunter:{n:'Hunter',b:{weather:12,sIQ:5,stub:5}},
+ lifer:{n:'Lifelong Tipton local',b:{clout:20}},
+};
+const pText=p=>Object.entries(PERKS[p].b).map(([k,v])=>`+${v} ${SN[k].toLowerCase()}`).join(', ');
+
+const ARENAS=[
+ {id:'shop',n:'Maintenance shop',d:'Concrete floor, pegboard full of tools, a torque wrench in reach of anyone who knows what it is.',mult:{handy:1.3,str:1.05},fav:['mechanic','trucker','construction','jack'],handyX:1.8,prop:'a torque wrench',cold:0,crowd:0},
+ {id:'truck',n:'Truck stop lot, 2 a.m.',d:'Diesel fumes, sodium lights, nobody watching. Built for people who are wide awake at this hour.',mult:{night:1.3,sIQ:1.1},fav:['trucker','factory'],handyX:1.2,prop:'a tire thumper',cold:.5,crowd:0},
+ {id:'gym',n:'High school gym',d:'Mats down, a ref, a scoreboard. Organized fight IQ counts here, not street smarts.',mult:{oIQ:1.25,spd:1.05,sta:1.05},fav:['wrestler','coach','boxer','teacher'],handyX:.6,prop:'a folding chair',cold:0,crowd:.6,org:true},
+ {id:'field',n:'Cornfield in January',d:'Frozen stubble, wind out of the northwest. Anyone soft on weather loses power and accuracy.',mult:{weather:1.4,oms:1.15,tgh:1.05},fav:['farmer','hunter'],handyX:.8,prop:'a loose fence post',cold:1,crowd:0},
+ {id:'bar',n:'The corner bar',d:'Tight quarters, a pool table, a room full of opinions. Street IQ and trash talk run the place.',mult:{sIQ:1.2,trash:1.25,tgh:1.05},fav:['bar'],handyX:1,prop:'a bar stool',cold:0,crowd:.6},
+ {id:'fair',n:'County fair grandstand',d:'Half the county in the stands. Clout and stubbornness get loud here.',mult:{clout:1.35,stub:1.15},fav:['lifer','farmer'],handyX:1,prop:'a hay bale',cold:0,crowd:1},
+];
+const AR=Object.fromEntries(ARENAS.map(a=>[a.id,a]));
+
+const SKIN=[['Light','#f1c7a5'],['Fair','#e0ac8a'],['Tan','#c68e65'],['Brown','#9a6544'],['Dark','#6b4630']];
+const HAIR=[['Bald','none'],['Gray','#9c9c98'],['White','#e8e6e0'],['Brown','#5b4332'],['Black','#22191a'],['Blond','#d6b46a'],['Red','#a4452a'],['Salt and pepper','#6f6a66']];
+const HATS=[['None','none'],['Trucker cap','trucker'],['Ball cap','ball'],['Cowboy hat','cowboy'],['Beanie','beanie']];
+const BEARDS=[['None','none'],['Mustache','stache'],['Goatee','goatee'],['Full beard','full']];
+
+const blank=()=>Object.fromEntries(STATS.map(s=>[s.k,40]));
+const DEFAULT=[
+ {id:'kyle',name:'Kyle Dell',nick:'The Long Hauler',ht:71,wt:215,bio:'Truck driver of 35 years. Jack of all trades, master of none.',perks:['trucker','jack','mechanic','parent','lifer'],
+  base:{str:62,spd:45,sta:58,tgh:70,sIQ:58,oIQ:30,handy:65,oms:62,trash:45,stub:72,weather:58,clout:45,night:55,dad:62},
+  look:{shirt:'#3d6b3a',pants:'#3a4a63',skin:'#e0ac8a',hair:'#6f6a66',hat:'trucker',hatc:'#c8102e',beard:'goatee'}},
+ {id:'gary',name:'Grain Elevator Gary',nick:'The Auger',ht:75,wt:255,bio:'Ran the elevator through 30 harvests. Has thrown more 50-pound bags than anyone in the county.',perks:['farmer','lifer','hunter'],
+  base:{str:70,spd:32,sta:55,tgh:68,sIQ:45,oIQ:25,handy:50,oms:72,trash:25,stub:60,weather:62,clout:40,night:35,dad:40},
+  look:{shirt:'#b5562b',pants:'#2f3e57',skin:'#c68e65',hair:'#9c9c98',hat:'ball',hatc:'#2e5e3a',beard:'full'}},
+ {id:'deb',name:'Coach Deb',nick:'Two-a-Days',ht:66,wt:160,bio:'Twenty years running the wrestling room. Still demonstrates the single-leg on kids half her age.',perks:['coach','wrestler','teacher'],
+  base:{str:48,spd:62,sta:66,tgh:58,sIQ:50,oIQ:52,handy:30,oms:40,trash:62,stub:68,weather:40,clout:50,night:35,dad:55},
+  look:{shirt:'#7a1f2b',pants:'#222222',skin:'#f1c7a5',hair:'#5b4332',hat:'none',hatc:'#7a1f2b',beard:'none'}},
+ {id:'rick',name:'Big Rick',nick:'Last Call',ht:73,wt:285,bio:'Pours concrete by day, holds down the end stool by night. Has never once left a fight early.',perks:['bar','construction'],
+  base:{str:72,spd:28,sta:42,tgh:72,sIQ:55,oIQ:20,handy:45,oms:55,trash:60,stub:55,weather:45,clout:45,night:50,dad:30},
+  look:{shirt:'#2b2b2b',pants:'#4a5b78',skin:'#e0ac8a',hair:'#22191a',hat:'none',hatc:'#333333',beard:'full'}},
+ {id:'dale',name:'Dale Jr.',nick:'Night Shift',ht:69,wt:185,bio:'Third shift at the plant, Golden Gloves as a teenager, deer camp every November.',perks:['factory','boxer','hunter'],
+  base:{str:58,spd:64,sta:60,tgh:55,sIQ:55,oIQ:45,handy:40,oms:40,trash:40,stub:50,weather:45,clout:30,night:55,dad:35},
+  look:{shirt:'#c8a23a',pants:'#3b3b3b',skin:'#9a6544',hair:'#22191a',hat:'beanie',hatc:'#e06a1b',beard:'stache'}},
+ {id:'pam',name:'Lunch Lady Pam',nick:'The Ladle',ht:64,wt:175,bio:'Fed three generations of Tipton kids. Knows every family, every grudge and every allergy.',perks:['parent','lifer','teacher'],
+  base:{str:52,spd:50,sta:60,tgh:68,sIQ:60,oIQ:25,handy:45,oms:55,trash:70,stub:70,weather:40,clout:62,night:30,dad:60},
+  look:{shirt:'#4f8fb0',pants:'#2f3e57',skin:'#f1c7a5',hair:'#e8e6e0',hat:'none',hatc:'#ffffff',beard:'none'}},
+];
+
+const KEY='tiptonFightRoster.v1';
+let S;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
+const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
+
+/* ---------- stats ---------- */
+function final(f){
+  const o={},br={};
+  for(const s of STATS){let v=+f.base?.[s.k]||0,add=0;for(const p of f.perks||[])add+=PERKS[p]?.b[s.k]||0;o[s.k]=clamp(v+add,0,100);br[s.k]=add}
+  return {v:o,add:br};
+}
+function eff(f,ar){
+  const s={...final(f).v};
+  for(const k in ar.mult)s[k]=s[k]*ar.mult[k];
+  const home=(f.perks||[]).some(p=>ar.fav.includes(p));
+  if(home)for(const k of['str','spd','sta','tgh','sIQ','oIQ'])s[k]+=5;
+  return {s,home};
+}
+function ctx(f,ar){
+  const {s,home}=eff(f,ar);
+  const iq=ar.org?s.oIQ*.75+s.sIQ*.25:s.sIQ*.75+s.oIQ*.25;
+  const hp=80+s.tgh*.5+(f.wt-150)*.1;
+  const form=.8+R()*.4;
+  return {f,s,home,iq,hp,max:hp,form,endur:clamp((s.sta*.6+s.night*.4)/100,0,1.2),
+    cold:1-ar.cold*(1-clamp(s.weather,0,100)/100)*.28,crowd:ar.crowd*s.clout/100*.06,got:false,dmg:0,hits:0};
+}
+const pick=a=>a[Math.floor(R()*a.length)];
+function sim(A,B,ar,rec){
+  const P=[ctx(A,ar),ctx(B,ar)],ev=[],push=rec?e=>ev.push({...e,hp:[P[0].hp/P[0].max,P[1].hp/P[1].max]}):()=>{};
+  const nm=i=>P[i].f.name.split(' ')[0];
+  const comp=[0,0];
+  for(const i of[0,1]){const o=1-i,edge=(P[i].s.trash-P[o].s.stub*.6)/100;if(edge>.05){comp[o]=edge*.14;
+    rec&&push({t:'note',w:i,x:pick([`${nm(i)} spends the walkout running their mouth. ${nm(o)} looks rattled.`,`${nm(i)} brings up something from 1998. ${nm(o)} is not over it.`,`${nm(i)} says something about ${nm(o)}'s truck. It lands.`])})}}
+  for(const i of[0,1])if(P[i].home&&rec)push({t:'note',w:i,x:`${nm(i)} is on home turf here.`});
+  for(let r=1;r<=3;r++){
+    push({t:'round',r});
+    const fat=P.map(p=>1-(r-1)*.15*(1-p.endur));
+    for(let x=0;x<12;x++){
+      const pa=clamp(.5+(P[0].s.spd-P[1].s.spd)/400+(P[0].iq-P[1].iq)/700,.25,.75);
+      const a=R()<pa?0:1,d=1-a,p=P[a],q=P[d];
+      let hit=(.56+(p.iq-q.iq)/480+(p.s.spd-q.s.spd)/650-q.s.dad/100*.1+p.crowd-(r===1?comp[a]:0))*p.cold;
+      hit=clamp(hit*p.form,.15,.88);
+      let dmg=0,t='miss',txt='';
+      if(R()<p.s.handy/100*.035*ar.handyX){dmg=(7+R()*7)*fat[a];t='special';
+        txt=pick([`${nm(a)} grabs ${ar.prop} and knows exactly what to do with it.`,`${nm(a)} improvises with ${ar.prop}. Jack of all trades.`,`${nm(a)} sizes up the problem and fixes it with ${ar.prop}.`]);}
+      else if(R()<p.s.oms/100*.04){dmg=(6+R()*6)*fat[a];t='special';txt=pick([`Old man strength! ${nm(a)} clinches and tosses ${nm(d)} like a feed sack.`,`${nm(a)} gets a grip and ${nm(d)} is going nowhere.`]);}
+      else if(R()<hit){
+        dmg=(5+p.s.str*.06+(p.f.wt-q.f.wt)*.02+(p.f.ht-q.f.ht)*.12)*fat[a]*p.cold*p.form*(.4+R()*1.2);
+        t='hit';if(R()<.08){dmg*=2.2;t='crit';txt=pick([`${nm(a)} lands a clean one. The crowd groans.`,`Big right hand from ${nm(a)}!`,`${nm(a)} finds the chin.`])}
+        dmg=Math.max(1.5,dmg);
+      }
+      if(dmg){q.hp-=dmg;p.dmg+=dmg;p.hits++}
+      push({t,w:a,x:txt,dmg});
+      if(q.hp<=0){
+        if(!q.got&&R()<q.s.stub/100*.5){q.got=true;q.hp=q.max*.15;push({t:'up',w:d,x:`${nm(d)} goes down... and gets back up out of pure stubbornness!`})}
+        else{push({t:'ko',w:a,x:`${P[a].f.name} wins by knockout in round ${r}!`});return{w:a,how:'KO',r,ev}}
+      }
+    }
+    if(rec){const lead=P[0].dmg>P[1].dmg?0:1;push({t:'sum',w:lead,x:`End of round ${r}. ${nm(lead)} has done more damage so far (${Math.round(P[lead].dmg)} to ${Math.round(P[1-lead].dmg)}).`})}
+  }
+  let cards=[0,0];
+  for(let j=0;j<3;j++){const sc=P.map(p=>(p.dmg+p.hits*.6)*(.92+R()*.16)+p.crowd*80);cards[sc[0]>=sc[1]?0:1]++}
+  const w=cards[0]>cards[1]?0:1;
+  push({t:'dec',w,x:`To the judges... ${P[w].f.name} wins by ${cards[w]===3?'unanimous':'split'} decision.`});
+  return{w,how:cards[w]===3?'Unanimous decision':'Split decision',r:3,ev};
+}
+
+/* ---------- sprite ---------- */
+function sprite(f){
+  const L=f.look||{},sy=clamp(f.ht/70,.8,1.2),bw=clamp(.75+(f.wt-130)/200,.8,1.55);
+  const sk=L.skin||'#e0ac8a',sh=L.shirt||'#555',pa=L.pants||'#333',hr=L.hair||'none',hc=L.hatc||'#c00';
+  const W=34*bw,x0=50-W/2;
+  let hair='',hat='',beard='';
+  if(hr!=='none')hair=`<path d="M37 46Q35 28 52 29Q67 30 66 41L61 36Q50 33 42 40L41 48Z" fill="${hr}"/>`;
+  if(L.hat==='trucker')hat=`<path d="M37 40Q37 23 52 23Q66 23 66 38Z" fill="${hc}"/><path d="M37 40Q37 30 44 26L46 39Z" fill="#fff" opacity=".85"/><path d="M62 36L80 38Q74 42 62 40Z" fill="${hc}"/>`;
+  else if(L.hat==='ball')hat=`<path d="M37 40Q37 24 52 24Q66 24 66 38Z" fill="${hc}"/><path d="M62 36L79 39Q73 42 62 40Z" fill="${hc}"/>`;
+  else if(L.hat==='cowboy')hat=`<ellipse cx="52" cy="34" rx="24" ry="4.5" fill="${hc}"/><path d="M42 34Q41 18 52 19Q63 18 62 34Z" fill="${hc}"/><rect x="42" y="30" width="20" height="3" fill="#000" opacity=".3"/>`;
+  else if(L.hat==='beanie')hat=`<path d="M37 41Q36 22 52 22Q67 22 66 41Z" fill="${hc}"/><rect x="36" y="36" width="31" height="6" rx="3" fill="${hc}"/><rect x="36" y="36" width="31" height="6" rx="3" fill="#000" opacity=".2"/>`;
+  const bc=hr==='none'?'#8a8580':hr;
+  if(L.beard==='full')beard=`<path d="M42 46Q43 62 55 62Q66 60 66 46Q61 54 53 53Q47 52 42 46Z" fill="${bc}"/>`;
+  else if(L.beard==='goatee')beard=`<path d="M55 50Q60 48 65 50L64 52Q60 51 56 52Z" fill="${bc}"/><path d="M55 55Q60 54 63 55Q62 61 58 61Q55 59 55 55Z" fill="${bc}"/>`;
+  else if(L.beard==='stache')beard=`<path d="M54 50Q60 47 66 50Q64 53 60 52Q56 53 54 50Z" fill="${bc}"/>`;
+  const belly=f.wt>215?`<ellipse cx="${54+3*bw}" cy="104" rx="${14*bw}" ry="${12+(f.wt-215)/30}" fill="${sh}"/>`:'';
+  return `<svg viewBox="0 -22 112 228" aria-hidden="true"><g transform="translate(50 203) scale(${sy}) translate(-50 -203)">
+<path d="M${50-6*bw} 120L${40-2*bw} 160L36 199" stroke="${pa}" stroke-width="${11*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M${50+6*bw} 120L${62+2*bw} 160L68 199" stroke="${pa}" stroke-width="${11*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M${50+6*bw} 120L${62+2*bw} 160L68 199" stroke="#000" opacity=".15" stroke-width="${4*bw}" stroke-linecap="round" fill="none"/>
+<ellipse cx="33" cy="201" rx="10" ry="4.5" fill="#2a211c"/><ellipse cx="72" cy="201" rx="10" ry="4.5" fill="#2a211c"/>
+<path d="M${50-2*bw} 74L58 98L72 76" stroke="${sh}" stroke-width="${9*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M${50-2*bw} 74L58 98L72 76" stroke="#000" opacity=".3" stroke-width="${9*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="73" cy="73" r="6" fill="${sk}"/><circle cx="73" cy="73" r="6" fill="#000" opacity=".2"/>
+<rect x="47" y="52" width="10" height="12" fill="${sk}"/>
+<rect x="${x0}" y="62" width="${W}" height="64" rx="${10*bw}" fill="${sh}"/>${belly}
+<rect x="${x0}" y="62" width="${W*.35}" height="64" rx="${8*bw}" fill="#000" opacity=".18"/>
+<rect x="${x0}" y="114" width="${W}" height="7" fill="#2a211c" opacity=".8"/>
+<circle cx="52" cy="43" r="14.5" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="#000" opacity=".15"/>
+<path d="M38 46A14.5 14.5 0 0 0 52 57.5L50 57Q40 54 38 46Z" fill="#000" opacity=".12"/>
+${hair}<circle cx="59" cy="42" r="1.9" fill="#1b1b1b"/><path d="M56 38L62 37" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"/>${beard}${hat}
+<path d="M${50+7*bw} 74L${74+3*bw} 100L88 72" stroke="${sh}" stroke-width="${9.5*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="89" cy="69" r="6.8" fill="${sk}"/><path d="M85 66Q89 63 94 67" stroke="#fff" opacity=".35" stroke-width="1.5" fill="none"/>
+</g></svg>`;
+}
+
+/* ---------- arenas ---------- */
+const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const SCENES={
+shop:()=>`<defs><pattern id="pb" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1.6" fill="#7a5634"/></pattern><linearGradient id="out" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe3ef"/><stop offset="1" stop-color="#f6efd9"/></linearGradient></defs>
+<rect width="800" height="400" fill="#b5ad9b"/>${rep(14,i=>`<path d="M0 ${30+i*24}H800" stroke="#a39b88" stroke-width="2"/>`)}
+<rect x="470" y="70" width="300" height="250" fill="url(#out)"/><path d="M470 270Q600 250 770 262V320H470Z" fill="#9db07a"/><rect x="470" y="48" width="300" height="34" fill="#8a8f93"/>${rep(4,i=>`<path d="M470 ${54+i*7}H770" stroke="#6f7478" stroke-width="2"/>`)}<rect x="462" y="48" width="10" height="272" fill="#6f7478"/><rect x="768" y="48" width="10" height="272" fill="#6f7478"/>
+<rect x="40" y="70" width="360" height="140" fill="#a87f55"/><rect x="40" y="70" width="360" height="140" fill="url(#pb)"/>
+<path d="M70 95l10 10-4 70h-8l-4-70z" fill="#4b4f55"/><circle cx="74" cy="95" r="9" fill="none" stroke="#4b4f55" stroke-width="6"/>
+<rect x="110" y="90" width="8" height="80" fill="#7a4d2a"/><rect x="98" y="86" width="32" height="14" rx="3" fill="#3d3f44"/>
+<path d="M160 90h70l-10 70h-60z" fill="#c9ccd0"/><rect x="150" y="86" width="20" height="30" rx="4" fill="#7a4d2a"/>
+${rep(6,i=>`<rect x="${255+i*22}" y="${92+(i%2)*6}" width="9" height="${60-(i%3)*10}" rx="2" fill="${['#c0262d','#2c5aa0','#e0a22a'][i%3]}"/>`)}
+<rect x="30" y="222" width="400" height="16" fill="#6b4a2c"/><rect x="40" y="238" width="12" height="82" fill="#4d3420"/><rect x="408" y="238" width="12" height="82" fill="#4d3420"/><rect x="330" y="206" width="40" height="18" fill="#3d3f44"/>
+<rect x="400" y="190" width="64" height="130" rx="4" fill="#c0262d"/>${rep(5,i=>`<rect x="406" y="${200+i*22}" width="52" height="16" rx="2" fill="#a51f25"/><rect x="420" y="${206+i*22}" width="24" height="3" fill="#ddd"/>`)}
+<rect x="120" y="14" width="200" height="10" rx="4" fill="#f8fbff"/><rect x="480" y="14" width="200" height="10" rx="4" fill="#f8fbff"/>
+<rect y="320" width="800" height="80" fill="#8d8b85"/><ellipse cx="300" cy="350" rx="70" ry="10" fill="#6c6a65"/><ellipse cx="600" cy="372" rx="50" ry="7" fill="#6c6a65"/>
+${rep(3,i=>`<ellipse cx="740" cy="${312-i*22}" rx="38" ry="12" fill="#222"/><ellipse cx="740" cy="${312-i*22}" rx="16" ry="5" fill="#555"/>`)}`,
+truck:()=>`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1328"/><stop offset="1" stop-color="#3a2a4a"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="400" fill="url(#sky)"/>${rep(40,i=>`<circle cx="${(i*197)%800}" cy="${(i*71)%180}" r="${i%3?1:1.6}" fill="#fff" opacity=".7"/>`)}<circle cx="690" cy="60" r="22" fill="#f3efd8"/>
+<path d="M0 250Q100 220 200 245T420 238T640 248T800 236V320H0Z" fill="#141a26"/>
+<rect x="110" y="70" width="8" height="250" fill="#555"/><rect x="60" y="60" width="110" height="46" rx="4" fill="#c0262d"/><text x="115" y="92" text-anchor="middle" font-family="Bungee,Impact" font-size="24" fill="#fff">DIESEL</text><rect x="70" y="110" width="90" height="40" fill="#111"/><text x="115" y="138" text-anchor="middle" font-family="monospace" font-size="20" fill="#ff5a3c">3.89</text>
+<rect x="300" y="160" width="390" height="120" fill="#dcdcdc"/><rect x="300" y="250" width="390" height="10" fill="#c0262d"/><rect x="300" y="160" width="390" height="120" fill="none" stroke="#999" stroke-width="2"/>
+<path d="M690 200h60l30 40v40h-90z" fill="#8e1b1b"/><path d="M700 208h40l18 28h-58z" fill="#253247"/><rect x="694" y="150" width="8" height="60" fill="#777"/>
+${[350,400,620,720,760].map(x=>`<circle cx="${x}" cy="296" r="17" fill="#111"/><circle cx="${x}" cy="296" r="7" fill="#777"/>`).join('')}
+<rect x="560" y="40" width="6" height="280" fill="#3a3a3a"/><rect x="540" y="36" width="44" height="10" rx="3" fill="#ffcf7a"/><ellipse cx="560" cy="300" rx="260" ry="130" fill="url(#glow)"/>
+<rect y="314" width="800" height="86" fill="#26262b"/>${rep(6,i=>`<path d="M${40+i*140} 400L${90+i*130} 318" stroke="#d8c25a" stroke-width="4" opacity=".55"/>`)}`,
+gym:()=>`<defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b170"/><stop offset="1" stop-color="#c48f4f"/></linearGradient></defs>
+<rect width="800" height="400" fill="#eadcae"/>${rep(10,i=>`<path d="M0 ${110+i*22}H800" stroke="#d8c896" stroke-width="2"/>`)}<rect width="800" height="70" fill="#7a1f2b"/><text x="400" y="48" text-anchor="middle" font-family="Bungee,Impact" font-size="30" fill="#f4e7d2">HOME OF THE TIGERS</text>
+${rep(9,i=>`<path d="M${20+i*90} 70l30 0-15 28z" fill="${i%2?'#f4e7d2':'#1d1d1d'}"/>`)}
+<rect x="330" y="100" width="140" height="56" fill="#111"/><text x="345" y="122" font-family="Barlow Condensed,sans-serif" font-size="14" fill="#ddd">HOME   PERIOD   GUEST</text><text x="352" y="148" font-family="monospace" font-size="22" fill="#ff4a2a">00</text><text x="393" y="148" font-family="monospace" font-size="22" fill="#ffd400">1</text><text x="428" y="148" font-family="monospace" font-size="22" fill="#ff4a2a">00</text>
+${rep(5,i=>`<rect x="0" y="${190+i*26}" width="${230-i*30}" height="26" fill="${i%2?'#8b6a3e':'#9b7848'}"/><rect x="${570+i*30}" y="${190+i*26}" width="${230-i*30}" height="26" fill="${i%2?'#8b6a3e':'#9b7848'}"/>`)}
+<rect y="300" width="800" height="100" fill="url(#fl)"/><ellipse cx="400" cy="350" rx="140" ry="26" fill="none" stroke="#7a1f2b" stroke-width="5"/><path d="M400 300V400" stroke="#7a1f2b" stroke-width="5"/>
+<rect x="220" y="318" width="360" height="70" fill="#b32334" opacity=".55"/>`,
+field:()=>`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa5ae"/><stop offset="1" stop-color="#dfe3e5"/></linearGradient></defs>
+<rect width="800" height="400" fill="url(#sk)"/>
+<path d="M0 230Q60 205 120 222T260 214T400 224T560 210T800 222V270H0Z" fill="#7b858c"/>
+<rect x="610" y="140" width="80" height="110" fill="#b9c0c5"/><path d="M610 140Q650 104 690 140Z" fill="#cdd3d7"/>${rep(6,i=>`<path d="M610 ${156+i*16}H690" stroke="#9aa2a8" stroke-width="2"/>`)}<rect x="700" y="170" width="54" height="80" fill="#b9c0c5"/><path d="M700 170Q727 146 754 170Z" fill="#cdd3d7"/>
+<rect x="90" y="190" width="90" height="60" fill="#8e2b22"/><path d="M80 192L135 150L190 192Z" fill="#5d1e18"/><rect x="122" y="214" width="26" height="36" fill="#f0ece4"/>
+<rect y="250" width="800" height="150" fill="#eef2f5"/>
+${rep(70,i=>{const row=Math.floor(i/14),x=(i%14)*60+(row%2)*30+5,y=262+row*28;return`<path d="M${x} ${y}l2 -${10+row*3}M${x+6} ${y}l-1 -${8+row*3}" stroke="#a88f5f" stroke-width="${2+row*.6}"/>`})}
+${rep(60,i=>`<circle cx="${(i*131)%800}" cy="${(i*53)%300}" r="${1.5+(i%3)}" fill="#fff" opacity=".85"/>`)}`,
+bar:()=>`<defs><pattern id="wd" width="40" height="400" patternUnits="userSpaceOnUse"><rect width="40" height="400" fill="#3b2418"/><rect width="2" height="400" fill="#2a180f"/></pattern><radialGradient id="lamp"><stop offset="0" stop-color="#ffd38a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd38a" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="400" fill="url(#wd)"/>
+<rect x="30" y="80" width="330" height="140" fill="#24150d"/><rect x="45" y="90" width="300" height="60" fill="#556066" opacity=".35"/>
+${rep(14,i=>`<rect x="${46+i*21}" y="${158-(i%3)*8}" width="12" height="${30+(i%3)*8}" rx="3" fill="${['#2f6b3a','#8a4b1c','#c7c2a8','#6b1f2a'][i%4]}"/>`)}<rect x="30" y="190" width="330" height="8" fill="#5a351f"/>
+<rect x="420" y="70" width="150" height="56" rx="10" fill="#1a0f0a" stroke="#e2392b" stroke-width="4"/><text x="495" y="108" text-anchor="middle" font-family="Bungee,Impact" font-size="28" fill="#ff6b4a">OPEN</text>
+<rect x="610" y="90" width="120" height="70" rx="6" fill="#1a0f0a" stroke="#f2c14e" stroke-width="3"/><text x="670" y="122" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20" fill="#f2c14e">COLD BEER</text><text x="670" y="146" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="16" fill="#f2c14e">PULL TABS</text>
+<rect x="0" y="236" width="370" height="84" fill="#5a351f"/><rect x="0" y="228" width="380" height="12" rx="4" fill="#7a4a2a"/>
+${rep(3,i=>`<rect x="${60+i*110}" y="270" width="8" height="50" fill="#222"/><ellipse cx="${64+i*110}" cy="268" rx="18" ry="6" fill="#8e1b1b"/>`)}
+<path d="M560 0V150" stroke="#111" stroke-width="2"/><path d="M520 150h80l-14-20h-52z" fill="#2f6b3a"/><ellipse cx="560" cy="250" rx="240" ry="150" fill="url(#lamp)"/>
+<rect x="450" y="250" width="240" height="30" rx="6" fill="#4a2b18"/><rect x="460" y="252" width="220" height="16" fill="#2f7a46"/><rect x="470" y="280" width="12" height="40" fill="#3a2214"/><rect x="658" y="280" width="12" height="40" fill="#3a2214"/>
+<rect y="320" width="800" height="80" fill="#2a1a12"/>${rep(8,i=>`<path d="M${i*110} 320L${i*110-40} 400" stroke="#1d110b" stroke-width="3"/>`)}`,
+fair:()=>`<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a6a"/><stop offset=".6" stop-color="#e07a4b"/><stop offset="1" stop-color="#f7c46c"/></linearGradient></defs>
+<rect width="800" height="400" fill="url(#dusk)"/>
+<g transform="translate(610 170)"><circle r="120" fill="none" stroke="#3a2a35" stroke-width="5"/>${rep(12,i=>{const a=i*Math.PI/6,x=Math.cos(a)*120,y=Math.sin(a)*120;return`<path d="M0 0L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#3a2a35" stroke-width="2"/><rect x="${(x-9).toFixed(1)}" y="${(y+2).toFixed(1)}" width="18" height="14" rx="3" fill="${['#e2392b','#2f7fe0','#f5d000'][i%3]}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#fff6c2"/>`})}<path d="M-50 190L0 0L50 190" stroke="#3a2a35" stroke-width="7" fill="none"/></g>
+<path d="M0 40Q200 100 400 40T800 40" stroke="#2a1e24" stroke-width="2" fill="none"/>${rep(17,i=>{const x=i*50,y=40+Math.sin(i/16*Math.PI*2)*-0+(i%8<4?1:1)*0;return`<circle cx="${x}" cy="${40+Math.abs(Math.sin(i*Math.PI/8))*55*(i<8?1:1)}" r="5" fill="#fff2a8"/>`})}
+${rep(6,i=>`<rect x="0" y="${170+i*24}" width="${330-i*36}" height="24" fill="${i%2?'#7d8a99':'#8e9aa8'}"/>${rep(Math.floor((330-i*36)/18),j=>`<circle cx="${10+j*18}" cy="${166+i*24}" r="6" fill="${['#2b1d18','#c9884f','#6b4630','#e0ac8a'][(i+j)%4]}"/>`)}`)}
+<rect y="300" width="800" height="12" fill="#f4e7d2"/>${rep(20,i=>`<rect x="${i*42}" y="290" width="6" height="22" fill="#f4e7d2"/>`)}
+<rect y="312" width="800" height="88" fill="#9b6b43"/>${rep(16,i=>`<ellipse cx="${(i*97)%800}" cy="${330+(i*23)%60}" rx="${20+(i%3)*8}" ry="3" fill="#7d532f"/>`)}`
+};
+const scene=id=>SCENES[id]();
+
+/* ---------- UI ---------- */
+const byId=id=>S.roster.find(f=>f.id===id);
+function render(){
+  const opts=S.roster.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+  $('selA').innerHTML=opts;$('selB').innerHTML=opts;
+  if(!byId(S.a))S.a=S.roster[0].id;
+  if(!byId(S.b)||S.b===S.a)S.b=(S.roster.find(f=>f.id!==S.a)||S.roster[0]).id;
+  $('selA').value=S.a;$('selB').value=S.b;$('selAr').value=S.ar;
+  renderRoster();renderArenas();setup();
+}
+function setup(){
+  const A=byId(S.a),B=byId(S.b),ar=AR[S.ar];
+  $('scene').innerHTML=scene(ar.id);
+  $('f0').innerHTML=sprite(A);$('f1').innerHTML=sprite(B);
+  $('f0').className='ftr f0';$('f1').className='ftr f1';
+  $('n0').textContent=A.name;$('n1').textContent=B.name;
+  $('hp0').style.width=$('hp1').style.width='100%';
+  $('rnd').textContent='VS';$('banner').innerHTML='';
+  $('cap').textContent=ar.n;
+  $('tally').textContent='';
+  tape(A,B,ar);
+}
+function tape(A,B,ar){
+  let w=0;const N=2000;for(let i=0;i<N;i++)if(sim(A,B,ar,false).w===0)w++;
+  const pa=Math.round(w/N*100);
+  $('oa').style.flexBasis=Math.max(pa,8)+'%';$('ob').style.flexBasis=Math.max(100-pa,8)+'%';
+  $('oa').textContent=pa+'%';$('ob').textContent=(100-pa)+'%';
+  const ea=eff(A,ar),eb=eff(B,ar);
+  const row=(lab,va,vb,ta,tb,boost)=>{const mx=Math.max(va,vb,1);
+    return `<div class="tb l ${va>=vb?'win':''}"><i style="width:${va/Math.max(mx,100)*80}%"></i>${ta}</div><div class="lab">${lab}${boost?`<em>${boost}</em>`:''}</div><div class="tb r ${vb>=va?'win':''}"><i style="width:${vb/Math.max(mx,100)*80}%"></i>${tb}</div>`};
+  const ft=h=>`${Math.floor(h/12)}′${h%12}″`;
+  let h=`<div class="tv">${ft(A.ht)}</div><div class="lab">Height</div><div class="tv">${ft(B.ht)}</div><div class="tv">${A.wt} lb</div><div class="lab">Weight</div><div class="tv">${B.wt} lb</div>`;
+  for(const g of[['core','Fighting'],['odd','The other stuff']]){
+    h+=`<div class="sec">${g[1]}</div>`;
+    for(const s of STATS.filter(s=>s.g===g[0])){const va=Math.round(ea.s[s.k]),vb=Math.round(eb.s[s.k]);h+=row(s.n,va,vb,va,vb,ar.mult[s.k]?`×${ar.mult[s.k]} here`:'')}
+  }
+  $('tape').innerHTML=h;
+  const fa=final(A).v,fb=final(B).v;
+  const diffs=STATS.map(s=>({s,d:(ea.s[s.k]-eb.s[s.k])})).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,3);
+  const nm=f=>esc(f.name.split(' ')[0]);
+  const e=[];
+  for(const [f,x] of[[A,ea],[B,eb]])if(x.home)e.push(`<b>${nm(f)}</b> is on home turf (${esc(f.perks.filter(p=>ar.fav.includes(p)).map(p=>PERKS[p].n).join(', '))}): +5 to every fighting stat.`);
+  for(const {s,d} of diffs)if(Math.abs(d)>=8)e.push(`<b>${nm(d>0?A:B)}</b> has the edge in ${s.n.toLowerCase()} by ${Math.round(Math.abs(d))}.`);
+  if(Math.abs(A.wt-B.wt)>=25)e.push(`<b>${nm(A.wt>B.wt?A:B)}</b> outweighs the other by ${Math.abs(A.wt-B.wt)} lb.`);
+  if(Math.abs(A.ht-B.ht)>=3)e.push(`<b>${nm(A.ht>B.ht?A:B)}</b> has ${Math.abs(A.ht-B.ht)} inches of height and reach.`);
+  $('edges').innerHTML=e.map(x=>`<li>${x}</li>`).join('');
+}
+
+let timer=null,fast=false,resume=null;
+function fight(){
+  setup();
+  const A=byId(S.a),B=byId(S.b),ar=AR[S.ar];
+  const res=sim(A,B,ar,true);
+  const log=$('log');log.innerHTML='';
+  $('fight').disabled=true;$('skip').disabled=false;fast=false;
+  let i=0;
+  const show=e=>{
+    if(e.t==='round'){$('rnd').textContent='ROUND '+e.r;addLog(`Round ${e.r}`,'rd');return 650}
+    $('hp0').style.width=Math.max(0,e.hp[0]*100)+'%';$('hp1').style.width=Math.max(0,e.hp[1]*100)+'%';
+    if(e.x)addLog(e.x,'r'+e.w+(['special','crit','up','ko','dec'].includes(e.t)?' big':''));
+    if(['hit','crit','special','miss'].includes(e.t)&&!fast){
+      const at=$('f'+e.w),df=$('f'+(1-e.w));
+      at.classList.remove('atk');void at.offsetWidth;at.classList.add('atk');
+      if(e.t!=='miss'){df.classList.remove('hurt');void df.offsetWidth;df.classList.add('hurt')}
+      if(e.t==='special')$('cap').textContent=e.x;
+    }
+    if(e.t==='up')$('cap').textContent=e.x;
+    return e.t==='note'||e.t==='sum'?900:e.t==='special'||e.t==='crit'||e.t==='up'?750:230;
+  };
+  const step=()=>{
+    while(fast&&i<res.ev.length)show(res.ev[i++]);
+    if(i>=res.ev.length)return done(res,A,B);
+    const d=show(res.ev[i++]);timer=setTimeout(step,d);
+  };
+  resume=step;
+  step();
+}
+function addLog(t,c){const p=document.createElement('p');p.className=c;p.textContent=t;$('log').appendChild(p);$('log').scrollTop=1e9}
+function done(res,A,B){
+  clearTimeout(timer);resume=null;
+  const W=[A,B][res.w];
+  if(res.how==='KO'){$('f'+(1-res.w)).classList.add('ko');$('hp'+(1-res.w)).style.width='0%'}
+  $('rnd').textContent=res.how==='KO'?'K.O.':'FINAL';
+  $('banner').innerHTML=`${esc(W.name)}<small>${res.how==='KO'?`wins by KO, round ${res.r}`:`wins by ${esc(res.how.toLowerCase())}`}</small>`;
+  $('cap').textContent=AR[S.ar].n;
+  $('fight').disabled=false;$('skip').disabled=true;$('fight').textContent='Rematch';
+}
+$('fight').onclick=fight;
+$('skip').onclick=()=>{fast=true;clearTimeout(timer);resume&&resume()};
+$('sim100').onclick=()=>{
+  const A=byId(S.a),B=byId(S.b),ar=AR[S.ar];let w=[0,0],ko=[0,0];
+  for(let i=0;i<100;i++){const r=sim(A,B,ar,false);w[r.w]++;if(r.how==='KO')ko[r.w]++}
+  $('tally').textContent=`${A.name} ${w[0]} (${ko[0]} by KO) · ${B.name} ${w[1]} (${ko[1]} by KO)`;
+};
+$('selA').onchange=e=>{S.a=e.target.value;if(S.a===S.b)S.b=(S.roster.find(f=>f.id!==S.a)||S.roster[0]).id;$('selB').value=S.b;resetFight();setup();snap()};
+$('selB').onchange=e=>{S.b=e.target.value;if(S.a===S.b)S.a=(S.roster.find(f=>f.id!==S.b)||S.roster[0]).id;$('selA').value=S.a;resetFight();setup();snap()};
+$('selAr').innerHTML=ARENAS.map(a=>`<option value="${a.id}">${a.n}</option>`).join('');
+$('selAr').onchange=e=>{S.ar=e.target.value;resetFight();setup();renderArenas();snap()};
+function resetFight(){clearTimeout(timer);timer=null;resume=null;$('fight').disabled=false;$('skip').disabled=true;$('fight').textContent='Fight';$('log').innerHTML='<p class="empty">Hit Fight and the call will show up here.</p>'}
+
+function renderRoster(){
+  $('roster').innerHTML=S.roster.map(f=>{
+    const fv=final(f).v;
+    const tops=STATS.filter(s=>s.g==='odd').sort((a,b)=>fv[b.k]-fv[a.k]).slice(0,2).map(s=>`${s.n} <b>${fv[s.k]}</b>`).join(' · ');
+    return `<div class="card fc"><div class="pic">${sprite(f)}</div><h3>${esc(f.name)}</h3><div class="nick">${esc(f.nick||'')}</div>
+<div style="font-size:14px">${Math.floor(f.ht/12)}′${f.ht%12}″ · ${f.wt} lb</div>
+<p class="bio">${esc(f.bio||'')}</p><div class="chips">${(f.perks||[]).map(p=>`<span class="chip">${esc(PERKS[p]?.n||p)}</span>`).join('')}</div>
+<div class="tops">${tops}</div>
+<div class="btns"><button data-ed="${esc(f.id)}">Edit</button><button class="br" data-ca="${esc(f.id)}">Red corner</button><button class="bb" data-cb="${esc(f.id)}">Blue corner</button></div></div>`}).join('')
+  +`<button class="card add" id="addF">+ Add a fighter</button>`;
+}
+$('roster').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='addF')return openEd(null);
+  if(b.dataset.ed)return openEd(b.dataset.ed);
+  if(b.dataset.ca){S.a=b.dataset.ca;if(S.a===S.b)S.b=(S.roster.find(f=>f.id!==S.a)||S.roster[0]).id}
+  if(b.dataset.cb){S.b=b.dataset.cb;if(S.a===S.b)S.a=(S.roster.find(f=>f.id!==S.b)||S.roster[0]).id}
+  $('selA').value=S.a;$('selB').value=S.b;resetFight();setup();snap();
+  $('stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+};
+function renderArenas(){
+  $('arenas').innerHTML=ARENAS.map(a=>`<button class="card ac ${a.id===S.ar?'on':''}" data-ar="${a.id}"><svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${scene(a.id)}</svg><div><h3>${a.n}</h3><p>${a.d}</p><p class="bo">Boosts ${Object.entries(a.mult).map(([k,v])=>`${SN[k].toLowerCase()} ×${v}`).join(', ')}. Home turf for: ${a.fav.map(p=>PERKS[p].n.toLowerCase()).join(', ')}.</p></div></button>`).join('');
+}
+$('arenas').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b)return;S.ar=b.dataset.ar;$('selAr').value=S.ar;resetFight();setup();renderArenas();snap();$('stage').scrollIntoView({behavior:'smooth'})};
+$('statHelp').innerHTML=STATS.map(s=>`<div class="st"><b>${s.n}</b><span>${s.d}</span></div>`).join('');
+
+/* ---------- editor ---------- */
+let ed=null;
+const fill=(id,arr)=>$(id).innerHTML=arr.map(([n,v])=>`<option value="${v}">${n}</option>`).join('');
+fill('eSkin',SKIN);fill('eHair',HAIR);fill('eHat',HATS);fill('eBeard',BEARDS);
+$('ePerks').innerHTML=Object.entries(PERKS).map(([k,p])=>`<label><input type="checkbox" id="p_${k}" value="${k}"><span>${p.n}<small>${pText(k)}</small></span></label>`).join('');
+$('eStats').innerHTML=STATS.map(s=>`<div class="sl"><label for="s_${s.k}">${s.n}</label><input type="range" id="s_${s.k}" min="0" max="100"><output id="o_${s.k}"></output></div>`).join('');
+function openEd(id){
+  const f=id?byId(id):{id:null,name:'',nick:'',ht:70,wt:190,bio:'',perks:[],base:blank(),look:{shirt:'#2c5aa0',pants:'#333333',skin:'#e0ac8a',hair:'#5b4332',hat:'none',hatc:'#c8102e',beard:'none'}};
+  ed=JSON.parse(JSON.stringify(f));
+  $('eName').value=ed.name;$('eNick').value=ed.nick||'';$('eFt').value=Math.floor(ed.ht/12);$('eIn').value=ed.ht%12;$('eWt').value=ed.wt;$('eBio').value=ed.bio||'';
+  const L=ed.look;$('eShirt').value=L.shirt;$('ePants').value=L.pants;$('eSkin').value=L.skin;$('eHair').value=L.hair;$('eHat').value=L.hat;$('eHatc').value=L.hatc;$('eBeard').value=L.beard;
+  for(const k in PERKS)$('p_'+k).checked=ed.perks.includes(k);
+  for(const s of STATS)$('s_'+s.k).value=ed.base[s.k]??40;
+  $('eDel').hidden=!id||S.roster.length<=2;
+  readEd();$('dlg').showModal();
+}
+function readEd(){
+  ed.name=$('eName').value.trim();ed.nick=$('eNick').value.trim();
+  ed.ht=clamp((+$('eFt').value||5)*12+(+$('eIn').value||0),54,90);ed.wt=clamp(+$('eWt').value||180,90,400);ed.bio=$('eBio').value.trim();
+  ed.look={shirt:$('eShirt').value,pants:$('ePants').value,skin:$('eSkin').value,hair:$('eHair').value,hat:$('eHat').value,hatc:$('eHatc').value,beard:$('eBeard').value};
+  ed.perks=Object.keys(PERKS).filter(k=>$('p_'+k).checked);
+  for(const s of STATS)ed.base[s.k]=+$('s_'+s.k).value;
+  const F=final(ed);
+  for(const s of STATS)$('o_'+s.k).innerHTML=`${ed.base[s.k]}${F.add[s.k]?` +${F.add[s.k]}`:''} → <b>${F.v[s.k]}</b>`;
+  $('pv').innerHTML=sprite(ed);
+}
+$('edForm').addEventListener('input',readEd);$('edForm').addEventListener('change',readEd);
+$('eCancel').onclick=()=>$('dlg').close();
+$('edForm').onsubmit=e=>{
+  e.preventDefault();readEd();if(!ed.name){$('eName').focus();return}
+  if(ed.id){const i=S.roster.findIndex(f=>f.id===ed.id);S.roster[i]=ed}
+  else{ed.id='f'+Date.now().toString(36);S.roster.push(ed)}
+  save();$('dlg').close();resetFight();render();snap();
+};
+$('eDel').onclick=()=>{
+  if(!ed?.id)return;
+  if($('eDel').dataset.sure!=='1'){$('eDel').dataset.sure='1';$('eDel').textContent='Tap again to delete';return}
+  S.roster=S.roster.filter(f=>f.id!==ed.id);$('eDel').dataset.sure='';$('eDel').textContent='Delete fighter';
+  save();$('dlg').close();resetFight();render();snap();
+};
+$('dlg').addEventListener('close',()=>{$('eDel').dataset.sure='';$('eDel').textContent='Delete fighter'});
+
+/* ---------- share ---------- */
+const msg=t=>{$('shareMsg').textContent=t;setTimeout(()=>$('shareMsg').textContent='',4000)};
+$('copy').onclick=async()=>{
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify(S.roster))));
+  $('code').value=code;
+  try{await navigator.clipboard.writeText(code);msg('Copied.')}catch(e){$('code').select();msg('Code is in the box — copy it from there.')}
+};
+const valid=f=>f&&typeof f.name==='string'&&typeof f.ht==='number'&&typeof f.wt==='number'&&f.base&&Array.isArray(f.perks);
+$('load').onclick=()=>{
+  try{
+    const raw=$('code').value.trim();
+    const r=JSON.parse(raw.startsWith('[')?raw:decodeURIComponent(escape(atob(raw))));
+    if(!Array.isArray(r)||r.length<2||!r.every(valid))throw 0;
+    r.forEach((f,i)=>{f.id=String(f.id||'f'+i);f.look=f.look||DEFAULT[0].look;f.perks=f.perks.filter(p=>PERKS[p])});
+    S.roster=r;save();resetFight();render();snap();msg(`Loaded ${r.length} fighters.`);
+  }catch(e){msg('That code did not load. Make sure the whole thing was pasted.')}
+};
+$('reset').onclick=()=>{
+  if($('reset').dataset.sure!=='1'){$('reset').dataset.sure='1';$('reset').textContent='Tap again to reset';setTimeout(()=>{$('reset').dataset.sure='';$('reset').textContent='Reset to starting roster'},4000);return}
+  S.roster=JSON.parse(JSON.stringify(DEFAULT));save();resetFight();render();snap();msg('Back to the starting roster.');
+};
+
+/* ---------- boot ---------- */
+const snap=()=>{};
+function start(d){
+  S={roster:(Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'gary',ar:d?.ar||'shop'};
+  if(!AR[S.ar])S.ar='shop';
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S&&{roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
