@@ -397,7 +397,7 @@ Object.assign(QUIRKS,{
  glory:{n:'Glory days',d:'Comes out of the tunnel like it’s senior night: +15% damage in round one, −15% by round three.'},
  roundhouse:{n:'Spinning back kick',d:'Black belt technique. The better their organized fight IQ, the more often it comes out, and it hits hard.'},
  curveball:{n:'Nasty curveball',d:'Snaps off a throw with whatever is around. It breaks late and can’t be blocked.'},
- ghost:{n:'Whereabouts unknown',d:'Hard to pin down. Opponents have 5% less accuracy against them.'},
+ ghost:{n:'Whereabouts unknown',d:'Hard to pin down. Opponents have 3% less accuracy against them.'},
  comeback:{n:'Still chasing it',d:'Trailing going into round three? +25% damage and better accuracy for the comeback.'},
  popquiz:{n:'Pop quiz',d:'Once per fight, announces a pop quiz. The opponent freezes and eats a free shot.'},
  ctrlz:{n:'Ctrl+Z',d:'Once per fight, undoes a big hit they just took. Like it never happened.'},
@@ -452,19 +452,19 @@ const DEFAULT=[
   look:{shirt:'#f4f4f0',pants:'#f4f4f0',skin:'#e0ac8a',hair:'#5b4332',hat:'none',hatc:'#222222',beard:'none'}},
  {id:'addison',sig:'sIQ',taunt:'You know where to find me. Actually, you don’t.',name:'Addison Sprinkle',short:'Addison',nick:'The Curveball',ht:71,wt:145,age:27,bio:'The Plug. If you needed something back in the day, you went to the park and found Addison. Coasted through school doing absolutely nothing except throwing the nastiest curveball in the county. Then one day he just vanished. Sightings are reported, never confirmed.',perks:['parkreg'],
   quirks:['curveball','ghost'],
-  base:{str:42,spd:62,sta:54,tgh:48,sIQ:56,oIQ:22,handy:30,oms:32,trash:55,stub:45,weather:48,clout:22,night:45,dad:20},
+  base:{str:22,spd:34,sta:40,tgh:30,sIQ:56,oIQ:12,handy:30,oms:32,trash:55,stub:35,weather:48,clout:22,night:45,dad:20},
   look:{shirt:'#6b6b6b',pants:'#2f3e57',skin:'#f1c7a5',hair:'#5b4332',hat:'beanie',hatc:'#222222',beard:'none'}},
  {id:'jordan',sig:'spd',taunt:'This is the year. For real this time.',name:'Jordan Reeves',short:'Jordan',nick:'Still Chasing It',ht:72,wt:195,age:29,bio:'The best pure athlete Tipton ever produced who never suited up for a single high school game, because the report card had other plans. Rec league hoops, a boxing phase and at least three “this is the year” comebacks. Still chasing the dream, now with a kid riding shotgun.',perks:['boxer','inelig','parent'],
   quirks:['comeback'],
-  base:{str:52,spd:62,sta:56,tgh:52,sIQ:40,oIQ:30,handy:30,oms:40,trash:50,stub:56,weather:45,clout:30,night:40,dad:32},
+  base:{str:42,spd:62,sta:52,tgh:48,sIQ:34,oIQ:24,handy:30,oms:40,trash:50,stub:56,weather:45,clout:30,night:40,dad:32},
   look:{shirt:'#c0262d',pants:'#222222',skin:'#c68e65',hair:'#22191a',hat:'none',hatc:'#c0262d',beard:'none'}},
  {id:'vittorio',taunt:'Phones away. Eyes up here. This will be on the test.',name:'Mr. Vittorio',short:'Vittorio',nick:'Pop Quiz',ht:67,wt:260,age:60,bio:'Ran the middle school computer lab like a prison yard: zero fun, zero exceptions. Every student’s face was photographed on his iPad, and nobody ever got told why.',perks:['comp','teacher'],
   quirks:['popquiz'],
-  base:{str:62,spd:42,sta:52,tgh:70,sIQ:50,oIQ:38,handy:42,oms:50,trash:42,stub:52,weather:35,clout:40,night:30,dad:40},
+  base:{str:54,spd:34,sta:52,tgh:62,sIQ:42,oIQ:38,handy:42,oms:50,trash:42,stub:52,weather:35,clout:40,night:30,dad:40},
   look:{shirt:'#7a5a3a',pants:'#3b3b3b',skin:'#e0ac8a',hair:'none',hat:'none',hatc:'#333333',beard:'none'}},
  {id:'adam',sig:'str',taunt:'I don’t do warm-ups.',name:'Adam Moats',short:'Adam',nick:'The Government',ht:66,wt:225,age:40,bio:'Officially: military veteran, middle school wrestling coach, weight room record holder. Unofficially: a government-trained killer who runs youth wrestling practice. Was a lock for state until he got hurt in practice, and he’s been taking it out on barbells ever since.',perks:['wrestler','military','coach','fit','hsstar'],
   quirks:['killer'],
-  base:{str:64,spd:52,sta:56,tgh:64,sIQ:50,oIQ:36,handy:40,oms:52,trash:45,stub:60,weather:52,clout:40,night:42,dad:38},
+  base:{str:64,spd:58,sta:60,tgh:80,sIQ:58,oIQ:52,handy:40,oms:52,trash:45,stub:60,weather:52,clout:40,night:42,dad:38},
   look:{shirt:'#4b5a2a',pants:'#3a3f2a',skin:'#f1c7a5',hair:'#5b4332',hat:'none',hatc:'#4b5a2a',beard:'none'}},
  {id:'leland',taunt:'I’ve beaten you a thousand times. Online.',name:'Leland Watkins',short:'Leland',nick:'Ctrl+Z',ht:64,wt:100,age:26,bio:'Five-foot-four, a hundred pounds, and every ounce of it pure nerd. Builds his own PCs, and his glasses are permanently lit up by RGB lighting. Has never lost a fight online.',perks:['nerd'],
   quirks:['ctrlz'],
@@ -472,15 +472,15 @@ const DEFAULT=[
   look:{shirt:'#3b6ea5',pants:'#4a4a4a',skin:'#f1c7a5',hair:'#5b4332',hs:'short',glasses:true,hat:'none',hatc:'#333333',beard:'none'}},
  {id:'richie',taunt:'Pickup or delivery? Either way, you’re getting boxed.',name:'Pizza King Richie',short:'Richie',nick:'Extra Cheese',ht:67,wt:170,age:55,bio:'Started at Pizza King folding boxes as a teenager and never left. Now he runs the whole operation. Wife, kid and a lifetime supply of breadsticks. Knows your order before you walk in.',perks:['pizza','parent','lifer'],
   quirks:['pizzathrow'],
-  base:{str:55,spd:52,sta:52,tgh:60,sIQ:54,oIQ:25,handy:42,oms:46,trash:45,stub:58,weather:42,clout:38,night:45,dad:48},
+  base:{str:64,spd:56,sta:52,tgh:64,sIQ:58,oIQ:25,handy:42,oms:46,trash:45,stub:58,weather:42,clout:38,night:45,dad:48},
   look:{shirt:'#c0262d',pants:'#2b2b2b',skin:'#e0ac8a',hair:'#22191a',hs:'short',hat:'ball',hatc:'#c0262d',beard:'stache'}},
  {id:'nicholas',taunt:'I’m three beers in. This is when I’m at my best.',name:'Nicholas Overdorf',short:'Nicholas',nick:'Happy Hour',ht:74,wt:195,age:26,bio:'Started drinking at 12 and hasn’t taken a day off since. Skipped every high school sport because practice conflicted with the party, and he’s still a halfway decent athlete anyway. Not great, not bad, just decent, which honestly is impressive given the circumstances.',perks:['bar'],
   quirks:['liquid'],
-  base:{str:54,spd:54,sta:44,tgh:58,sIQ:48,oIQ:25,handy:35,oms:36,trash:55,stub:55,weather:50,clout:35,night:58,dad:20},
+  base:{str:58,spd:54,sta:44,tgh:58,sIQ:48,oIQ:25,handy:35,oms:36,trash:55,stub:55,weather:50,clout:35,night:58,dad:20},
   look:{shirt:'#2f5a8a',pants:'#3a4a63',skin:'#f1c7a5',hair:'#5b4332',hs:'short',hat:'ball',hatc:'#222222',beard:'full'}},
- {id:'kenny',sig:'oIQ',taunt:'I’ve coached better than you. I coached your dad.',name:'Kenny Day',short:'Kenny',nick:'The Tipton Legend',ht:74,wt:245,age:68,bio:'Coached every sport the high school offers, and a couple it doesn’t. Great golfer, basketball junkie, and the only man who gets a standing ovation at the Pork Festival just for walking in. Retired, but the whistle never really comes off.',perks:['legend','coach','golfer'],
+ {id:'kenny',sig:'clout',taunt:'I’ve coached better than you. I coached your dad.',name:'Kenny Day',short:'Kenny',nick:'The Tipton Legend',ht:74,wt:245,age:68,bio:'Coached every sport the high school offers, and a couple it doesn’t. Great golfer, basketball junkie, and the only man who gets a standing ovation at the Pork Festival just for walking in. Retired, but the whistle never really comes off.',perks:['legend','coach','golfer'],
   quirks:['seenit'],
-  base:{str:58,spd:50,sta:54,tgh:62,sIQ:55,oIQ:52,handy:40,oms:48,trash:50,stub:58,weather:50,clout:52,night:35,dad:50},
+  base:{str:40,spd:32,sta:44,tgh:42,sIQ:42,oIQ:46,handy:40,oms:38,trash:50,stub:48,weather:50,clout:52,night:35,dad:50},
   look:{shirt:'#123c8c',pants:'#b8a47a',skin:'#f1c7a5',hair:'#e8e6e0',hs:'short',hat:'ball',hatc:'#123c8c',beard:'none'}},
  {id:'weaver',sig:'dad',taunt:'I’m not mad. I’m just disappointed.',name:'Mrs. Weaver',short:'Mrs. Weaver',nick:'Everybody’s Favorite',ht:63,wt:140,age:65,bio:'The greatest third grade teacher in Tipton history. Nobody remembers a single thing she taught them, and every one of them would still take a bullet for her.',perks:['teacher','lifer'],
   quirks:['favorite'],
@@ -488,19 +488,19 @@ const DEFAULT=[
   look:{shirt:'#a64d79',pants:'#3b3b3b',skin:'#f1c7a5',hair:'#9c9c98',hs:'bun',glasses:true,hat:'none',hatc:'#333333',beard:'none'}},
  {id:'jay',taunt:'Relax. I go easy on everybody.',name:'Jay Rich',short:'Jay',nick:'Plea Deal',ht:72,wt:215,age:50,bio:'Tipton County prosecutor and the best friend a defendant ever had. He’ll drop the charges, reduce the charges or lose the charges, anything to avoid one more form. Nobody likes him, and nobody can figure out how he keeps the job.',perks:['prosecutor'],
   quirks:['plea'],
-  base:{str:56,spd:50,sta:50,tgh:56,sIQ:50,oIQ:44,handy:25,oms:44,trash:58,stub:50,weather:35,clout:42,night:35,dad:40},
+  base:{str:56,spd:50,sta:50,tgh:60,sIQ:54,oIQ:44,handy:25,oms:44,trash:58,stub:50,weather:35,clout:42,night:35,dad:40},
   look:{shirt:'#2b2f3a',pants:'#2b2f3a',skin:'#f1c7a5',hair:'#5b4332',hs:'short',hat:'none',hatc:'#333333',beard:'none'}},
  {id:'dena',sig:'night',taunt:'You’re cut off.',name:'Dena Murray',short:'Dena',nick:'Last Call',ht:64,wt:200,age:57,bio:'Has worked the bar at The Junction longer than some of the regulars have been alive. Pours heavy, takes a smoke break every eleven minutes, and has heard every story in town at least twice.',perks:['bartender'],
   quirks:['smoke'],
-  base:{str:56,spd:42,sta:42,tgh:66,sIQ:62,oIQ:20,handy:40,oms:46,trash:58,stub:60,weather:45,clout:42,night:50,dad:45},
+  base:{str:72,spd:52,sta:56,tgh:78,sIQ:76,oIQ:30,handy:40,oms:46,trash:58,stub:60,weather:45,clout:42,night:50,dad:45},
   look:{shirt:'#1f1f1f',pants:'#3a4a63',skin:'#f1c7a5',hair:'#d6b46a',hs:'long',hat:'none',hatc:'#333333',beard:'none'}},
  {id:'stoker',taunt:'See me after class.',name:'Mr. Stoker',short:'Stoker',nick:'The Red Pen',ht:70,wt:215,age:62,bio:'Taught 11th grade English for roughly a century and coached anything with a scoreboard. Legend says he was a real athlete once. He bleeds blue, and he’ll still grade your form mid-fight.',perks:['teacher','coach','hsstar'],
   quirks:['redpen'],
-  base:{str:58,spd:52,sta:52,tgh:60,sIQ:48,oIQ:42,handy:35,oms:44,trash:50,stub:55,weather:45,clout:42,night:30,dad:45},
+  base:{str:50,spd:52,sta:48,tgh:56,sIQ:44,oIQ:38,handy:35,oms:44,trash:50,stub:55,weather:45,clout:42,night:30,dad:45},
   look:{shirt:'#5a6b7a',pants:'#3b3b3b',skin:'#f1c7a5',hair:'#9c9c98',hs:'short',hat:'none',hatc:'#333333',beard:'stache'}},
  {id:'heston',sig:'trash',taunt:'Do you want me to call your mother?',name:'Ms. Heston',short:'Heston',nick:'The Principal’s Office',ht:65,wt:300,age:60,bio:'Three hundred pounds of pure principal. Inside the building she could clear a hallway with one look. Outside of school, she’s the sweetest lady you’ll ever meet, and nobody has ever explained it.',perks:['principal'],
   quirks:['office'],
-  base:{str:62,spd:38,sta:42,tgh:70,sIQ:48,oIQ:46,handy:30,oms:48,trash:58,stub:62,weather:40,clout:42,night:30,dad:45},
+  base:{str:59,spd:35,sta:42,tgh:60,sIQ:46,oIQ:46,handy:30,oms:48,trash:58,stub:62,weather:40,clout:42,night:30,dad:45},
   look:{shirt:'#5b2a4a',pants:'#2b2b2b',skin:'#f1c7a5',hair:'#5b4332',hs:'bun',hat:'none',hatc:'#333333',beard:'none'}},
 ];
 
@@ -539,7 +539,7 @@ const EVENTS={
  fair:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `Some 4-H kid left the pen open. A show pig plows straight into ${nm(i)}.`},
  porkfest:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `A greased pig escapes the pig chase and bolts right between ${nm(i)}’s legs. Down goes ${nm(i)}!`},
 };
-const KEY='tiptonFightRoster.v6';
+const KEY='tiptonFightRoster.v7';
 let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.roster))}catch(e){}};
 const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY));return Array.isArray(r)&&r.length?r:null}catch(e){return null}};
@@ -609,7 +609,7 @@ function sim(A,B,ar,rec){
       const glory=hasQ(p.f,'glory')?(r===1?1.15:r===3?.85:1):1, cb=hasQ(p.f,'comeback')&&(r===3||(p.earlyCB&&r>=2))&&p.dmg<q.dmg;
       if(cb&&!p.cbSaid){p.cbSaid=true;rec&&push({t:'note',w:a,x:`${nm(a)} is behind and knows it. Here comes the comeback.`})}
       let hit=(.56+(p.iq-q.iq)/480+(p.s.spd-q.s.spd)/650-q.s.dad/100*.1+p.crowd-(r===1?comp[a]:0))*p.cold;
-      hit+=(glory>1?.04:0)+(cb?.05:0)-(hasQ(q.f,'ghost')?.05:0)-(liq(p)?.04:0)-(hasQ(q.f,'greased')?.1:0);
+      hit+=(glory>1?.04:0)+(cb?.05:0)-(hasQ(q.f,'ghost')?.03:0)-(liq(p)?.04:0)-(hasQ(q.f,'greased')?.1:0);
       hit=clamp(hit*p.form,.15,.88);
       let dmg=0,t='miss',txt='';
       if(nap){dmg=(6+p.s.str*.06)*fat[a]*(.8+R()*.4);t='special';txt=pick([`${nm(d)} "rests the eyes" for just a second... ${nm(a)} gets a free one in.`,`${nm(d)} drifts off like it's the couch after supper. Free shot for ${nm(a)}.`])}
@@ -1095,11 +1095,11 @@ $('reset').onclick=()=>{
 /* ---------- boot ---------- */
 const snap=()=>{};
 function start(d){
-  S={roster:(d?.v===6&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
+  S={roster:(d?.v===7&&Array.isArray(d?.roster)&&d.roster.length>1?d.roster:null)||load()||JSON.parse(JSON.stringify(DEFAULT)),a:d?.a||'kyle',b:d?.b||'brian',ar:d?.ar||'guffey'};
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
-window.claude?.hot?.snapshot?.(()=>S&&{v:6,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
+window.claude?.hot?.snapshot?.(()=>S&&{v:7,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
