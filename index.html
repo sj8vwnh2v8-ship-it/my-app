@@ -183,8 +183,9 @@ footer{color:var(--dim);font-size:14px}
 .ovr{display:inline-block;font-family:Bungee,Impact,sans-serif;background:var(--hp);color:#1d1411;border-radius:6px;padding:0 6px;font-size:14px;margin-right:6px}
 .fc .meta{font-size:14px;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--dim)}
 .fc .meta b{color:var(--ink)}
-.fc.locked{align-content:center;justify-items:center;text-align:center;min-height:200px;border-style:dashed}
-.fc.locked .pic{font-family:Bungee,Impact,sans-serif;font-size:64px;color:var(--line);align-items:center;grid-row:auto}
+.fc.locked{border-style:dashed}
+.fc.locked .pic.sil svg{filter:brightness(0);opacity:.9}
+.fc.locked h3{letter-spacing:.1em}
 .log p.ev{border-color:var(--hp);color:var(--hp)}
 #recapBox{margin-top:10px;font-size:14px;min-height:140px}
 .cup{background:#123c8c}
@@ -1119,7 +1120,7 @@ function renderRoster(){
 <div class="tops">${tops}</div>
 <div class="meta"><span>Record <b>${r.w}–${r.l}</b></span>${rv?`<span>Rival <b>${esc(rv.name)}</b></span>`:''}</div>
 <div class="btns">${f.secret?'':`<button data-ed="${esc(f.id)}">Edit</button>`}<button class="br" data-ca="${esc(f.id)}">Red corner</button><button class="bb" data-cb="${esc(f.id)}">Blue corner</button></div></div>`}).join('')
-  +(UNL?'':SECRETS.map(()=>`<div class="card fc locked"><div class="pic">?</div><h3>Secret fighter</h3><p class="bio">Finish a Tipton County Championship to unlock.</p></div>`).join(''))
+  +(UNL?'':SECRETS.map(f=>`<div class="card fc locked"><div class="pic sil" aria-hidden="true">${sprite(f)}</div><h3>???</h3><div class="nick">Secret fighter</div><p class="bio">🔒 Finish a championship to unlock.</p></div>`).join(''))
   +`<button class="card add" id="addF">+ Add a fighter</button>`;
 }
 const SCR={home:'',play:'Quick play',cup:'Tournament',arenas:'Arenas',roster:'Roster',stats:'Stats and quirks'};
