@@ -719,18 +719,21 @@ function eff(f,ar){
   if(tb)for(const k of['str','spd','sta','tgh','sIQ','oIQ'])s[k]+=tb;
   return {s,home};
 }
-function ctx(f,ar){
+function ctx(f,ar,chaos=0){
   const {s,home}=eff(f,ar);
+  // Late tournament rounds: everyone's stats get pulled toward the middle, so the favorites are less of a lock.
+  if(chaos)for(const k in s)s[k]=50+(s[k]-50)*(1-chaos*1.6);
   const ow=ar.org?(ar.org===true?.75:ar.org):.25,iq=s.oIQ*ow+s.sIQ*(1-ow);
   const hp=80+s.tgh*.5+(f.wt-150)*.1;
-  const form=.8+R()*.4;
+  // Form roll: how good a night they're having. Late tournament rounds widen it so upsets happen more.
+  const form=.8-chaos+R()*(.4+chaos*2);
   return {f,s,home,iq,hp,max:hp,form,endur:clamp((s.sta*.6+s.night*.4)/100,0,1.2),
     cold:1-ar.cold*(1-clamp(s.weather,0,100)/100)*.28,crowd:Math.max(ar.crowd,hasQ(f,'chant')?1:0)*s.clout/100*.06,got:false,dmg:0,hits:0,dmgMul:1};
 }
 const pick=a=>a[Math.floor(R()*a.length)];
 const liq=p=>hasQ(p.f,'liquid')&&!p.noLiquid;
-function sim(A,B,ar,rec){
-  const P=[ctx(A,ar),ctx(B,ar)],ev=[],push=rec?e=>ev.push({...e,hp:[P[0].hp/P[0].max,P[1].hp/P[1].max]}):()=>{};
+function sim(A,B,ar,rec,chaos=0){
+  const P=[ctx(A,ar,chaos),ctx(B,ar,chaos)],ev=[],push=rec?e=>ev.push({...e,hp:[P[0].hp/P[0].max,P[1].hp/P[1].max]}):()=>{};
   const nm=i=>short(P[i].f);
   const comp=[0,0];
   for(const i of[0,1]){const o=1-i,edge=(P[i].s.trash-P[o].s.stub*.6)/100;if(edge>.05&&!hasQ(P[o].f,'seenit')&&!hasQ(P[o].f,'grin')){comp[o]=edge*.14*(hasQ(P[o].f,'hothead')?1.5:1)}}
@@ -1065,7 +1068,7 @@ function splash(A,B,ar){
 function fight(){
   setup();clearTimeout(autoT);$('fsNext').hidden=true;$('cupNext').hidden=true;$('cupNextInfo').textContent='';
   const A=byId(S.a),B=byId(S.b),ar=AR[S.ar];
-  const res=sim(A,B,ar,true);
+  const res=sim(A,B,ar,true,cupPending?cupChaos():0);
   const log=$('log');log.innerHTML='';
   $('fight').disabled=true;$('skip').disabled=false;fast=false;
   addLog(`${short(A)}: “${A.taunt||'Let’s go.'}”`,'r0');addLog(`${short(B)}: “${B.taunt||'Let’s go.'}”`,'r1');
@@ -1260,9 +1263,11 @@ function advance(){
   const nx=[];for(let i=0;i<cur.length;i+=2)nx.push(mk(cur[i].w,cur[i+1].w));CUP.rounds.push(nx);advance();
 }
 const saveCup=()=>{ls.set(CKEY,CUP);renderCup()};
+// From the final 8 on, upsets get more likely.
+const cupChaos=()=>CUP&&CUP.rounds.at(-1).length*2<=8?.22:0;
 const nextM=()=>CUP&&!CUP.champ?CUP.rounds.at(-1).find(m=>!m.w):null;
 function cupResult(m,res){m.w=res.w===0?m.a:m.b;m.how=res.how==='KO'?`KO, rd ${res.r}`:res.how.replace(' decision',' dec.');advance();saveCup()}
-function cupSim(){const m=nextM();if(!m)return;const A=byId(m.a),B=byId(m.b),res=sim(A,B,AR[m.ar],false);record(A,B,res);unlockCheck(A,B,AR[m.ar],res);cupResult(m,res)}
+function cupSim(){const m=nextM();if(!m)return;const A=byId(m.a),B=byId(m.b),res=sim(A,B,AR[m.ar],false,cupChaos());record(A,B,res);unlockCheck(A,B,AR[m.ar],res);cupResult(m,res)}
 $('cupNew').onclick=()=>{if(CUP&&!CUP.champ&&$('cupNew').dataset.sure!=='1'){$('cupNew').dataset.sure='1';$('cupNew').textContent='Tap again to scrap this one';setTimeout(()=>{$('cupNew').dataset.sure='';$('cupNew').textContent='New championship'},4000);return}$('cupNew').dataset.sure='';$('cupNew').textContent='New championship';openSetup()};
 $('cupSim').onclick=cupSim;
 $('cupSimAll').onclick=()=>{let g=0;while(nextM()&&g++<200)cupSim();renderRoster()};
@@ -1281,7 +1286,7 @@ function renderCup(){
     $('bracket').innerHTML=h;
     const c=CUP.champ&&byId(CUP.champ);
     $('champ').innerHTML=c?`<div class="champ">${sprite(c)}<div><span class="sample">${CUP.year} Tipton County Champion</span><b>${esc(c.name)}</b><span class="sample">${esc(c.nick||'')}</span></div></div>`:'';
-    $('cupInfo').textContent=c?'The belt has a new home. Start another one whenever you want.':nx?`Up next: ${byId(nx.a)?.name} vs. ${byId(nx.b)?.name} at ${AR[nx.ar].n}.`:'';
+    $('cupInfo').textContent=c?'The belt has a new home. Start another one whenever you want.':nx?`Up next: ${byId(nx.a)?.name} vs. ${byId(nx.b)?.name} at ${AR[nx.ar].n}.${cupChaos()?' Final 8 and beyond: anything can happen, so upsets are more likely.':''}`:'';
     ['cupFight','cupSim','cupSimAll'].forEach(i=>$(i).disabled=!nx);
     if($('cupNew').dataset.sure!=='1')$('cupNew').textContent='New championship';
   }
