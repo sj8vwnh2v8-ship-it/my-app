@@ -18,9 +18,23 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-
 h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,6vw,52px)}
 h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+.home-link{color:inherit;text-decoration:none}
+[data-scr][hidden]{display:none!important}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.tile{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:20px 18px;min-height:110px;transition:transform .12s,border-color .12s}
+.tile:hover,.tile:focus-visible{border-color:var(--hp);transform:translateY(-2px)}
+.tile b{display:block;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(22px,4vw,28px);margin-bottom:6px}
+.tile span{color:var(--dim)}
+.tile.t-play{background:linear-gradient(135deg,#7a1b14,#2a1d18 70%);border-color:var(--red)}
+.tile.t-cup{background:linear-gradient(135deg,#173a74,#2a1d18 70%);border-color:var(--blue)}
+.backbar{padding-block:10px 0}
+.backbar .wrap{display:flex;align-items:center;gap:14px}
+.back,.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700;background:var(--panel)}
+.scrTitle{font-family:Bungee,Impact,sans-serif;font-size:clamp(18px,3vw,24px)}
 header{background:var(--red);color:#fff}
 header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px}
 header p{margin:0;font-weight:600;max-width:52ch}
+body:not([data-on=home]) header{padding-block:12px}body:not([data-on=home]) header h1{font-size:clamp(22px,4vw,30px)}body:not([data-on=home]) #tag{display:none}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700}
 button:hover{border-color:var(--dim)}
@@ -188,12 +202,24 @@ footer{color:var(--dim);font-size:14px}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <h1>Tipton Fight Night</h1>
-  <p>Hometown fighters, real backgrounds, very real handiness. Pick a red corner, a blue corner and an arena.</p>
+  <h1><a href="#home" class="home-link">Tipton Fight Night</a></h1>
+  <p id="tag">Hometown fighters, real backgrounds, very real handiness.</p>
 </div></header>
 
 <main>
-<section class="band"><div class="wrap">
+<section class="band" data-scr="home"><div class="wrap">
+  <nav class="menu" aria-label="Main menu">
+    <a href="#play" class="tile t-play"><b>Quick play</b><span>One fight. Pick two fighters and an arena.</span></a>
+    <a href="#cup" class="tile t-cup"><b>Tournament</b><span>The Tipton County Championship bracket, plus standings.</span></a>
+    <a href="#arenas" class="tile"><b>Arenas</b><span>Every spot around Tipton and who it favors.</span></a>
+    <a href="#roster" class="tile"><b>Roster</b><span>Every fighter, their bios, and the editor.</span></a>
+    <a href="#stats" class="tile"><b>Stats and quirks</b><span>How every stat, background and special move works.</span></a>
+  </nav>
+</div></section>
+
+<div class="band backbar" data-scr="play cup arenas roster stats"><div class="wrap"><a href="#home" class="back">← Menu</a><span class="scrTitle" id="scrTitle"></span></div></div>
+
+<section class="band" data-scr="play" style="padding-top:8px"><div class="wrap">
   <div class="stage" id="stage">
     <svg class="scene" id="scene" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice"></svg>
     <div class="hud">
@@ -217,14 +243,15 @@ footer{color:var(--dim);font-size:14px}
     <button class="go" id="fight">Fight</button>
     <button id="skip" disabled>Skip to the end</button>
     <button id="sim100">Run it 100 times</button>
-    <label class="spd">Speed <select id="spd"><option value="1.6">Slow</option><option value="1">Normal</option><option value="0.55">Fast</option></select></label>
+    <label class="spd">Speed <select id="spd"><option value="1.6">Slow</option><option value="1" selected>Normal</option><option value="0.55">Fast</option></select></label>
     <button id="recap" hidden>Copy fight recap</button>
+    <a href="#cup" class="btnlink" id="toCup" hidden>Back to the bracket</a>
     <span class="note" id="tally"></span>
   </div>
   <textarea id="recapBox" aria-label="Fight recap" hidden readonly></textarea>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap two">
+<section class="band" data-scr="play" style="padding-top:0"><div class="wrap two">
   <div class="card">
     <h2>Tale of the tape</h2>
     <div class="odds"><span class="oa" id="oa">50%</span><span class="ob" id="ob">50%</span></div>
@@ -238,7 +265,7 @@ footer{color:var(--dim);font-size:14px}
   </div>
 </div></section>
 
-<section class="band cup"><div class="wrap">
+<section class="band cup" data-scr="cup" style="padding-top:8px"><div class="wrap">
   <h2>Tipton County Championship</h2>
   <p class="sample" id="cupInfo"></p>
   <div id="champ"></div>
@@ -252,32 +279,36 @@ footer{color:var(--dim);font-size:14px}
   <p class="sample" id="champs" style="margin-top:12px"></p>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" data-scr="cup"><div class="wrap">
   <h2>Standings</h2>
   <p class="sample">Every fight you watch and every championship match counts. "Run it 100 times" doesn't.</p>
   <div class="stand" id="stand"></div>
   <div class="acts"><button id="recReset">Reset records</button></div>
 </div></section>
 
-<section class="band" style="background:#26190f"><div class="wrap">
+<section class="band" data-scr="roster" style="background:#26190f;padding-top:8px"><div class="wrap">
   <h2>The roster</h2>
   <p class="sample">Edit anyone or add new fighters. Changes are saved in this browser.</p>
   <div class="roster" id="roster"></div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" data-scr="arenas" style="padding-top:8px"><div class="wrap">
   <h2>Arenas around Tipton</h2>
   <p class="sample">Real Tipton spots, drawn from imagination — the insides won't look like the real places yet.</p>
   <div class="arenas" id="arenas"></div>
 </div></section>
 
-<section class="band" style="background:#26190f"><div class="wrap">
+<section class="band" data-scr="stats" style="background:#26190f;padding-top:8px"><div class="wrap">
   <h2>How the stats fight</h2>
   <div class="stats" id="statHelp"></div>
+  <h2 style="margin-top:28px">Quirks and special moves</h2>
+  <div class="stats" id="quirkHelp"></div>
+  <h2 style="margin-top:28px">Backgrounds</h2>
+  <div class="stats" id="perkHelp"></div>
   <p style="color:var(--dim);font-size:15px;margin-top:16px">Each stat is a base value plus whatever the fighter's background adds, capped at 100, then boosted by the arena. Height adds reach, weight adds power and health. Fights are three rounds of twelve exchanges; dice decide each exchange, but the stats load the dice. No knockout after three rounds goes to the judges.</p>
 </div></section>
 
-<section class="band share"><div class="wrap">
+<section class="band share" data-scr="roster"><div class="wrap">
   <h2>Share your roster</h2>
   <p style="color:var(--dim);margin-top:0">Rosters live in this browser. Copy the code and send it to whoever else is playing; they paste it here and load it.</p>
   <textarea id="code" aria-label="Roster code" placeholder="Paste a roster code here"></textarea>
@@ -1028,6 +1059,12 @@ function renderRoster(){
   +(UNL?'':SECRETS.map(()=>`<div class="card fc locked"><div class="pic">?</div><h3>Secret fighter</h3><p class="bio">Finish a Tipton County Championship to unlock.</p></div>`).join(''))
   +`<button class="card add" id="addF">+ Add a fighter</button>`;
 }
+const SCR={home:'',play:'Quick play',cup:'Tournament',arenas:'Arenas',roster:'Roster',stats:'Stats and quirks'};
+function go(scr){location.hash=scr}
+function route(){let scr=(location.hash||'#home').slice(1);if(!(scr in SCR))scr='home';
+  document.body.dataset.on=scr;document.querySelectorAll('[data-scr]').forEach(el=>el.hidden=!el.dataset.scr.split(' ').includes(scr));
+  $('scrTitle').textContent=SCR[scr];if(scr!=='play')$('toCup').hidden=true;window.scrollTo(0,0)}
+addEventListener('hashchange',route);
 $('roster').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='addF')return openEd(null);
@@ -1036,7 +1073,7 @@ $('roster').onclick=e=>{
   if(b.dataset.ca){S.a=b.dataset.ca;if(S.a===S.b)S.b=(S.roster.find(f=>f.id!==S.a)||S.roster[0]).id}
   if(b.dataset.cb){S.b=b.dataset.cb;if(S.a===S.b)S.a=(S.roster.find(f=>f.id!==S.b)||S.roster[0]).id}
   $('selA').value=S.a;$('selB').value=S.b;resetFight();setup();snap();
-  $('stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  go('play');
 };
 /* ---------- championship ---------- */
 const roundName=i=>{const n=CUP?CUP.rounds[0].length*2/2**i:0;return n<=2?'Championship':n===4?'Semifinals':n===8?'Quarterfinals':`Round of ${n}`};
@@ -1064,7 +1101,7 @@ $('cupSimAll').onclick=()=>{let g=0;while(nextM()&&g++<200)cupSim();renderRoster
 $('cupFight').onclick=()=>{
   const m=nextM();if(!m)return;
   resetFight();S.a=m.a;S.b=m.b;S.ar=m.ar;$('selA').value=S.a;$('selB').value=S.b;$('selAr').value=S.ar;renderArenas();
-  cupPending=m;$('stage').scrollIntoView({behavior:reduce()?'auto':'smooth'});fight();
+  cupPending=m;go('play');$('toCup').hidden=false;$('scrTitle').textContent='Tournament match';fight();
 };
 function renderCup(){
   if(!CUP){$('cupInfo').textContent='Every fighter on the roster, one bracket, a random arena for every match. Start one below.';$('bracket').innerHTML='';$('champ').innerHTML='';
@@ -1105,8 +1142,10 @@ function calcOVR(){
 function renderArenas(){
   $('arenas').innerHTML=ARENAS.map(a=>`<button class="card ac ${a.id===S.ar?'on':''}" data-ar="${a.id}"><svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${scene(a.id)}</svg><div><h3>${a.n}</h3><p>${a.d}</p><p class="bo">Boosts ${Object.entries(a.mult).map(([k,v])=>`${SN[k].toLowerCase()} ×${v}`).join(', ')}. Home turf for: ${a.fav.map(p=>PERKS[p].n).join(', ')}.</p></div></button>`).join('');
 }
-$('arenas').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b)return;S.ar=b.dataset.ar;$('selAr').value=S.ar;resetFight();setup();renderArenas();snap();$('stage').scrollIntoView({behavior:'smooth'})};
-$('statHelp').innerHTML=STATS.map(s=>`<div class="st"><b>${s.n}</b><span>${s.d}</span></div>`).join('')+Object.values(QUIRKS).map(q=>`<div class="st"><b style="color:var(--hp)">Quirk: ${q.n}</b><span>${q.d}</span></div>`).join('');
+$('arenas').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b)return;S.ar=b.dataset.ar;$('selAr').value=S.ar;resetFight();setup();renderArenas();snap();go('play')};
+$('statHelp').innerHTML=STATS.map(s=>`<div class="st"><b>${s.n}</b><span>${s.d}</span></div>`).join('');
+$('quirkHelp').innerHTML=Object.values(QUIRKS).map(q=>`<div class="st"><b style="color:var(--hp)">${q.n}</b><span>${q.d}</span></div>`).join('');
+$('perkHelp').innerHTML=Object.keys(PERKS).map(k=>`<div class="st"><b>${PERKS[k].n}</b><span>${pText(k)}</span></div>`).join('');
 
 /* ---------- editor ---------- */
 let ed=null;
@@ -1183,6 +1222,7 @@ function start(d){
   if(!AR[S.ar])S.ar='guffey';
   render();
 }
+route();
 window.claude?.hot?.snapshot?.(()=>S&&{v:21,roster:S.roster,a:S.a,b:S.b,ar:S.ar});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
