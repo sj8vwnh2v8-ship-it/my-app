@@ -52,6 +52,9 @@ label{font-weight:600;font-size:14px;color:var(--dim);display:block}
 .fsbar button{min-height:36px;padding:4px 10px;font-size:13px;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px}
 .fsbar #fsNext{background:var(--hp);color:#000;font-weight:800;border:0}
 body.fsOn{overflow:hidden}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);z-index:2000;background:var(--hp);color:#000;font-weight:800;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center;opacity:0}
+#toast.on{animation:toast 5s ease forwards}
+@keyframes toast{8%,85%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,140%);opacity:0}}
 .cupbar{margin-top:10px}
 .stage>svg.scene{position:absolute;inset:0;width:100%;height:100%}
 .hud{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;padding:10px 12px;align-items:start;z-index:3}
@@ -473,6 +476,8 @@ const PERKS={
  sheriff:{n:'County sheriff',b:{clout:14,tgh:8,oIQ:8,sIQ:4}},
  courts:{n:'Park court legend',b:{str:6,oIQ:5}},
  superfan:{n:'Tipton superfan',b:{clout:10,trash:8}},
+ counselor:{n:'Guidance counselor',b:{sIQ:10,stub:6,dad:8,clout:6}},
+ homebody:{n:'Homebody',b:{stub:8,handy:8,dad:6}},
  inelig:{n:'Academically ineligible',b:{spd:5,str:4,sIQ:-6,oIQ:-8}},
 };
 const QUIRKS={
@@ -513,6 +518,9 @@ Object.assign(QUIRKS,{
  dropstep:{n:'Drop step',d:'Special move. Backs down the opponent and spins baseline. Hits even harder at The Inferno and Tipton Park.'},
  pitchfork:{n:'Pitchfork',d:'Special move. A jab with the foam pitchfork. Somehow it hurts.'},
  hogwild:{n:'Hog wild',d:'Special move. Squeals and charges low at full speed.'},
+ guidance:{n:'Called to guidance',d:'Special move. Once per fight, the opponent gets called down to guidance mid-fight. They stop to go. Free shot.'},
+ blessheart:{n:'Bless your heart',d:'Special move. Once per fight, says something so nice the opponent drops their guard. Free shot.'},
+ rare:{n:'Rarely seen in public',d:'Nobody has a scouting report on her. Opponents have 4% less accuracy in round one.'},
  killer:{n:'Military trained',d:'Double the chance to land a clean, fight-changing shot.'},
 });
 const hasQ=(f,q)=>(f.quirks||[]).includes(q);
@@ -616,12 +624,18 @@ const DEFAULT=[
 ];
 
 const SECRETS=[
- {id:'bluedevil',win:'Welcome to the Inferno. Don’t come back.',secret:true,sig:'clout',taunt:'Welcome to the Inferno.',name:'The Blue Devil',short:'Blue Devil',nick:'Mascot',ht:76,wt:230,age:30,bio:'Nobody knows who’s inside the suit, and nobody has ever been brave enough to ask. The student section follows him everywhere.',perks:['lifer'],quirks:['chant','pitchfork'],
+ {id:'bluedevil',unlock:'champ',how:'Finish a championship to unlock.',win:'Welcome to the Inferno. Don’t come back.',secret:true,sig:'clout',taunt:'Welcome to the Inferno.',name:'The Blue Devil',short:'Blue Devil',nick:'Mascot',ht:76,wt:230,age:30,bio:'Nobody knows who’s inside the suit, and nobody has ever been brave enough to ask. The student section follows him everywhere.',perks:['lifer'],quirks:['chant','pitchfork'],
   base:{str:58,spd:58,sta:58,tgh:58,sIQ:50,oIQ:45,handy:30,oms:40,trash:60,stub:60,weather:40,clout:70,night:45,dad:30},
   look:{shirt:'#123c8c',pants:'#123c8c',skin:'#2f6fd6',hair:'none',hs:'short',hat:'horns',hatc:'#e2392b',beard:'goatee'}},
- {id:'pig',win:'Oink. Oink oink.',secret:true,sig:'tgh',taunt:'Oink.',name:'The Pork Festival Pig',short:'The Pig',nick:'Greased Lightning',ht:40,wt:280,age:3,bio:'Escaped the greased pig chase years ago and has never been caught. Lives somewhere near the courthouse. Probably.',perks:[],quirks:['greased','hogwild'],
+ {id:'pig',unlock:'champ',how:'Finish a championship to unlock.',win:'Oink. Oink oink.',secret:true,sig:'tgh',taunt:'Oink.',name:'The Pork Festival Pig',short:'The Pig',nick:'Greased Lightning',ht:40,wt:280,age:3,bio:'Escaped the greased pig chase years ago and has never been caught. Lives somewhere near the courthouse. Probably.',perks:[],quirks:['greased','hogwild'],
   base:{str:70,spd:50,sta:50,tgh:70,sIQ:40,oIQ:10,handy:0,oms:50,trash:20,stub:70,weather:60,clout:60,night:40,dad:10},
   look:{kind:'pig'}},
+ {id:'capshaw',secret:true,sex:'f',sig:'spd',unlock:'stokerInferno',how:'Finish a fight as Mr. Stoker at The Inferno to unlock.',win:'Let’s talk about your future. It doesn’t include fighting.',taunt:'My door is always open. Come on in.',name:'Carrie Capshaw',short:'Capshaw',nick:'The Counselor',ht:71,wt:130,age:50,bio:'The high school guidance counselor. She has rearranged more schedules than anyone in Tipton history, and she still runs circles around kids half her age. If she calls you down to her office, you go.',perks:['counselor','fit'],quirks:['guidance'],
+  base:{str:28,spd:50,sta:50,tgh:30,sIQ:40,oIQ:28,handy:30,oms:20,trash:30,stub:42,weather:40,clout:40,night:30,dad:45},
+  look:{shirt:'#2f6f8f',pants:'#2b2f3a',skin:'#f1c7a5',hair:'#8a5a34',hs:'long',top:'qzip',hat:'none',hatc:'#333333',beard:'none'}},
+ {id:'karen',secret:true,sex:'f',unlock:'stokerBlue',how:'Finish a fight as Mr. Stoker in the blue corner to unlock.',win:'Oh, honey. Are you okay? Let me get you some ice.',taunt:'Oh, it’s so nice to see you out!',name:'Karen Stoker',short:'Karen',nick:'Mrs. Stoker',ht:65,wt:165,age:59,bio:'Mr. Stoker’s wife, and one of the rarest sightings in Tipton County. You almost never see her out, but when you do, she is the nicest person in the room and wants to hear all about your family.',perks:['homebody'],quirks:['rare','blessheart'],
+  base:{str:66,spd:46,sta:56,tgh:76,sIQ:60,oIQ:38,handy:45,oms:48,trash:24,stub:66,weather:44,clout:24,night:36,dad:66},
+  look:{shirt:'#7a8f6a',pants:'#3b3b3b',skin:'#f1c7a5',hair:'#9c9c98',hs:'bob',glasses:true,hat:'none',hatc:'#333333',beard:'none'}},
 ];
 const RIVALS=[
  ['kyle','richie','Kyle swears Richie shorted him a slice back in 2004. Richie swears he didn’t. Neither one has let it go.'],
@@ -730,7 +744,7 @@ function sim(A,B,ar,rec){
       const glory=hasQ(p.f,'glory')?(r===1?1.15:r===3?.85:1):1, cb=hasQ(p.f,'comeback')&&(r===3||(p.earlyCB&&r>=2))&&p.dmg<q.dmg;
       if(cb&&!p.cbSaid){p.cbSaid=true;rec&&push({t:'note',w:a,x:`${nm(a)} is behind and knows it. Here comes the comeback.`})}
       let hit=(.56+(p.iq-q.iq)/480+(p.s.spd-q.s.spd)/650-q.s.dad/100*.1+p.crowd-(r===1?comp[a]:0))*p.cold;
-      hit+=(glory>1?.04:0)+(cb?.05:0)-(hasQ(q.f,'ghost')?.03:0)-(liq(p)?.04:0)-(hasQ(q.f,'greased')?.1:0)-(hasQ(p.f,'nodui')&&((q.f.perks||[]).some(x=>x==='bar'||x==='bartender')||hasQ(q.f,'liquid'))?.1:0);
+      hit+=(glory>1?.04:0)+(cb?.05:0)-(hasQ(q.f,'ghost')?.03:0)-(liq(p)?.04:0)-(hasQ(q.f,'greased')?.1:0)-(hasQ(q.f,'rare')&&r===1?.04:0)-(hasQ(p.f,'nodui')&&((q.f.perks||[]).some(x=>x==='bar'||x==='bartender')||hasQ(q.f,'liquid'))?.1:0);
       hit=clamp(hit*p.form,.15,.88);
       let dmg=0,t='miss',txt='',sp='',by;
       if(nap){dmg=(6+p.s.str*.06)*fat[a]*(.8+R()*.4);t='special';txt=pick([`${nm(d)} "rests the eyes" for just a second... ${nm(a)} gets a free one in.`,`${nm(d)} drifts off like it's the couch after supper. Free shot for ${nm(a)}.`])}
@@ -741,6 +755,8 @@ function sim(A,B,ar,rec){
       else if(hasQ(p.f,'whistle')&&!p.whUsed&&R()<.035){p.whUsed=true;dmg=(7+R()*5)*fat[a];t='special';sp='Technical Foul';txt=`${nm(a)} blows the whistle and T’s up ${nm(d)}. ${nm(d)} stops to argue. Free shot.`}
       else if(hasQ(p.f,'seeme')&&!p.smeUsed&&R()<.05){p.smeUsed=true;dmg=(7+R()*5)*fat[a];t='special';sp='See Me After Class';txt=`${nm(a)} hands ${nm(d)} a paper covered in red ink. ${nm(d)} reads it. Free shot.`}
       else if(hasQ(p.f,'dropstep')&&R()<.05){dmg=(7+R()*5)*fat[a]*(ar.id==='inferno'||ar.id==='park'?1.35:1);t='special';sp='Drop Step';txt=pick([`${nm(a)} backs ${nm(d)} down, drop steps baseline and lowers the shoulder.`,`${nm(a)} calls for it on the block. Nobody in Tipton can guard that.`])}
+      else if(hasQ(p.f,'guidance')&&!p.guUsed&&R()<.05){p.guUsed=true;dmg=(7+R()*5)*fat[a];t='special';sp='Called to Guidance';txt=`The intercom crackles: “${nm(d)} to guidance, please.” ${nm(d)} actually starts walking. Free shot.`}
+      else if(hasQ(p.f,'blessheart')&&!p.bhUsed&&R()<.05){p.bhUsed=true;dmg=(7+R()*5)*fat[a];t='special';sp='Bless Your Heart';txt=`${nm(a)} asks ${nm(d)} how their mother is doing. ${nm(d)} lowers their hands to answer. Free shot.`}
       else if(hasQ(p.f,'pitchfork')&&R()<.05){dmg=(7+R()*5)*fat[a];t='special';sp='Pitchfork';txt=`${nm(a)} pokes ${nm(d)} with the foam pitchfork. Somehow it really hurts.`}
       else if(hasQ(p.f,'hogwild')&&R()<.05){dmg=(7+R()*6)*fat[a];t='special';sp='Hog Wild';txt=`${nm(a)} squeals and charges low. ${nm(d)} goes flying.`}
       else if(hasQ(p.f,'office')&&!p.quizUsed&&R()<.05){p.quizUsed=true;dmg=(7+R()*5)*fat[a];t='special';sp='Principal’s Office';txt=`${nm(a)} points down the hall: "Office. Now." ${nm(d)} freezes. Free shot.`}
@@ -950,7 +966,17 @@ const scene=id=>SCENES[id]();
 const UKEY='tiptonUnlocks.v1',RKEY='tiptonFightRecords.v1',CKEY='tiptonCup.v1',HKEY='tiptonChamps.v1';
 const ls={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let UNL=ls.get(UKEY,false),REC=ls.get(RKEY,{}),CUP=ls.get(CKEY,null),CHAMPS=ls.get(HKEY,[]),OVR={},cupPending=null,lastRecap='';
-const allF=()=>S.roster.concat(UNL?SECRETS:[]);
+let UNLK=ls.get('tiptonUnlocks.v2',null)||(UNL?{bluedevil:true,pig:true}:{});
+const isUnl=f=>!!UNLK[f.id];
+const allF=()=>S.roster.concat(SECRETS.filter(isUnl));
+function unlock(ids){const nw=ids.filter(id=>!UNLK[id]);if(!nw.length)return;nw.forEach(id=>UNLK[id]=true);ls.set('tiptonUnlocks.v2',UNLK);
+  const names=nw.map(id=>SECRETS.find(f=>f.id===id)?.name).filter(Boolean);render();toast(`New fighter unlocked: ${names.join(' and ')}! Check the roster.`)}
+function unlockCheck(A,B,ar){const u=[];
+  if(ar?.id==='inferno'&&(A?.id==='stoker'||B?.id==='stoker'))u.push('capshaw');
+  if(B?.id==='stoker')u.push('karen');
+  if(u.length)unlock(u)}
+function toast(t){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el)}
+  el.textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
 const byId=id=>allF().find(f=>f.id===id);
 const rec=id=>REC[id]||{w:0,l:0,ko:0};
 function render(){
@@ -1054,7 +1080,7 @@ function done(res,A,B){
   $('banner').innerHTML=`${esc(W.name)}<small>${res.how==='KO'?`wins by KO, round ${res.r}`:`wins by ${esc(res.how.toLowerCase())}`}</small>`;
   const wq=W.win||'Who’s next?';$('cap').textContent=`${short(W)}: “${wq}”`;addLog(`${short(W)}: “${wq}”`,'r'+res.w+' big');
   $('fight').disabled=false;$('skip').disabled=true;$('fight').textContent='Rematch';
-  record(A,B,res);
+  record(A,B,res);unlockCheck(A,B,AR[S.ar]);
   const L=[A,B][1-res.w],how=res.how==='KO'?`by KO in round ${res.r}`:`by ${res.how.toLowerCase()}`;
   const hl=res.ev.filter(e=>['special','crit','up','event'].includes(e.t)&&e.x).slice(0,5).map(e=>'• '+e.x);
   const cupNote=cupPending?`${roundName(CUP.rounds.length-1)}, Tipton County Championship\n`:'';
@@ -1120,7 +1146,7 @@ function renderRoster(){
 <div class="tops">${tops}</div>
 <div class="meta"><span>Record <b>${r.w}–${r.l}</b></span>${rv?`<span>Rival <b>${esc(rv.name)}</b></span>`:''}</div>
 <div class="btns">${f.secret?'':`<button data-ed="${esc(f.id)}">Edit</button>`}<button class="br" data-ca="${esc(f.id)}">Red corner</button><button class="bb" data-cb="${esc(f.id)}">Blue corner</button></div></div>`}).join('')
-  +(UNL?'':SECRETS.map(f=>`<div class="card fc locked"><div class="pic sil" aria-hidden="true">${sprite(f)}</div><h3>???</h3><div class="nick">Secret fighter</div><p class="bio">🔒 Finish a championship to unlock.</p></div>`).join(''))
+  +(SECRETS.filter(f=>!isUnl(f)).map(f=>`<div class="card fc locked"><div class="pic sil" aria-hidden="true">${sprite(f)}</div><h3>???</h3><div class="nick">Secret fighter</div><p class="bio">🔒 ${esc(f.how||'Finish a championship to unlock.')}</p></div>`).join(''))
   +`<button class="card add" id="addF">+ Add a fighter</button>`;
 }
 const SCR={home:'',play:'Quick play',cup:'Tournament',arenas:'Arenas',roster:'Roster',stats:'Stats and quirks'};
@@ -1200,13 +1226,13 @@ function advance(){
   const cur=CUP.rounds.at(-1);
   for(const m of cur)if(!m.w&&(!byId(m.a)||!byId(m.b))){m.w=byId(m.a)?m.a:m.b;m.how=(m.a&&m.b)?'Forfeit':'Bye'}
   if(!cur.every(m=>m.w))return;
-  if(cur.length===1){if(!CUP.champ){CUP.champ=cur[0].w;const f=byId(CUP.champ);CHAMPS.unshift({id:f.id,name:f.name,year:CUP.year});ls.set(HKEY,CHAMPS);if(!UNL){UNL=true;ls.set(UKEY,true);render()}}return}
+  if(cur.length===1){if(!CUP.champ){CUP.champ=cur[0].w;const f=byId(CUP.champ);CHAMPS.unshift({id:f.id,name:f.name,year:CUP.year});ls.set(HKEY,CHAMPS);if(!UNL){UNL=true;ls.set(UKEY,true)}unlock(['bluedevil','pig'])}return}
   const nx=[];for(let i=0;i<cur.length;i+=2)nx.push(mk(cur[i].w,cur[i+1].w));CUP.rounds.push(nx);advance();
 }
 const saveCup=()=>{ls.set(CKEY,CUP);renderCup()};
 const nextM=()=>CUP&&!CUP.champ?CUP.rounds.at(-1).find(m=>!m.w):null;
 function cupResult(m,res){m.w=res.w===0?m.a:m.b;m.how=res.how==='KO'?`KO, rd ${res.r}`:res.how.replace(' decision',' dec.');advance();saveCup()}
-function cupSim(){const m=nextM();if(!m)return;const A=byId(m.a),B=byId(m.b),res=sim(A,B,AR[m.ar],false);record(A,B,res);cupResult(m,res)}
+function cupSim(){const m=nextM();if(!m)return;const A=byId(m.a),B=byId(m.b),res=sim(A,B,AR[m.ar],false);record(A,B,res);unlockCheck(A,B,AR[m.ar]);cupResult(m,res)}
 $('cupNew').onclick=()=>{if(CUP&&!CUP.champ&&$('cupNew').dataset.sure!=='1'){$('cupNew').dataset.sure='1';$('cupNew').textContent='Tap again to scrap this one';setTimeout(()=>{$('cupNew').dataset.sure='';$('cupNew').textContent='New championship'},4000);return}$('cupNew').dataset.sure='';$('cupNew').textContent='New championship';openSetup()};
 $('cupSim').onclick=cupSim;
 $('cupSimAll').onclick=()=>{let g=0;while(nextM()&&g++<200)cupSim();renderRoster()};
