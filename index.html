@@ -394,7 +394,7 @@ footer{color:var(--dim);font-size:14px}
           <div><label for="eHat">Hat</label><select id="eHat"></select></div>
           <div><label for="eHatc">Hat color</label><input id="eHatc" type="color"></div>
           <div><label for="eBeard">Facial hair</label><select id="eBeard"></select></div>
-          <div><label for="eHs">Hair style</label><select id="eHs"><option value="short">Short</option><option value="long">Long</option><option value="bun">Bun</option><option value="slick">Slicked back</option><option value="spiky">Spiked</option><option value="curly">Curly</option><option value="bob">Bob</option><option value="flattop">Flat top</option><option value="medium">Medium length</option><option value="buzz">Buzz cut</option></select></div>
+          <div><label for="eHs">Hair style</label><select id="eHs"><option value="short">Short</option><option value="long">Long</option><option value="bun">Bun</option><option value="slick">Slicked back</option><option value="spiky">Spiked</option><option value="curly">Curly</option><option value="bob">Bob</option><option value="flattop">Flat top</option><option value="medium">Medium length</option><option value="buzz">Buzz cut</option><option value="combover">Combover</option></select></div>
           <div><label for="eBd">Build</label><select id="eBd"><option value="">Normal</option><option value="heavy">Heavy-set</option></select></div>
           <div><label for="eCh">Double chin</label><select id="eCh"><option value="">No</option><option value="1">Yes</option></select></div>
           <div><label for="eGl">Glasses</label><select id="eGl"><option value="">No</option><option value="1">Yes</option></select></div>
@@ -480,6 +480,9 @@ const PERKS={
  homebody:{n:'Homebody',b:{stub:8,handy:8,dad:6}},
  church:{n:'Front pew every Sunday',b:{stub:8,dad:6,clout:8}},
  photog:{n:'Sports photographer',b:{sIQ:6,clout:10,oIQ:4,night:6}},
+ delivery:{n:'Delivery driver',b:{night:14,sIQ:8,spd:4,weather:8}},
+ frugal:{n:'Never wastes a dime',b:{stub:12,handy:6}},
+ schoolboard:{n:'School board',b:{clout:14,sIQ:4,stub:6}},
  inelig:{n:'Academically ineligible',b:{spd:5,str:4,sIQ:-6,oIQ:-8}},
 };
 const QUIRKS={
@@ -525,6 +528,10 @@ Object.assign(QUIRKS,{
  rare:{n:'Rarely seen in public',d:'Nobody has a scouting report on her. Opponents have 4% less accuracy in round one.'},
  sermon:{n:'Sunday sermon',d:'Special move. Once per fight, delivers the full sermon. The opponent has to sit through all of it and eats a big free shot.'},
  flash:{n:'Photos by Clax',d:'Special move. Fires the camera flash point-blank. The opponent is blinded for a second and eats a free shot.'},
+ grin:{n:'Always smiling',d:'Thirty years of smiling at the door. Trash talk does nothing to him.'},
+ specialdel:{n:'Special delivery',d:'Special move. Comes in hot with the delivery bag. Still warm, and it hurts.'},
+ nice:{n:'Nicest guy in town',d:'Nobody wants to hit the nicest guy in Tipton very hard. Opponents do 8% less damage.'},
+ towel:{n:'Terrible Towel',d:'Special move. Once per fight, whips out the towel and swings it over his head. The opponent gets distracted and eats a free shot.'},
  killer:{n:'Military trained',d:'Double the chance to land a clean, fight-changing shot.'},
 });
 const hasQ=(f,q)=>(f.quirks||[]).includes(q);
@@ -646,6 +653,12 @@ const SECRETS=[
  {id:'claxton',secret:true,unlock:'infernoKO',how:'Win a fight by knockout at The Inferno to unlock.',win:'Got the shot. Photos by Clax.',taunt:'Smile. This one’s going on the website.',name:'Aaron Claxton',short:'Clax',nick:'Photos by Clax',ht:70,wt:235,age:40,bio:'Former Tipton High sports photographer. If you played anything in that era, there is a picture of you mid-stride with “Photos by Clax” stamped in the corner. Never missed a home game, and never missed the shot.',perks:['photog','lifer'],quirks:['flash'],
   base:{str:50,spd:38,sta:44,tgh:52,sIQ:48,oIQ:30,handy:40,oms:36,trash:40,stub:50,weather:40,clout:36,night:46,dad:30},
   look:{shirt:'#4a4f57',pants:'#3a4a63',skin:'#e0ac8a',hair:'#22191a',hs:'buzz',top:'tshirt',hat:'none',hatc:'#333333',beard:'stubble'}},
+ {id:'smiley',secret:true,unlock:'richieRed',how:'Win a fight as Pizza King Richie in the red corner to unlock.',win:'Thanks for ordering! Have a great night!',taunt:'Delivery for… you!',name:'Smiley',short:'Smiley',nick:'The Delivery Man',ht:67,wt:155,age:55,bio:'Thirty years delivering for Pizza Hut, and nobody has ever seen him at the door without a grin. Has driven the same car for about as long as anyone can remember. Richie considers him the competition.',perks:['delivery','frugal','lifer'],quirks:['grin','specialdel'],
+  base:{str:40,spd:46,sta:52,tgh:46,sIQ:50,oIQ:24,handy:44,oms:40,trash:20,stub:56,weather:50,clout:40,night:56,dad:40},
+  look:{shirt:'#7d8187',pants:'#2b2b2b',skin:'#e0ac8a',hair:'#5b4332',hs:'short',hat:'ball',hatc:'#c8102e',beard:'none',apron:'#1f1f1f',smile:true}},
+ {id:'cochrane',secret:true,unlock:'kyleChamp',how:'Win a championship with Kyle Dell to unlock.',win:'Good fight. Now if you’ll excuse me, the dog needs let out.',taunt:'Here we go, Steelers, here we go.',name:'Rob Cochrane II',short:'Rob',nick:'Mr. Nice Guy',ht:70,wt:245,age:57,bio:'School board member, family man and maybe the nicest guy in Tipton. Bleeds black and gold for Pittsburgh. Every Thursday night he watches his son’s dog so his son can go out with the boys.',perks:['schoolboard','parent','lifer'],quirks:['nice','towel'],
+  base:{str:56,spd:38,sta:48,tgh:60,sIQ:48,oIQ:34,handy:44,oms:50,trash:28,stub:56,weather:48,clout:44,night:30,dad:62},
+  look:{shirt:'#1b1b1b',pants:'#b8a47a',skin:'#e0ac8a',hair:'#22191a',hs:'combover',hat:'none',hatc:'#333333',beard:'none',stripe:'#ffb612'}},
 ];
 const RIVALS=[
  ['kyle','richie','Kyle swears Richie shorted him a slice back in 2004. Richie swears he didn’t. Neither one has let it go.'],
@@ -720,7 +733,7 @@ function sim(A,B,ar,rec){
   const P=[ctx(A,ar),ctx(B,ar)],ev=[],push=rec?e=>ev.push({...e,hp:[P[0].hp/P[0].max,P[1].hp/P[1].max]}):()=>{};
   const nm=i=>short(P[i].f);
   const comp=[0,0];
-  for(const i of[0,1]){const o=1-i,edge=(P[i].s.trash-P[o].s.stub*.6)/100;if(edge>.05&&!hasQ(P[o].f,'seenit')){comp[o]=edge*.14*(hasQ(P[o].f,'hothead')?1.5:1)}}
+  for(const i of[0,1]){const o=1-i,edge=(P[i].s.trash-P[o].s.stub*.6)/100;if(edge>.05&&!hasQ(P[o].f,'seenit')&&!hasQ(P[o].f,'grin')){comp[o]=edge*.14*(hasQ(P[o].f,'hothead')?1.5:1)}}
   for(const i of[0,1])if(hasQ(P[i].f,'seenit'))P[i].crowd*=2;
   for(const i of[0,1])if(hasQ(P[i].f,'stache')&&!hasQ(P[1-i].f,'seenit')){comp[1-i]+=.03;rec&&push({t:'note',w:i,x:pick([`${nm(1-i)} can't stop staring at ${nm(i)}'s handlebar mustache.`,`${nm(i)} twists the ends of the handlebar. ${nm(1-i)} looks uneasy.`])})}
   for(const i of[0,1])if(P[i].home&&rec)push({t:'note',w:i,x:`${nm(i)} is on home turf here.`});
@@ -769,6 +782,8 @@ function sim(A,B,ar,rec){
       else if(hasQ(p.f,'blessheart')&&!p.bhUsed&&R()<.05){p.bhUsed=true;dmg=(7+R()*5)*fat[a];t='special';sp='Bless Your Heart';txt=`${nm(a)} asks ${nm(d)} how their mother is doing. ${nm(d)} lowers their hands to answer. Free shot.`}
       else if(hasQ(p.f,'sermon')&&!p.serUsed&&R()<.05){p.serUsed=true;dmg=(10+R()*6)*fat[a];t='special';sp='Sunday Sermon';txt=`${nm(a)} starts in on the sermon. All three points, plus a closing prayer. ${nm(d)} sits through every word and eats a big one.`}
       else if(hasQ(p.f,'flash')&&R()<.045){dmg=(7+R()*5)*fat[a];t='special';sp='Photos by Clax';txt=pick([`${nm(a)} fires the flash point-blank. ${nm(d)} is seeing spots. Free shot.`,`“Say cheese!” FLASH. ${nm(d)} can’t see a thing.`])}
+      else if(hasQ(p.f,'specialdel')&&R()<.045){dmg=(7+R()*5)*fat[a];t='special';sp='Special Delivery';txt=pick([`${nm(a)} comes in hot with the delivery bag. Still warm. ${nm(d)} felt that.`,`${nm(a)} pulls up in the same car he’s had since the 90s, hops out smiling and swings the pizza bag.`])}
+      else if(hasQ(p.f,'towel')&&!p.twUsed&&R()<.05){p.twUsed=true;dmg=(7+R()*5)*fat[a];t='special';sp='Terrible Towel';txt=`${nm(a)} whips out the Terrible Towel and swings it over his head. ${nm(d)} can’t look away. Free shot.`}
       else if(hasQ(p.f,'pitchfork')&&R()<.05){dmg=(7+R()*5)*fat[a];t='special';sp='Pitchfork';txt=`${nm(a)} pokes ${nm(d)} with the foam pitchfork. Somehow it really hurts.`}
       else if(hasQ(p.f,'hogwild')&&R()<.05){dmg=(7+R()*6)*fat[a];t='special';sp='Hog Wild';txt=`${nm(a)} squeals and charges low. ${nm(d)} goes flying.`}
       else if(hasQ(p.f,'office')&&!p.quizUsed&&R()<.05){p.quizUsed=true;dmg=(7+R()*5)*fat[a];t='special';sp='Principal’s Office';txt=`${nm(a)} points down the hall: "Office. Now." ${nm(d)} freezes. Free shot.`}
@@ -784,7 +799,7 @@ function sim(A,B,ar,rec){
         t='hit';if(R()<(hasQ(p.f,'killer')?.16:.08)){dmg*=2.2;t='crit';txt=pick([`${nm(a)} lands a clean one. The crowd groans.`,`Big right hand from ${nm(a)}!`,`${nm(a)} finds the chin.`])}
         dmg=Math.max(1.5,dmg);
       }
-      if(dmg){if(liq(p))dmg*=1+.1*(r-1);if(liq(q))dmg*=1-.06*(r-1);if(hasQ(q.f,'favorite'))dmg*=.85;dmg*=p.dmgMul}
+      if(dmg){if(liq(p))dmg*=1+.1*(r-1);if(liq(q))dmg*=1-.06*(r-1);if(hasQ(q.f,'favorite'))dmg*=.85;if(hasQ(q.f,'nice'))dmg*=.92;dmg*=p.dmgMul}
       if(dmg&&p.fired){dmg*=1.4;p.fired=false;if(!txt)txt=`${nm(a)}'s face goes red. That one had some temper on it.`}
       if(dmg){q.hp-=dmg;p.dmg+=dmg;p.hits++;if(hasQ(q.f,'hothead')&&dmg>9)q.fired=true}
       if(dmg>=8&&hasQ(q.f,'ctrlz')&&(q.zLeft??1)>0&&q.hp>0){push({t,w:a,x:txt,dmg});q.zLeft=(q.zLeft??1)-1;q.hp+=dmg;p.dmg-=dmg;t='note';sp='Ctrl+Z';by=d;txt=`${nm(d)} hits Ctrl+Z. That last shot never happened.`}
@@ -813,7 +828,7 @@ function sprite(f){
   const sk=L.skin||'#e0ac8a',sh=L.shirt||'#555',pa=L.pants||'#333',hr=L.hair||'none',hc=L.hatc||'#c00';
   const W=34*bw,x0=50-W/2;
   let hair='',hat='',beard='';
-  if(hr!=='none')hair=L.hs==='buzz'?`<path d="M38.5 44Q37 29.5 52 29Q65.5 29.5 66 38Q59 33.5 49 35Q42.5 37.5 41.5 46Z" fill="${hr}" opacity=".8"/>`:L.hs==='medium'?`<path d="M38 54Q34 28 52 27.5Q67 28 66.5 40Q60 33.5 50 34Q43 36.5 43 44L44 55Q40 58 38 54Z" fill="${hr}"/><path d="M40 40Q41 50 42 54" stroke="#000" stroke-opacity=".15" stroke-width="1.2" fill="none"/>`:L.hs==='flattop'?`<path d="M38.5 46L38 29Q38 25.5 42 25.5L63 25.5Q66.5 25.5 66.5 29L66.5 38Q58 33 48 34Q42 37 41 46Z" fill="${hr}"/><path d="M40 27.5H64.5" stroke="#fff" stroke-opacity=".18" stroke-width="1.2"/>`:L.hs==='bob'?`<path d="M37.5 51Q33.5 27 52 27Q67.5 27.5 67 41Q64 35.5 58.5 34.5Q55 38.5 48.5 37.5Q44 39.5 43.5 46L45 58.5Q38.5 59.5 37.5 51Z" fill="${hr}"/><path d="M41 33Q48 29 58 30" stroke="#fff" stroke-opacity=".3" stroke-width="1.4" fill="none"/><path d="M40 44Q40 52 42 57" stroke="#000" stroke-opacity=".15" stroke-width="1.2" fill="none"/>`:L.hs==='curly'?`<path d="M38.5 45Q36 30 52 29Q66 29.5 66 39Q58 34 48 35Q42 38 41 46Z" fill="${hr}"/>${[[39.5,41],[40,35.5],[43.5,31],[48.5,28.5],[54,28],[59,29],[63,31.5],[65.5,35.5]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3" fill="${hr}"/><path d="M${x-2} ${y}q2 -2.5 4 0" stroke="#000" stroke-opacity=".22" stroke-width="1" fill="none"/>`).join('')}`:L.hs==='spiky'?`<path d="M38 45Q36 33 39.5 31L40 25L44.5 29L46.5 22.5L50.5 27.5L54 21.5L57 26.5L61.5 23L62 29L66 28.5Q67.5 34 66 40Q58 33.5 48 34.5Q42 37 41 46Z" fill="${hr}"/>`:L.hs==='slick'?`<path d="M38 46Q35 27 53 27.5Q66 28.5 66.5 38Q59 31.5 48 33Q41 36 40.5 47Z" fill="${hr}"/><path d="M42 37Q48 30.5 61 31.5" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M41 42Q46 34 57 33" stroke="#000" stroke-opacity=".2" stroke-width="1" fill="none"/>`:`<path d="M37 46Q35 28 52 29Q67 30 66 41L61 36Q50 33 42 40L41 48Z" fill="${hr}"/>`;
+  if(hr!=='none')hair=L.hs==='combover'?`<path d="M38.5 47Q36 31 49 29.5Q62 28.5 66.5 37Q56 31.5 46 34.5Q41 38 40.5 47Z" fill="${hr}"/><path d="M42 36Q50 31 63 33M43 39Q50 34 60 35" stroke="#fff" stroke-opacity=".18" stroke-width=".9" fill="none"/><path d="M41 40Q42 34 47 31.5" stroke="${sk}" stroke-width="1" fill="none" opacity=".8"/>`:L.hs==='buzz'?`<path d="M38.5 44Q37 29.5 52 29Q65.5 29.5 66 38Q59 33.5 49 35Q42.5 37.5 41.5 46Z" fill="${hr}" opacity=".8"/>`:L.hs==='medium'?`<path d="M38 54Q34 28 52 27.5Q67 28 66.5 40Q60 33.5 50 34Q43 36.5 43 44L44 55Q40 58 38 54Z" fill="${hr}"/><path d="M40 40Q41 50 42 54" stroke="#000" stroke-opacity=".15" stroke-width="1.2" fill="none"/>`:L.hs==='flattop'?`<path d="M38.5 46L38 29Q38 25.5 42 25.5L63 25.5Q66.5 25.5 66.5 29L66.5 38Q58 33 48 34Q42 37 41 46Z" fill="${hr}"/><path d="M40 27.5H64.5" stroke="#fff" stroke-opacity=".18" stroke-width="1.2"/>`:L.hs==='bob'?`<path d="M37.5 51Q33.5 27 52 27Q67.5 27.5 67 41Q64 35.5 58.5 34.5Q55 38.5 48.5 37.5Q44 39.5 43.5 46L45 58.5Q38.5 59.5 37.5 51Z" fill="${hr}"/><path d="M41 33Q48 29 58 30" stroke="#fff" stroke-opacity=".3" stroke-width="1.4" fill="none"/><path d="M40 44Q40 52 42 57" stroke="#000" stroke-opacity=".15" stroke-width="1.2" fill="none"/>`:L.hs==='curly'?`<path d="M38.5 45Q36 30 52 29Q66 29.5 66 39Q58 34 48 35Q42 38 41 46Z" fill="${hr}"/>${[[39.5,41],[40,35.5],[43.5,31],[48.5,28.5],[54,28],[59,29],[63,31.5],[65.5,35.5]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3" fill="${hr}"/><path d="M${x-2} ${y}q2 -2.5 4 0" stroke="#000" stroke-opacity=".22" stroke-width="1" fill="none"/>`).join('')}`:L.hs==='spiky'?`<path d="M38 45Q36 33 39.5 31L40 25L44.5 29L46.5 22.5L50.5 27.5L54 21.5L57 26.5L61.5 23L62 29L66 28.5Q67.5 34 66 40Q58 33.5 48 34.5Q42 37 41 46Z" fill="${hr}"/>`:L.hs==='slick'?`<path d="M38 46Q35 27 53 27.5Q66 28.5 66.5 38Q59 31.5 48 33Q41 36 40.5 47Z" fill="${hr}"/><path d="M42 37Q48 30.5 61 31.5" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M41 42Q46 34 57 33" stroke="#000" stroke-opacity=".2" stroke-width="1" fill="none"/>`:`<path d="M37 46Q35 28 52 29Q67 30 66 41L61 36Q50 33 42 40L41 48Z" fill="${hr}"/>`;
   if(L.hat==='trucker')hat=`<path d="M37 40Q37 23 52 23Q66 23 66 38Z" fill="${hc}"/><path d="M37 40Q37 30 44 26L46 39Z" fill="#fff" opacity=".85"/><path d="M62 36L80 38Q74 42 62 40Z" fill="${hc}"/>`;
   else if(L.hat==='ball')hat=`<path d="M37 40Q37 24 52 24Q66 24 66 38Z" fill="${hc}"/><path d="M62 36L79 39Q73 42 62 40Z" fill="${hc}"/>`;
   else if(L.hat==='cowboy')hat=`<ellipse cx="52" cy="34" rx="24" ry="4.5" fill="${hc}"/><path d="M42 34Q41 18 52 19Q63 18 62 34Z" fill="${hc}"/><rect x="42" y="30" width="20" height="3" fill="#000" opacity=".3"/>`;
@@ -846,10 +861,10 @@ function sprite(f){
 <rect x="47" y="52" width="10" height="12" fill="${sk}"/>
 <rect x="${x0}" y="62" width="${W}" height="64" rx="${10*bw}" fill="${sh}"/>${belly}
 <rect x="${x0}" y="62" width="${W*.35}" height="64" rx="${8*bw}" fill="#000" opacity=".18"/>
-${sg?'':`<rect x="${x0}" y="114" width="${W}" height="7" fill="#2a211c" opacity=".8"/>`}${zip}${jer}${sgl}${polo}${uni}
+${sg?'':`<rect x="${x0}" y="114" width="${W}" height="7" fill="#2a211c" opacity=".8"/>`}${zip}${jer}${sgl}${polo}${uni}${L.stripe?`<rect x="${x0+1}" y="80" width="${W-2}" height="6" fill="${L.stripe}"/><rect x="${x0+1}" y="92" width="${W-2}" height="3" fill="${L.stripe}"/>`:''}${L.apron?`<path d="M${50-W*.3} 84H${50+W*.38}V122H${50-W*.3}Z" fill="${L.apron}"/><path d="M${50-W*.22} 84L46 62M${50+W*.3} 84L58 62" stroke="${L.apron}" stroke-width="2"/><path d="M${50-W*.3} 98H${50+W*.38}" stroke="#fff" stroke-opacity=".15" stroke-width="1"/>`:''}
 ${L.hs==='long'&&hr!=='none'?`<path d="M38 40Q30 72 44 80L53 70Q42 60 44 44Z" fill="${hr}"/>`:''}${L.hs==='bun'&&hr!=='none'?`<circle cx="38" cy="33" r="7.5" fill="${hr}"/>`:''}<circle cx="52" cy="43" r="14.5" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="${sk}"/><circle cx="45" cy="45" r="3.2" fill="#000" opacity=".15"/>
 <path d="M38 46A14.5 14.5 0 0 0 52 57.5L50 57Q40 54 38 46Z" fill="#000" opacity=".12"/>${L.chin?`<path d="M41 51Q52 64 64.5 52Q65.5 65 53 67Q42.5 65.5 41 51Z" fill="${sk}"/><path d="M42 60Q52 66 63 59" stroke="#000" stroke-opacity=".12" stroke-width="3" fill="none"/><path d="M44 58.5Q53 64.5 62 58" stroke="#000" stroke-opacity=".22" stroke-width="1.2" fill="none"/>`:''}
-${hr==='none'&&(!L.hat||L.hat==='none')?'<path d="M46 32Q53 28.5 60 31" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round" fill="none"/>':''}${hair}<circle cx="59" cy="42" r="1.9" fill="#1b1b1b"/><path d="M56 38L62 37" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"/>${L.glasses?'<circle cx="59.5" cy="42" r="4.3" fill="#cfe6f5" fill-opacity=".3" stroke="#1b1b1b" stroke-width="1.5"/><path d="M55.2 41.6L46 40.5" stroke="#1b1b1b" stroke-width="1.3"/>':''}${beard}${L.band?`<path d="M37.6 39.5Q52 34.5 66.4 39.5L66.6 43.5Q52 38.5 37.6 43.5Z" fill="${L.band}"/>`:''}${hat}
+${hr==='none'&&(!L.hat||L.hat==='none')?'<path d="M46 32Q53 28.5 60 31" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round" fill="none"/>':''}${hair}<circle cx="59" cy="42" r="1.9" fill="#1b1b1b"/><path d="M56 38L62 37" stroke="#1b1b1b" stroke-width="1.6" stroke-linecap="round"/>${L.glasses?'<circle cx="59.5" cy="42" r="4.3" fill="#cfe6f5" fill-opacity=".3" stroke="#1b1b1b" stroke-width="1.5"/><path d="M55.2 41.6L46 40.5" stroke="#1b1b1b" stroke-width="1.3"/>':''}${L.smile?'<path d="M55.5 54.5Q60.5 58.5 65 54" stroke="#5a2a1a" stroke-width="1.4" stroke-linecap="round" fill="none"/>':''}${beard}${L.band?`<path d="M37.6 39.5Q52 34.5 66.4 39.5L66.6 43.5Q52 38.5 37.6 43.5Z" fill="${L.band}"/>`:''}${hat}
 <path d="M${50+7*bw} 74L${74+3*bw} 100L88 72" stroke="${up||bare||ss?sk:sh}" stroke-width="${(up||bare||ss?8.5:9.5)*bw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${up?`<path d="M${50+7*bw} 74L${72+3*bw} 96" stroke="${sh}" stroke-width="${10*bw}" stroke-linecap="round" fill="none"/><circle cx="${72.5+3*bw}" cy="97" r="${5.8*bw}" fill="${sh}"/>`:''}${ss?`<path d="M${50+7*bw} 74L${60.8+5.2*bw} 86" stroke="${sh}" stroke-width="${11*bw}" stroke-linecap="round" fill="none"/>`:''}
 <circle cx="89" cy="69" r="6.8" fill="${L.glove?'#f7f7f2':sk}"/><path d="M85 66Q89 63 94 67" stroke="#fff" opacity=".35" stroke-width="1.5" fill="none"/>
 </g></svg>`;
@@ -985,6 +1000,7 @@ function unlock(ids){const nw=ids.filter(id=>!UNLK[id]);if(!nw.length)return;nw.
   const names=nw.map(id=>SECRETS.find(f=>f.id===id)?.name).filter(Boolean);render();toast(`New fighter unlocked: ${names.join(' and ')}! Check the roster.`)}
 function unlockCheck(A,B,ar,res){const u=[];const W=res?[A,B][res.w]:null;
   if(W?.id==='heston')u.push('rushton');
+  if(W?.id==='richie'&&res.w===0)u.push('smiley');
   if(res?.how==='KO'&&ar?.id==='inferno')u.push('claxton');
   if(ar?.id==='inferno'&&(A?.id==='stoker'||B?.id==='stoker'))u.push('capshaw');
   if(B?.id==='stoker')u.push('karen');
@@ -1240,7 +1256,7 @@ function advance(){
   const cur=CUP.rounds.at(-1);
   for(const m of cur)if(!m.w&&(!byId(m.a)||!byId(m.b))){m.w=byId(m.a)?m.a:m.b;m.how=(m.a&&m.b)?'Forfeit':'Bye'}
   if(!cur.every(m=>m.w))return;
-  if(cur.length===1){if(!CUP.champ){CUP.champ=cur[0].w;const f=byId(CUP.champ);CHAMPS.unshift({id:f.id,name:f.name,year:CUP.year});ls.set(HKEY,CHAMPS);if(!UNL){UNL=true;ls.set(UKEY,true)}unlock(['bluedevil','pig'])}return}
+  if(cur.length===1){if(!CUP.champ){CUP.champ=cur[0].w;const f=byId(CUP.champ);CHAMPS.unshift({id:f.id,name:f.name,year:CUP.year});ls.set(HKEY,CHAMPS);if(!UNL){UNL=true;ls.set(UKEY,true)}unlock(['bluedevil','pig'].concat(CUP.champ==='kyle'?['cochrane']:[]))}return}
   const nx=[];for(let i=0;i<cur.length;i+=2)nx.push(mk(cur[i].w,cur[i+1].w));CUP.rounds.push(nx);advance();
 }
 const saveCup=()=>{ls.set(CKEY,CUP);renderCup()};
@@ -1321,7 +1337,7 @@ function openEd(id){
 function readEd(){
   ed.name=$('eName').value.trim();ed.nick=$('eNick').value.trim();
   ed.ht=clamp((+$('eFt').value||5)*12+(+$('eIn').value||0),54,90);ed.wt=clamp(+$('eWt').value||180,90,400);ed.age=clamp(+$('eAge').value||35,10,100);ed.bio=$('eBio').value.trim();ed.taunt=$('eTaunt').value.trim();ed.win=$('eWin').value.trim();ed.sex=$('eSex').value==='f'?'f':undefined;ed.sig=$('eSig').value||undefined;
-  ed.look={shirt:$('eShirt').value,pants:$('ePants').value,skin:$('eSkin').value,hair:$('eHair').value,hat:$('eHat').value,hatc:$('eHatc').value,beard:$('eBeard').value,hs:$('eHs').value,glasses:!!$('eGl').value,chin:!!$('eCh').value,build:$('eBd').value,top:$('eTop').value,sleeves:$('eSl').value,pstyle:$('ePs').value,bc:ed.look?.bc,shoe:ed.look?.shoe,glove:ed.look?.glove,num:ed.look?.num,band:ed.look?.band};
+  ed.look={shirt:$('eShirt').value,pants:$('ePants').value,skin:$('eSkin').value,hair:$('eHair').value,hat:$('eHat').value,hatc:$('eHatc').value,beard:$('eBeard').value,hs:$('eHs').value,glasses:!!$('eGl').value,chin:!!$('eCh').value,build:$('eBd').value,top:$('eTop').value,sleeves:$('eSl').value,pstyle:$('ePs').value,bc:ed.look?.bc,shoe:ed.look?.shoe,glove:ed.look?.glove,num:ed.look?.num,band:ed.look?.band,apron:ed.look?.apron,smile:ed.look?.smile,stripe:ed.look?.stripe};
   ed.perks=Object.keys(PERKS).filter(k=>$('p_'+k).checked);
   ed.quirks=Object.keys(QUIRKS).filter(k=>$('q_'+k).checked);
   for(const s of STATS)ed.base[s.k]=+$('s_'+s.k).value;
