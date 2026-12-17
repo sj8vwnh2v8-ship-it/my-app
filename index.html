@@ -19,7 +19,7 @@ h1,h2,h3{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;m
 h1{font-size:clamp(32px,6vw,52px)}
 h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
 .home-link{color:inherit;text-decoration:none}
-[data-scr][hidden]{display:none!important}
+[hidden]{display:none!important}
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
 .tile{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:20px 18px;min-height:110px;transition:transform .12s,border-color .12s}
 .tile:hover,.tile:focus-visible{border-color:var(--hp);transform:translateY(-2px)}
@@ -46,6 +46,13 @@ label{font-weight:600;font-size:14px;color:var(--dim);display:block}
 
 /* stage */
 .stage{position:relative;width:100%;aspect-ratio:16/8.4;min-height:260px;max-height:68vh;overflow:hidden;border-radius:16px;border:3px solid #000;background:#000}
+.fsbar{display:none}
+.stage.full{position:fixed;inset:0;margin:auto;z-index:1000;width:min(100vw,calc(100dvh*16/8.4));height:auto;max-height:100dvh;min-height:0;border-radius:0;border:0;box-shadow:0 0 0 100vmax #000}
+.stage.full .fsbar{display:flex;gap:6px;position:absolute;top:calc(14% + 14px);right:8px;z-index:8}
+.fsbar button{min-height:36px;padding:4px 10px;font-size:13px;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px}
+.fsbar #fsNext{background:var(--hp);color:#000;font-weight:800;border:0}
+body.fsOn{overflow:hidden}
+.cupbar{margin-top:10px}
 .stage>svg.scene{position:absolute;inset:0;width:100%;height:100%}
 .hud{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;padding:10px 12px;align-items:start;z-index:3}
 .bar{height:18px;border:3px solid #000;background:#5a0d0d;border-radius:4px;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.4)}
@@ -233,6 +240,12 @@ footer{color:var(--dim);font-size:14px}
     <div class="caption" id="cap"></div>
     <div class="spc" id="spc" aria-live="polite"></div>
     <div class="vs" id="vs" hidden></div>
+    <div class="fsbar"><button id="fsNext" hidden>Next fight</button><button id="fsAuto" aria-pressed="false">Auto next: off</button><button id="fsSkip">Skip</button><button id="fsExit" aria-label="Exit full screen">✕</button></div>
+  </div>
+  <div class="acts cupbar" id="toCup" hidden>
+    <button class="go" id="cupNext" hidden>Next match</button>
+    <a href="#cup" class="btnlink">Back to the bracket</a>
+    <span class="note" id="cupNextInfo"></span>
   </div>
   <div class="pick">
     <div class="a"><label for="selA">Red corner</label><select id="selA"></select></div>
@@ -244,8 +257,9 @@ footer{color:var(--dim);font-size:14px}
     <button id="skip" disabled>Skip to the end</button>
     <button id="sim100">Run it 100 times</button>
     <label class="spd">Speed <select id="spd"><option value="1.6">Slow</option><option value="1" selected>Normal</option><option value="0.55">Fast</option></select></label>
+    <button id="fs">Full screen</button>
+    <label class="spd"><input type="checkbox" id="auto"> Auto next fight</label>
     <button id="recap" hidden>Copy fight recap</button>
-    <a href="#cup" class="btnlink" id="toCup" hidden>Back to the bracket</a>
     <span class="note" id="tally"></span>
   </div>
   <textarea id="recapBox" aria-label="Fight recap" hidden readonly></textarea>
@@ -967,7 +981,7 @@ function splash(A,B,ar){
   $('vs').hidden=false;
 }
 function fight(){
-  setup();
+  setup();clearTimeout(autoT);$('fsNext').hidden=true;$('cupNext').hidden=true;$('cupNextInfo').textContent='';
   const A=byId(S.a),B=byId(S.b),ar=AR[S.ar];
   const res=sim(A,B,ar,true);
   const log=$('log');log.innerHTML='';
@@ -1021,6 +1035,7 @@ function done(res,A,B){
   lastRecap=`TIPTON FIGHT NIGHT\n${cupNote}${W.name} def. ${L.name} ${how}\n${short(W)}: “${W.win||'Who’s next?'}”\n${AR[S.ar].n}${rivalOf(A.id)===B.id?' · Rivalry fight':''}\n\n${hl.join('\n')}\n\nRecords: ${short(W)} ${rec(W.id).w}–${rec(W.id).l}, ${short(L)} ${rec(L.id).w}–${rec(L.id).l}`;
   $('recap').hidden=false;
   if(cupPending){cupResult(cupPending,res);cupPending=null}
+  afterFight();
   renderRoster();
 }
 function record(A,B,res){
@@ -1033,7 +1048,30 @@ $('recap').onclick=async()=>{
   try{await navigator.clipboard.writeText(lastRecap);$('recap').textContent='Copied!';setTimeout(()=>$('recap').textContent='Copy fight recap',2000)}
   catch(e){$('recapBox').hidden=false;$('recapBox').value=lastRecap;$('recapBox').select()}
 };
-$('fight').onclick=fight;
+let inCup=false,autoT=null;
+const autoOn=()=>$('auto').checked;
+$('fight').onclick=()=>{inCup=false;clearTimeout(autoT);fight()};
+function nextFight(){clearTimeout(autoT);autoT=null;
+  if(inCup){if(nextM())$('cupFight').onclick();return}
+  const L=S.roster;let a=pick(L),b=pick(L);while(b.id===a.id)b=pick(L);
+  S.a=a.id;S.b=b.id;S.ar=pick(ARENAS).id;$('selA').value=S.a;$('selB').value=S.b;$('selAr').value=S.ar;resetFight();setup();renderArenas();snap();fight()}
+function afterFight(){
+  const more=inCup&&!!nextM();
+  $('cupNext').hidden=!more;$('cupNextInfo').textContent=inCup&&!more?(CUP?.champ?'That was the championship. See the bracket for the champ.':''):'';
+  $('fsNext').hidden=inCup&&!more;
+  if(autoOn()&&(!inCup||more)&&location.hash==='#play'){$('cupNextInfo').textContent+=(more?'':'')+' Next fight in a few seconds…';autoT=setTimeout(nextFight,4500*(+$('spd').value||1))}
+}
+$('cupNext').onclick=nextFight;$('fsNext').onclick=nextFight;
+const setAuto=v=>{$('auto').checked=v;$('fsAuto').textContent='Auto next: '+(v?'on':'off');$('fsAuto').setAttribute('aria-pressed',v);try{localStorage.setItem('tiptonAuto',v?'1':'')}catch(e){}clearTimeout(autoT);if(v&&!$('fsNext').hidden&&location.hash==='#play')autoT=setTimeout(nextFight,2500)};
+try{setAuto(localStorage.getItem('tiptonAuto')==='1')}catch(e){}
+$('auto').onchange=()=>setAuto($('auto').checked);$('fsAuto').onclick=()=>setAuto(!autoOn());
+$('fsSkip').onclick=()=>$('skip').click();
+const fsSet=on=>{$('stage').classList.toggle('full',on);document.body.classList.toggle('fsOn',on);$('fs').textContent=on?'Exit full screen':'Full screen'};
+$('fs').onclick=()=>{const on=!$('stage').classList.contains('full');fsSet(on);
+  try{if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}};
+$('fsExit').onclick=()=>{fsSet(false);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fsSet(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('stage').classList.contains('full'))$('fsExit').click()});
 $('skip').onclick=()=>{fast=true;clearTimeout(timer);resume&&resume()};
 $('sim100').onclick=()=>{
   const A=byId(S.a),B=byId(S.b),ar=AR[S.ar];let w=[0,0],ko=[0,0];
@@ -1044,7 +1082,7 @@ $('selA').onchange=e=>{S.a=e.target.value;if(S.a===S.b)S.b=(S.roster.find(f=>f.i
 $('selB').onchange=e=>{S.b=e.target.value;if(S.a===S.b)S.a=(S.roster.find(f=>f.id!==S.b)||S.roster[0]).id;$('selA').value=S.a;resetFight();setup();snap()};
 $('selAr').innerHTML=ARENAS.map(a=>`<option value="${a.id}">${a.n}</option>`).join('');
 $('selAr').onchange=e=>{S.ar=e.target.value;resetFight();setup();renderArenas();snap()};
-function resetFight(){clearTimeout(timer);timer=null;resume=null;cupPending=null;$('vs').hidden=true;$('fight').disabled=false;$('skip').disabled=true;$('fight').textContent='Fight';$('log').innerHTML='<p class="empty">Hit Fight and the call will show up here.</p>'}
+function resetFight(){clearTimeout(timer);clearTimeout(autoT);$('fsNext').hidden=true;timer=null;resume=null;cupPending=null;$('vs').hidden=true;$('fight').disabled=false;$('skip').disabled=true;$('fight').textContent='Fight';$('log').innerHTML='<p class="empty">Hit Fight and the call will show up here.</p>'}
 
 function renderRoster(){
   $('roster').innerHTML=allF().map(f=>{
@@ -1063,7 +1101,7 @@ const SCR={home:'',play:'Quick play',cup:'Tournament',arenas:'Arenas',roster:'Ro
 function go(scr){location.hash=scr}
 function route(){let scr=(location.hash||'#home').slice(1);if(!(scr in SCR))scr='home';
   document.body.dataset.on=scr;document.querySelectorAll('[data-scr]').forEach(el=>el.hidden=!el.dataset.scr.split(' ').includes(scr));
-  $('scrTitle').textContent=SCR[scr];if(scr!=='play')$('toCup').hidden=true;window.scrollTo(0,0)}
+  $('scrTitle').textContent=SCR[scr];if(scr!=='play'){$('toCup').hidden=true;clearTimeout(autoT);if($('stage').classList.contains('full'))$('fsExit').click()}window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 $('roster').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1101,7 +1139,7 @@ $('cupSimAll').onclick=()=>{let g=0;while(nextM()&&g++<200)cupSim();renderRoster
 $('cupFight').onclick=()=>{
   const m=nextM();if(!m)return;
   resetFight();S.a=m.a;S.b=m.b;S.ar=m.ar;$('selA').value=S.a;$('selB').value=S.b;$('selAr').value=S.ar;renderArenas();
-  cupPending=m;go('play');$('toCup').hidden=false;$('scrTitle').textContent='Tournament match';fight();
+  inCup=true;cupPending=m;go('play');$('toCup').hidden=false;$('cupNext').hidden=true;$('cupNextInfo').textContent='';$('scrTitle').textContent='Tournament match';fight();
 };
 function renderCup(){
   if(!CUP){$('cupInfo').textContent='Every fighter on the roster, one bracket, a random arena for every match. Start one below.';$('bracket').innerHTML='';$('champ').innerHTML='';
