@@ -458,6 +458,7 @@ const ARENAS=[
  {id:'park',n:'Tipton Park',d:'Shelter house, swing set and a lot of open grass. Room to move, so speed and stamina count, and anyone who has chased kids around a playground is at home.',mult:{spd:1.15,sta:1.1,dad:1.1},fav:['parkreg','fit','parent','courts'],handyX:1,prop:'a picnic table bench',cold:.3,crowd:.3},
  {id:'golf',n:'Tipton golf course',d:'Out on the fairway, where everyone has an opinion about your swing. Trash talk carries, and the longer arms have the reach.',mult:{trash:1.25,clout:1.1,oIQ:1.05},fav:['golfer','bigshot','coach'],handyX:1.2,prop:'a 7-iron',cold:.2,crowd:.3,reachX:2},
  {id:'fair',n:'Tipton County Fair',d:'The livestock barns in July: straw, show pens, a judging ring and heat you can see. Farm strength and weather tolerance win here.',mult:{oms:1.25,weather:1.15,str:1.05},fav:['farmer','hunter'],handyX:1,prop:'a 5-gallon water bucket',cold:.5,crowd:.6},
+ {id:'phifers',n:'Phifer’s Fitness',d:'Travis’s gym: mats, a ring, a heavy bag and actual rules. Real training matters most in here, so organized fight IQ is king.',mult:{oIQ:1.35,sta:1.1,str:1.05},fav:['martial','wrestler','boxer','fit','coach'],noHome:['stoker'],handyX:.7,prop:'a kettlebell',cold:0,crowd:.3,org:.85},
  {id:'porkfest',n:'Pork Festival midway',d:'September on the square: chops on a stick, carnival rides and the whole county out at once. Clout and stubbornness get loud.',mult:{clout:1.35,stub:1.15,oms:1.05},fav:['pizza','legend','lifer'],handyX:1,prop:'a pork chop on a stick',cold:0,crowd:1},
 ];
 const AR=Object.fromEntries(ARENAS.map(a=>[a.id,a]));
@@ -577,6 +578,7 @@ const EVENTS={
  park:(P,nm)=>{const i=P.findIndex(p=>(p.f.perks||[]).includes('parkreg'));if(i>=0){heal(P[i],10);return `A cop car rolls slowly through Tipton Park. ${nm(i)} vanishes behind the shelter house and comes back a minute later, weirdly refreshed.`}P.forEach(p=>heal(p,4));return `A cop car rolls slowly through Tipton Park. Both fighters stop and act natural.`},
  golf:(P)=>{P.forEach(p=>heal(p,10));return `Lightning on the horizon! The weather horn sounds, and both fighters wait it out in a golf cart and catch their breath.`},
  fair:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `Some 4-H kid left the pen open. A show pig plows straight into ${nm(i)}.`},
+ phifers:(P,nm)=>{const i=P[0].s.oIQ<P[1].s.oIQ?0:1;hurt(P[i],7);return `${nm(i)} catches their reflection in the mirror wall and stops to flex. One second too long. Free shot.`},
  porkfest:(P,nm)=>{const i=R()<.5?0:1;hurt(P[i],6);return `A greased pig escapes the pig chase and bolts right between ${nm(i)}’s legs. Down goes ${nm(i)}!`},
 };
 const KEY='tiptonFightRoster.v21';
@@ -603,7 +605,7 @@ const TURF={inferno:44,park:42};
 function eff(f,ar){
   const s={...final(f).v};
   for(const k in ar.mult)s[k]=s[k]*ar.mult[k];
-  const home=(f.perks||[]).some(p=>ar.fav.includes(p));
+  const home=(f.perks||[]).some(p=>ar.fav.includes(p))&&!(ar.noHome||[]).includes(f.id);
   if(home)for(const k of['str','spd','sta','tgh','sIQ','oIQ'])s[k]+=5;
   const tb=hasQ(f,'bluecrew')?({inferno:TURF.inferno,park:TURF.park}[ar.id]||0):0;
   if(tb)for(const k of['str','spd','sta','tgh','sIQ','oIQ'])s[k]+=tb;
@@ -611,7 +613,7 @@ function eff(f,ar){
 }
 function ctx(f,ar){
   const {s,home}=eff(f,ar);
-  const iq=ar.org?s.oIQ*.75+s.sIQ*.25:s.sIQ*.75+s.oIQ*.25;
+  const ow=ar.org?(ar.org===true?.75:ar.org):.25,iq=s.oIQ*ow+s.sIQ*(1-ow);
   const hp=80+s.tgh*.5+(f.wt-150)*.1;
   const form=.8+R()*.4;
   return {f,s,home,iq,hp,max:hp,form,endur:clamp((s.sta*.6+s.night*.4)/100,0,1.2),
@@ -854,6 +856,14 @@ ${pig(215,250,.9)}${pig(450,256,.8)}
 <g transform="translate(345 190)"><circle r="16" fill="#555"/>${rep(3,i=>`<path d="M0 0L${(Math.cos(i*2.1)*14).toFixed(1)} ${(Math.sin(i*2.1)*14).toFixed(1)}" stroke="#ccc" stroke-width="5"/>`)}</g>
 <rect y="308" width="800" height="92" fill="#d9b85c"/>${rep(40,i=>`<path d="M${(i*67)%800} ${318+(i*17)%74}l14 -4" stroke="#b8963c" stroke-width="2"/>`)}
 <rect x="700" y="300" width="34" height="40" rx="4" fill="#d8dde2"/><path d="M700 304Q717 290 734 304" stroke="#777" stroke-width="2" fill="none"/>`,
+phifers:()=>`<rect width="800" height="400" fill="#3a3d42"/>${rep(16,i=>`<path d="M${i*50} 0V300" stroke="#33363b" stroke-width="3"/>`)}
+<rect x="0" y="0" width="800" height="62" fill="#141414"/><rect x="0" y="62" width="800" height="5" fill="#e2392b"/><rect x="230" y="96" width="340" height="46" fill="#141414"/><text x="400" y="130" text-anchor="middle" font-family="Bungee,Impact" font-size="30" fill="#e2392b">PHIFER’S FITNESS</text>
+<rect x="250" y="150" width="300" height="120" fill="#9fb4c2"/><rect x="250" y="150" width="300" height="120" fill="none" stroke="#777" stroke-width="5"/>${rep(3,i=>`<path d="M${290+i*95} 158L${260+i*95} 262" stroke="#fff" stroke-opacity=".35" stroke-width="10"/>`)}
+<rect x="30" y="210" width="170" height="10" fill="#666"/><rect x="30" y="250" width="170" height="10" fill="#666"/><path d="M38 220V300M192 220V300" stroke="#555" stroke-width="6"/>${rep(6,i=>`<rect x="${40+i*26}" y="${i%2?236:196}" width="20" height="14" rx="3" fill="#1b1b1b"/>`)}
+<path d="M690 70V118" stroke="#888" stroke-width="3"/><rect x="668" y="116" width="44" height="112" rx="16" fill="#b3261e"/><rect x="668" y="140" width="44" height="6" fill="#000" opacity=".25"/><rect x="668" y="196" width="44" height="6" fill="#000" opacity=".25"/>
+<text x="400" y="290" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="18" fill="#fff" opacity=".7">NO EXCUSES</text>
+<rect y="300" width="800" height="100" fill="#1d1e20"/>${rep(8,i=>`<rect x="${i*100}" y="300" width="98" height="100" fill="${i%2?'#2a3a5c':'#24314e'}"/>`)}
+<path d="M0 312H800M0 328H800" stroke="#e8e8e8" stroke-width="3" opacity=".5"/>`,
 porkfest:()=>`${sky('pf','#86bfe6','#f7d9a0')}
 <rect x="370" y="60" width="60" height="150" fill="#c9b08a" opacity=".85"/><path d="M362 64L400 20L438 64Z" fill="#6e7378" opacity=".85"/><circle cx="400" cy="96" r="14" fill="#f7f3e8"/>
 <rect x="0" y="150" width="800" height="60" fill="#9a4a32" opacity=".75"/>${rep(12,i=>`<rect x="${20+i*66}" y="164" width="22" height="30" fill="#f7d58a" opacity=".6"/>`)}
