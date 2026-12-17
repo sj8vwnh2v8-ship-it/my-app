@@ -189,6 +189,15 @@ footer{color:var(--dim);font-size:14px}
 #recapBox{margin-top:10px;font-size:14px;min-height:140px}
 .cup{background:#123c8c}
 .cup .sample{color:#cfe2ff}
+.setup{background:#0d2a63;border:2px solid #3f6fc4;border-radius:14px;padding:14px;margin:10px 0 16px}
+.setup h3{margin-bottom:10px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:10px}
+.srow2{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:6px 8px;align-items:center;padding:8px 0;border-top:1px solid #2d4f8f}
+.srow2 .n{font-family:Bungee,Impact,sans-serif;color:var(--hp);font-size:13px}
+.srow2 .vs2{font-weight:800;color:#cfe2ff}
+.srow2 .ar2{grid-column:2/5}
+.srow2 select.dup{border-color:var(--hp);background:#4a3a00}
+.bracket select.mar{margin-top:4px;padding:4px 6px;min-height:34px;font-size:13px;width:100%}
 .bracket{display:flex;gap:14px;overflow-x:auto;padding:4px 0 10px}
 .col{flex:0 0 200px;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
 .col h3{font-size:14px;color:#cfe2ff;margin-bottom:2px}
@@ -288,6 +297,22 @@ footer{color:var(--dim);font-size:14px}
     <button id="cupSim">Sim next match</button>
     <button id="cupSimAll">Sim the rest</button>
     <button id="cupNew">New championship</button>
+  </div>
+  <div class="setup" id="cupSetup" hidden>
+    <h3>Set up the championship</h3>
+    <div class="sgrid">
+      <div><label for="suMode">Matchups</label><select id="suMode"><option value="random">Random draw</option><option value="pick">Pick my own</option></select></div>
+      <div><label for="suSize">Fighters</label><select id="suSize"></select></div>
+      <div><label for="suAr">Arenas</label><select id="suAr"><option value="random">Random for every match</option><option value="one">One arena for everything</option><option value="pick">Pick for every match</option></select></div>
+      <div id="suOneWrap" hidden><label for="suOne">Arena</label><select id="suOne"></select></div>
+    </div>
+    <div id="suPick" hidden>
+      <p class="sample">First-round matchups. Every round after that, the winners meet.</p>
+      <div id="suRows"></div>
+      <div class="acts"><button id="suShuffle">Reshuffle</button></div>
+    </div>
+    <p class="sample" id="suMsg"></p>
+    <div class="acts"><button class="go" id="suStart">Start the championship</button><button id="suCancel">Cancel</button></div>
   </div>
   <div class="bracket" id="bracket"></div>
   <p class="sample" id="champs" style="margin-top:12px"></p>
@@ -1115,13 +1140,61 @@ $('roster').onclick=e=>{
 };
 /* ---------- championship ---------- */
 const roundName=i=>{const n=CUP?CUP.rounds[0].length*2/2**i:0;return n<=2?'Championship':n===4?'Semifinals':n===8?'Quarterfinals':`Round of ${n}`};
-const mk=(a,b)=>({a,b,ar:pick(ARENAS).id,w:a&&!b?a:!a&&b?b:null,how:a&&b?null:'Bye'});
-function newCup(){
-  const ids=S.roster.map(f=>f.id).sort(()=>R()-.5);let n=2;while(n<ids.length)n*=2;
-  const sl=[...ids,...Array(n-ids.length).fill(null)],r0=[];
-  for(let i=0;i<n/2;i++)r0.push(mk(sl[i],sl[n-1-i]));
-  CUP={rounds:[r0],champ:null,year:new Date().getFullYear()};advance();saveCup();
+const cupAr=()=>CUP?.arMode==='one'&&AR[CUP.arOne]?CUP.arOne:pick(ARENAS).id;
+const mk=(a,b,ar)=>({a,b,ar:ar||cupAr(),w:a&&!b?a:!a&&b?b:null,how:a&&b?null:'Bye'});
+const p2=k=>{let n=2;while(n<k)n*=2;return n};
+// Random first round for k fighters (byes fill out to a power of two).
+function drawPairs(ids){const n=p2(ids.length),sl=[...ids,...Array(n-ids.length).fill(null)],out=[];for(let i=0;i<n/2;i++)out.push([sl[i],sl[n-1-i]]);return out}
+function newCup(opt={}){
+  const pool=allF().map(f=>f.id).sort(()=>R()-.5),size=Math.min(opt.size||pool.length,pool.length);
+  const pairs=opt.pairs||drawPairs(pool.slice(0,size));
+  CUP={rounds:[],champ:null,year:new Date().getFullYear(),arMode:opt.arMode||'random',arOne:opt.arOne};
+  CUP.rounds.push(pairs.map(([a,b,ar])=>mk(a,b,ar)));advance();saveCup();
 }
+/* ---------- championship setup ---------- */
+let SU=null;
+const fOpts=sel=>`<option value="">— Bye —</option>`+allF().map(f=>`<option value="${f.id}"${f.id===sel?' selected':''}>${esc(short(f))}</option>`).join('');
+const aOpts=sel=>ARENAS.map(a=>`<option value="${a.id}"${a.id===sel?' selected':''}>${esc(a.n)}</option>`).join('');
+function openSetup(){
+  const N=allF().length,sizes=[4,8,16].filter(k=>k<N);
+  $('suSize').innerHTML=sizes.map(k=>`<option value="${k}">${k} fighters</option>`).join('')+`<option value="${N}" selected>Everyone (${N})</option>`;
+  $('suOne').innerHTML=aOpts(S.ar);
+  SU={pairs:null};suDraw();$('cupSetup').hidden=false;$('cupSetup').scrollIntoView({block:'nearest'});
+}
+function suDraw(){const ids=allF().map(f=>f.id).sort(()=>R()-.5).slice(0,+$('suSize').value);SU.pairs=drawPairs(ids).map(([a,b])=>[a,b,pick(ARENAS).id]);suRender()}
+function suRender(){
+  const pk=$('suMode').value==='pick',arp=$('suAr').value==='pick';
+  $('suPick').hidden=!pk;$('suOneWrap').hidden=$('suAr').value!=='one';
+  if(pk)$('suRows').innerHTML=SU.pairs.map(([a,b,ar],i)=>`<div class="srow2"><span class="n">${i+1}</span><select data-i="${i}" data-s="0" aria-label="Match ${i+1} red corner">${fOpts(a)}</select><span class="vs2">vs</span><select data-i="${i}" data-s="1" aria-label="Match ${i+1} blue corner">${fOpts(b)}</select>${arp?`<select class="ar2" data-i="${i}" data-s="2" aria-label="Match ${i+1} arena">${aOpts(ar)}</select>`:''}</div>`).join('');
+  suCheck();
+}
+function suCheck(){
+  let msg='';
+  if($('suMode').value==='pick'){
+    const used={};SU.pairs.forEach(([a,b])=>[a,b].forEach(x=>{if(x)used[x]=(used[x]||0)+1}));
+    document.querySelectorAll('#suRows select[data-s="0"],#suRows select[data-s="1"]').forEach(el=>el.classList.toggle('dup',!!el.value&&used[el.value]>1));
+    const dups=Object.keys(used).filter(k=>used[k]>1).map(k=>byId(k)?.name);
+    const empty=SU.pairs.filter(([a,b])=>!a&&!b).length;
+    if(dups.length)msg=`${dups.join(', ')} ${dups.length>1?'are':'is'} in more than one match.`;
+    else if(Object.keys(used).length<2)msg='Pick at least two fighters.';
+    else if(empty)msg=`${empty} match${empty>1?'es have':' has'} nobody in it. Put somebody there or it’s a double bye.`;
+  }
+  $('suMsg').textContent=msg;$('suStart').disabled=!!msg;
+}
+$('suMode').onchange=suRender;$('suAr').onchange=suRender;$('suSize').onchange=suDraw;$('suShuffle').onclick=suDraw;
+$('suRows').onchange=e=>{const el=e.target.closest('select');if(!el)return;const i=+el.dataset.i,k=+el.dataset.s,v=el.value||null;
+  // Picking someone who is already in another slot swaps the two, so nobody ends up in two matches.
+  if(k<2&&v){const old=SU.pairs[i][k];SU.pairs.forEach((pr,j)=>{for(const q of[0,1])if(pr[q]===v&&!(j===i&&q===k))pr[q]=old})}
+  SU.pairs[i][k]=v;k<2?suRender():suCheck()};
+$('suCancel').onclick=()=>{$('cupSetup').hidden=true};
+$('suStart').onclick=()=>{
+  const arMode=$('suAr').value,arOne=$('suOne').value,pk=$('suMode').value==='pick';
+  const pairs=SU.pairs.map(([a,b,ar])=>[a,b,arMode==='pick'?ar:arMode==='one'?arOne:pick(ARENAS).id]);
+  // Random mode with picked arenas still lets you set each first-round arena below, in the bracket.
+  newCup({size:+$('suSize').value,arMode,arOne,pairs});
+  $('cupSetup').hidden=true;
+};
+$('bracket').onchange=e=>{const el=e.target.closest('select.mar');if(!el)return;const m=CUP.rounds[+el.dataset.r][+el.dataset.m];m.ar=el.value;saveCup()};
 function advance(){
   const cur=CUP.rounds.at(-1);
   for(const m of cur)if(!m.w&&(!byId(m.a)||!byId(m.b))){m.w=byId(m.a)?m.a:m.b;m.how=(m.a&&m.b)?'Forfeit':'Bye'}
@@ -1133,7 +1206,7 @@ const saveCup=()=>{ls.set(CKEY,CUP);renderCup()};
 const nextM=()=>CUP&&!CUP.champ?CUP.rounds.at(-1).find(m=>!m.w):null;
 function cupResult(m,res){m.w=res.w===0?m.a:m.b;m.how=res.how==='KO'?`KO, rd ${res.r}`:res.how.replace(' decision',' dec.');advance();saveCup()}
 function cupSim(){const m=nextM();if(!m)return;const A=byId(m.a),B=byId(m.b),res=sim(A,B,AR[m.ar],false);record(A,B,res);cupResult(m,res)}
-$('cupNew').onclick=()=>{if(CUP&&!CUP.champ&&$('cupNew').dataset.sure!=='1'){$('cupNew').dataset.sure='1';$('cupNew').textContent='Tap again to scrap this one';setTimeout(()=>{$('cupNew').dataset.sure='';$('cupNew').textContent='New championship'},4000);return}$('cupNew').dataset.sure='';$('cupNew').textContent='New championship';newCup()};
+$('cupNew').onclick=()=>{if(CUP&&!CUP.champ&&$('cupNew').dataset.sure!=='1'){$('cupNew').dataset.sure='1';$('cupNew').textContent='Tap again to scrap this one';setTimeout(()=>{$('cupNew').dataset.sure='';$('cupNew').textContent='New championship'},4000);return}$('cupNew').dataset.sure='';$('cupNew').textContent='New championship';openSetup()};
 $('cupSim').onclick=cupSim;
 $('cupSimAll').onclick=()=>{let g=0;while(nextM()&&g++<200)cupSim();renderRoster()};
 $('cupFight').onclick=()=>{
@@ -1142,12 +1215,12 @@ $('cupFight').onclick=()=>{
   inCup=true;cupPending=m;go('play');$('toCup').hidden=false;$('cupNext').hidden=true;$('cupNextInfo').textContent='';$('scrTitle').textContent='Tournament match';fight();
 };
 function renderCup(){
-  if(!CUP){$('cupInfo').textContent='Every fighter on the roster, one bracket, a random arena for every match. Start one below.';$('bracket').innerHTML='';$('champ').innerHTML='';
+  if(!CUP){$('cupInfo').textContent='Random draw or pick your own matchups, and pick the arenas or let them fall where they may. Start one below.';$('bracket').innerHTML='';$('champ').innerHTML='';
     ['cupFight','cupSim','cupSimAll'].forEach(i=>$(i).disabled=true);$('cupNew').textContent='Start the championship';}
   else{
     const nm=id=>id?esc(byId(id)?.name||'Gone'):'Bye',tot=Math.log2(CUP.rounds[0].length*2),nx=nextM();
     let h='';
-    for(let i=0;i<tot;i++){const rd=CUP.rounds[i];h+=`<div class="col"><h3>${roundName(i)}</h3>${rd?rd.map(m=>`<div class="m ${m===nx?'nx':''}"><div class="${m.w&&m.w===m.a?'w':''}"><span>${nm(m.a)}</span></div><div class="${m.w&&m.w===m.b?'w':''}"><span>${nm(m.b)}</span></div><small>${esc(AR[m.ar].n)}${m.how?` · ${esc(m.how)}`:''}</small></div>`).join(''):Array(CUP.rounds[0].length/2**i).fill('<div class="m"><div><span>TBD</span></div><div><span>TBD</span></div><small>&nbsp;</small></div>').join('')}</div>`}
+    for(let i=0;i<tot;i++){const rd=CUP.rounds[i];h+=`<div class="col"><h3>${roundName(i)}</h3>${rd?rd.map((m,j)=>`<div class="m ${m===nx?'nx':''}"><div class="${m.w&&m.w===m.a?'w':''}"><span>${nm(m.a)}</span></div><div class="${m.w&&m.w===m.b?'w':''}"><span>${nm(m.b)}</span></div>${CUP.arMode==='pick'&&!m.w&&m.a&&m.b?`<select class="mar" data-r="${i}" data-m="${j}" aria-label="Arena for this match">${aOpts(m.ar)}</select>`:`<small>${esc(AR[m.ar].n)}${m.how?` · ${esc(m.how)}`:''}</small>`}</div>`).join(''):Array(CUP.rounds[0].length/2**i).fill('<div class="m"><div><span>TBD</span></div><div><span>TBD</span></div><small>&nbsp;</small></div>').join('')}</div>`}
     $('bracket').innerHTML=h;
     const c=CUP.champ&&byId(CUP.champ);
     $('champ').innerHTML=c?`<div class="champ">${sprite(c)}<div><span class="sample">${CUP.year} Tipton County Champion</span><b>${esc(c.name)}</b><span class="sample">${esc(c.nick||'')}</span></div></div>`:'';
