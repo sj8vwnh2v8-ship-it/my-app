@@ -394,11 +394,11 @@ footer{color:var(--dim);font-size:14px}
           <div><label for="eHat">Hat</label><select id="eHat"></select></div>
           <div><label for="eHatc">Hat color</label><input id="eHatc" type="color"></div>
           <div><label for="eBeard">Facial hair</label><select id="eBeard"></select></div>
-          <div><label for="eHs">Hair style</label><select id="eHs"><option value="short">Short</option><option value="long">Long</option><option value="bun">Bun</option><option value="slick">Slicked back</option><option value="spiky">Spiked</option><option value="curly">Curly</option><option value="bob">Bob</option><option value="flattop">Flat top</option></select></div>
+          <div><label for="eHs">Hair style</label><select id="eHs"><option value="short">Short</option><option value="long">Long</option><option value="bun">Bun</option><option value="slick">Slicked back</option><option value="spiky">Spiked</option><option value="curly">Curly</option><option value="bob">Bob</option><option value="flattop">Flat top</option><option value="medium">Medium length</option></select></div>
           <div><label for="eBd">Build</label><select id="eBd"><option value="">Normal</option><option value="heavy">Heavy-set</option></select></div>
           <div><label for="eCh">Double chin</label><select id="eCh"><option value="">No</option><option value="1">Yes</option></select></div>
           <div><label for="eGl">Glasses</label><select id="eGl"><option value="">No</option><option value="1">Yes</option></select></div>
-          <div><label for="eTop">Top</label><select id="eTop"><option value="tee">T-shirt</option><option value="qzip">Quarter-zip</option><option value="jersey">Basketball jersey</option><option value="singlet">Wrestling singlet</option><option value="polo">Golf polo</option><option value="uniform">Sheriff uniform</option></select></div>
+          <div><label for="eTop">Top</label><select id="eTop"><option value="tee">T-shirt</option><option value="qzip">Quarter-zip</option><option value="jersey">Basketball jersey</option><option value="singlet">Wrestling singlet</option><option value="polo">Golf polo</option><option value="button">Short-sleeve button-up</option><option value="uniform">Sheriff uniform</option></select></div>
           <div><label for="eSl">Sleeves</label><select id="eSl"><option value="down">Down</option><option value="up">Pushed up</option></select></div>
           <div><label for="ePs">Pants</label><select id="ePs"><option value="reg">Regular</option><option value="dress">Dress pants</option><option value="shorts">Basketball shorts</option></select></div>
         </div>
@@ -478,6 +478,7 @@ const PERKS={
  superfan:{n:'Tipton superfan',b:{clout:10,trash:8}},
  counselor:{n:'Guidance counselor',b:{sIQ:10,stub:6,dad:8,clout:6}},
  homebody:{n:'Homebody',b:{stub:8,handy:8,dad:6}},
+ church:{n:'Front pew every Sunday',b:{stub:8,dad:6,clout:8}},
  inelig:{n:'Academically ineligible',b:{spd:5,str:4,sIQ:-6,oIQ:-8}},
 };
 const QUIRKS={
@@ -521,6 +522,7 @@ Object.assign(QUIRKS,{
  guidance:{n:'Called to guidance',d:'Special move. Once per fight, the opponent gets called down to guidance mid-fight. They stop to go. Free shot.'},
  blessheart:{n:'Bless your heart',d:'Special move. Once per fight, says something so nice the opponent drops their guard. Free shot.'},
  rare:{n:'Rarely seen in public',d:'Nobody has a scouting report on her. Opponents have 4% less accuracy in round one.'},
+ sermon:{n:'Sunday sermon',d:'Special move. Once per fight, delivers the full sermon. The opponent has to sit through all of it and eats a big free shot.'},
  killer:{n:'Military trained',d:'Double the chance to land a clean, fight-changing shot.'},
 });
 const hasQ=(f,q)=>(f.quirks||[]).includes(q);
@@ -636,6 +638,9 @@ const SECRETS=[
  {id:'karen',secret:true,sex:'f',unlock:'stokerBlue',how:'Finish a fight as Mr. Stoker in the blue corner to unlock.',win:'Oh, honey. Are you okay? Let me get you some ice.',taunt:'Oh, it’s so nice to see you out!',name:'Karen Stoker',short:'Karen',nick:'Mrs. Stoker',ht:65,wt:165,age:59,bio:'Mr. Stoker’s wife, and one of the rarest sightings in Tipton County. You almost never see her out, but when you do, she is the nicest person in the room and wants to hear all about your family.',perks:['homebody'],quirks:['rare','blessheart'],
   base:{str:66,spd:46,sta:56,tgh:76,sIQ:60,oIQ:38,handy:45,oms:48,trash:24,stub:66,weather:44,clout:24,night:36,dad:66},
   look:{shirt:'#7a8f6a',pants:'#3b3b3b',skin:'#f1c7a5',hair:'#5b4332',hs:'bob',glasses:true,hat:'none',hatc:'#333333',beard:'none'}},
+ {id:'rushton',secret:true,unlock:'hestonWin',how:'Win a fight as Ms. Heston to unlock.',win:'Tuck your shirt in. And I’ll be praying for you.',taunt:'Son, I ran this school before you were born.',name:'Joe Rushton',short:'Rushton',nick:'Front Pew',ht:74,wt:290,age:63,bio:'Former Tipton High principal, back when Ms. Heston was still the new kid. Short-sleeve button-up, dress pants, a mustache you could see from the back row, and the front pew every Sunday. Coached a little of everything along the way.',perks:['principal','coach','church'],quirks:['sermon'],
+  base:{str:62,spd:32,sta:44,tgh:64,sIQ:48,oIQ:46,handy:35,oms:56,trash:52,stub:62,weather:45,clout:50,night:30,dad:55},
+  look:{shirt:'#d8e4f0',pants:'#3a3d45',skin:'#e0ac8a',hair:'#9c9c98',hs:'medium',top:'button',pstyle:'dress',hat:'none',hatc:'#333333',beard:'chevron',chin:true}},
 ];
 const RIVALS=[
  ['kyle','richie','Kyle swears Richie shorted him a slice back in 2004. Richie swears he didn’t. Neither one has let it go.'],
@@ -757,6 +762,7 @@ function sim(A,B,ar,rec){
       else if(hasQ(p.f,'dropstep')&&R()<.05){dmg=(7+R()*5)*fat[a]*(ar.id==='inferno'||ar.id==='park'?1.35:1);t='special';sp='Drop Step';txt=pick([`${nm(a)} backs ${nm(d)} down, drop steps baseline and lowers the shoulder.`,`${nm(a)} calls for it on the block. Nobody in Tipton can guard that.`])}
       else if(hasQ(p.f,'guidance')&&!p.guUsed&&R()<.05){p.guUsed=true;dmg=(7+R()*5)*fat[a];t='special';sp='Called to Guidance';txt=`The intercom crackles: “${nm(d)} to guidance, please.” ${nm(d)} actually starts walking. Free shot.`}
       else if(hasQ(p.f,'blessheart')&&!p.bhUsed&&R()<.05){p.bhUsed=true;dmg=(7+R()*5)*fat[a];t='special';sp='Bless Your Heart';txt=`${nm(a)} asks ${nm(d)} how their mother is doing. ${nm(d)} lowers their hands to answer. Free shot.`}
+      else if(hasQ(p.f,'sermon')&&!p.serUsed&&R()<.05){p.serUsed=true;dmg=(10+R()*6)*fat[a];t='special';sp='Sunday Sermon';txt=`${nm(a)} starts in on the sermon. All three points, plus a closing prayer. ${nm(d)} sits through every word and eats a big one.`}
       else if(hasQ(p.f,'pitchfork')&&R()<.05){dmg=(7+R()*5)*fat[a];t='special';sp='Pitchfork';txt=`${nm(a)} pokes ${nm(d)} with the foam pitchfork. Somehow it really hurts.`}
       else if(hasQ(p.f,'hogwild')&&R()<.05){dmg=(7+R()*6)*fat[a];t='special';sp='Hog Wild';txt=`${nm(a)} squeals and charges low. ${nm(d)} goes flying.`}
       else if(hasQ(p.f,'office')&&!p.quizUsed&&R()<.05){p.quizUsed=true;dmg=(7+R()*5)*fat[a];t='special';sp='Principal’s Office';txt=`${nm(a)} points down the hall: "Office. Now." ${nm(d)} freezes. Free shot.`}
@@ -801,7 +807,7 @@ function sprite(f){
   const sk=L.skin||'#e0ac8a',sh=L.shirt||'#555',pa=L.pants||'#333',hr=L.hair||'none',hc=L.hatc||'#c00';
   const W=34*bw,x0=50-W/2;
   let hair='',hat='',beard='';
-  if(hr!=='none')hair=L.hs==='flattop'?`<path d="M38.5 46L38 29Q38 25.5 42 25.5L63 25.5Q66.5 25.5 66.5 29L66.5 38Q58 33 48 34Q42 37 41 46Z" fill="${hr}"/><path d="M40 27.5H64.5" stroke="#fff" stroke-opacity=".18" stroke-width="1.2"/>`:L.hs==='bob'?`<path d="M37.5 51Q33.5 27 52 27Q67.5 27.5 67 41Q64 35.5 58.5 34.5Q55 38.5 48.5 37.5Q44 39.5 43.5 46L45 58.5Q38.5 59.5 37.5 51Z" fill="${hr}"/><path d="M41 33Q48 29 58 30" stroke="#fff" stroke-opacity=".3" stroke-width="1.4" fill="none"/><path d="M40 44Q40 52 42 57" stroke="#000" stroke-opacity=".15" stroke-width="1.2" fill="none"/>`:L.hs==='curly'?`<path d="M38.5 45Q36 30 52 29Q66 29.5 66 39Q58 34 48 35Q42 38 41 46Z" fill="${hr}"/>${[[39.5,41],[40,35.5],[43.5,31],[48.5,28.5],[54,28],[59,29],[63,31.5],[65.5,35.5]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3" fill="${hr}"/><path d="M${x-2} ${y}q2 -2.5 4 0" stroke="#000" stroke-opacity=".22" stroke-width="1" fill="none"/>`).join('')}`:L.hs==='spiky'?`<path d="M38 45Q36 33 39.5 31L40 25L44.5 29L46.5 22.5L50.5 27.5L54 21.5L57 26.5L61.5 23L62 29L66 28.5Q67.5 34 66 40Q58 33.5 48 34.5Q42 37 41 46Z" fill="${hr}"/>`:L.hs==='slick'?`<path d="M38 46Q35 27 53 27.5Q66 28.5 66.5 38Q59 31.5 48 33Q41 36 40.5 47Z" fill="${hr}"/><path d="M42 37Q48 30.5 61 31.5" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M41 42Q46 34 57 33" stroke="#000" stroke-opacity=".2" stroke-width="1" fill="none"/>`:`<path d="M37 46Q35 28 52 29Q67 30 66 41L61 36Q50 33 42 40L41 48Z" fill="${hr}"/>`;
+  if(hr!=='none')hair=L.hs==='medium'?`<path d="M38 54Q34 28 52 27.5Q67 28 66.5 40Q60 33.5 50 34Q43 36.5 43 44L44 55Q40 58 38 54Z" fill="${hr}"/><path d="M40 40Q41 50 42 54" stroke="#000" stroke-opacity=".15" stroke-width="1.2" fill="none"/>`:L.hs==='flattop'?`<path d="M38.5 46L38 29Q38 25.5 42 25.5L63 25.5Q66.5 25.5 66.5 29L66.5 38Q58 33 48 34Q42 37 41 46Z" fill="${hr}"/><path d="M40 27.5H64.5" stroke="#fff" stroke-opacity=".18" stroke-width="1.2"/>`:L.hs==='bob'?`<path d="M37.5 51Q33.5 27 52 27Q67.5 27.5 67 41Q64 35.5 58.5 34.5Q55 38.5 48.5 37.5Q44 39.5 43.5 46L45 58.5Q38.5 59.5 37.5 51Z" fill="${hr}"/><path d="M41 33Q48 29 58 30" stroke="#fff" stroke-opacity=".3" stroke-width="1.4" fill="none"/><path d="M40 44Q40 52 42 57" stroke="#000" stroke-opacity=".15" stroke-width="1.2" fill="none"/>`:L.hs==='curly'?`<path d="M38.5 45Q36 30 52 29Q66 29.5 66 39Q58 34 48 35Q42 38 41 46Z" fill="${hr}"/>${[[39.5,41],[40,35.5],[43.5,31],[48.5,28.5],[54,28],[59,29],[63,31.5],[65.5,35.5]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3" fill="${hr}"/><path d="M${x-2} ${y}q2 -2.5 4 0" stroke="#000" stroke-opacity=".22" stroke-width="1" fill="none"/>`).join('')}`:L.hs==='spiky'?`<path d="M38 45Q36 33 39.5 31L40 25L44.5 29L46.5 22.5L50.5 27.5L54 21.5L57 26.5L61.5 23L62 29L66 28.5Q67.5 34 66 40Q58 33.5 48 34.5Q42 37 41 46Z" fill="${hr}"/>`:L.hs==='slick'?`<path d="M38 46Q35 27 53 27.5Q66 28.5 66.5 38Q59 31.5 48 33Q41 36 40.5 47Z" fill="${hr}"/><path d="M42 37Q48 30.5 61 31.5" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M41 42Q46 34 57 33" stroke="#000" stroke-opacity=".2" stroke-width="1" fill="none"/>`:`<path d="M37 46Q35 28 52 29Q67 30 66 41L61 36Q50 33 42 40L41 48Z" fill="${hr}"/>`;
   if(L.hat==='trucker')hat=`<path d="M37 40Q37 23 52 23Q66 23 66 38Z" fill="${hc}"/><path d="M37 40Q37 30 44 26L46 39Z" fill="#fff" opacity=".85"/><path d="M62 36L80 38Q74 42 62 40Z" fill="${hc}"/>`;
   else if(L.hat==='ball')hat=`<path d="M37 40Q37 24 52 24Q66 24 66 38Z" fill="${hc}"/><path d="M62 36L79 39Q73 42 62 40Z" fill="${hc}"/>`;
   else if(L.hat==='cowboy')hat=`<ellipse cx="52" cy="34" rx="24" ry="4.5" fill="${hc}"/><path d="M42 34Q41 18 52 19Q63 18 62 34Z" fill="${hc}"/><rect x="42" y="30" width="20" height="3" fill="#000" opacity=".3"/>`;
@@ -814,11 +820,11 @@ function sprite(f){
   else if(L.beard==='stubble')beard=`<path d="M42 46Q43 61 55 61Q66 59.5 66 46Q61 53 53 52.5Q47 52 42 46Z" fill="${bc}" opacity=".45"/><path d="M54 50Q60 47.5 66 50Q64 52 60 51.5Q56 52 54 50Z" fill="${bc}" opacity=".5"/>`;
   else if(L.beard==='chevron')beard=`<path d="M52.5 49.5Q60 45.5 67.5 49.5Q68 55 63.5 54Q60 52.5 56.5 54Q52 55 52.5 49.5Z" fill="${bc}"/>`;
   else if(L.beard==='stache')beard=`<path d="M54 50Q60 47 66 50Q64 53 60 52Q56 53 54 50Z" fill="${bc}"/>`;
-  const up=L.sleeves==='up',bare=L.top==='jersey'||L.top==='singlet',sg=L.top==='singlet',ss=L.top==='polo',dk=`<path d="M${50-6*bw} 122L${40-2*bw} 160L36 197" stroke="#fff" stroke-opacity=".18" stroke-width="1" fill="none"/><path d="M${50+6*bw} 122L${62+2*bw} 160L68 197" stroke="#fff" stroke-opacity=".18" stroke-width="1" fill="none"/>`;
+  const up=L.sleeves==='up',bare=L.top==='jersey'||L.top==='singlet',sg=L.top==='singlet',ss=L.top==='polo'||L.top==='button',dk=`<path d="M${50-6*bw} 122L${40-2*bw} 160L36 197" stroke="#fff" stroke-opacity=".18" stroke-width="1" fill="none"/><path d="M${50+6*bw} 122L${62+2*bw} 160L68 197" stroke="#fff" stroke-opacity=".18" stroke-width="1" fill="none"/>`;
   const uni=L.top==='uniform'?`<path d="M45 60L52 63L47 69Z" fill="${sh}"/><path d="M59 60L52 63L58 69Z" fill="${sh}"/><path d="M45 60L52 63L47 69ZM59 60L52 63L58 69Z" fill="#000" opacity=".15"/><path d="M52 63L53 112" stroke="#000" stroke-opacity=".22" stroke-width="1.4"/><path d="M45 74l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" fill="#e7c04a" stroke="#9a7a1f" stroke-width=".6"/><rect x="${x0+W*.55}" y="92" width="9" height="2.4" fill="#2b2b2b" opacity=".55"/>`:'';
   const jer=L.top==='jersey'?`<path d="M44 62Q52 75 60 62Z" fill="${sk}"/><path d="M44 62Q52 75 60 62" stroke="#fff" stroke-width="2" fill="none"/><text x="${53+2*bw}" y="98" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${15*bw}" fill="#fff" stroke="#000" stroke-opacity=".25" stroke-width=".8">${L.num||'3'}</text>`:'';
   const sgl=sg?`<path d="M42 62Q44 80 52 80Q60 80 62 62Z" fill="${sk}"/><path d="M${50-6*bw} 119L${46.5-4.6*bw} 135" stroke="${sh}" stroke-width="${12.5*bw}" stroke-linecap="round" fill="none"/><path d="M${50+6*bw} 119L${54+6.8*bw} 135" stroke="${sh}" stroke-width="${12.5*bw}" stroke-linecap="round" fill="none"/><path d="M${x0+W*.62} 70L${x0+W*.62} 118" stroke="#fff" stroke-opacity=".55" stroke-width="2.2"/>`:'';
-  const polo=ss?`<path d="M52 63L53 76" stroke="#000" stroke-opacity=".25" stroke-width="1.6"/><circle cx="52.6" cy="68" r="1" fill="#fff"/><circle cx="52.9" cy="72.5" r="1" fill="#fff"/><path d="M45 60L52 63L47 69Z" fill="${sh}"/><path d="M59 60L52 63L58 69Z" fill="${sh}"/><path d="M45 60L52 63L47 69ZM59 60L52 63L58 69Z" fill="#fff" opacity=".18"/>`:'';
+  const polo=ss?`<path d="M52 63L53 ${L.top==='button'?113:76}" stroke="#000" stroke-opacity=".25" stroke-width="1.6"/><circle cx="52.6" cy="68" r="1" fill="#fff"/><circle cx="52.9" cy="72.5" r="1" fill="#fff"/>${L.top==='button'?[81,90,99,108].map(y=>`<circle cx="53" cy="${y}" r="1" fill="#fff" stroke="#000" stroke-opacity=".25" stroke-width=".4"/>`).join(''):''}<path d="M45 60L52 63L47 69Z" fill="${sh}"/><path d="M59 60L52 63L58 69Z" fill="${sh}"/><path d="M45 60L52 63L47 69ZM59 60L52 63L58 69Z" fill="#fff" opacity=".18"/>`:'';
   const zip=L.top==='qzip'?`<path d="M44 58L60 58L61 66L55 64L52 70L49 64L43 66Z" fill="${sh}"/><path d="M44 58L60 58L61 66L55 64L52 70L49 64L43 66Z" fill="#000" opacity=".25"/><path d="M52 64L53 86" stroke="#c9c9c9" stroke-width="1.3"/><rect x="51.3" y="84" width="3" height="4" rx="1" fill="#d8d8d8"/>`:'';
   const gx=Math.min(3.5,Math.max(0,ew-240)/8);
   const bcx=54+3*bw+gx*.6,brx=Math.min((14+gx)*bw,50+W/2+7-bcx);
@@ -971,7 +977,8 @@ const isUnl=f=>!!UNLK[f.id];
 const allF=()=>S.roster.concat(SECRETS.filter(isUnl));
 function unlock(ids){const nw=ids.filter(id=>!UNLK[id]);if(!nw.length)return;nw.forEach(id=>UNLK[id]=true);ls.set('tiptonUnlocks.v2',UNLK);
   const names=nw.map(id=>SECRETS.find(f=>f.id===id)?.name).filter(Boolean);render();toast(`New fighter unlocked: ${names.join(' and ')}! Check the roster.`)}
-function unlockCheck(A,B,ar){const u=[];
+function unlockCheck(A,B,ar,res){const u=[];const W=res?[A,B][res.w]:null;
+  if(W?.id==='heston')u.push('rushton');
   if(ar?.id==='inferno'&&(A?.id==='stoker'||B?.id==='stoker'))u.push('capshaw');
   if(B?.id==='stoker')u.push('karen');
   if(u.length)unlock(u)}
@@ -1080,7 +1087,7 @@ function done(res,A,B){
   $('banner').innerHTML=`${esc(W.name)}<small>${res.how==='KO'?`wins by KO, round ${res.r}`:`wins by ${esc(res.how.toLowerCase())}`}</small>`;
   const wq=W.win||'Who’s next?';$('cap').textContent=`${short(W)}: “${wq}”`;addLog(`${short(W)}: “${wq}”`,'r'+res.w+' big');
   $('fight').disabled=false;$('skip').disabled=true;$('fight').textContent='Rematch';
-  record(A,B,res);unlockCheck(A,B,AR[S.ar]);
+  record(A,B,res);unlockCheck(A,B,AR[S.ar],res);
   const L=[A,B][1-res.w],how=res.how==='KO'?`by KO in round ${res.r}`:`by ${res.how.toLowerCase()}`;
   const hl=res.ev.filter(e=>['special','crit','up','event'].includes(e.t)&&e.x).slice(0,5).map(e=>'• '+e.x);
   const cupNote=cupPending?`${roundName(CUP.rounds.length-1)}, Tipton County Championship\n`:'';
@@ -1232,7 +1239,7 @@ function advance(){
 const saveCup=()=>{ls.set(CKEY,CUP);renderCup()};
 const nextM=()=>CUP&&!CUP.champ?CUP.rounds.at(-1).find(m=>!m.w):null;
 function cupResult(m,res){m.w=res.w===0?m.a:m.b;m.how=res.how==='KO'?`KO, rd ${res.r}`:res.how.replace(' decision',' dec.');advance();saveCup()}
-function cupSim(){const m=nextM();if(!m)return;const A=byId(m.a),B=byId(m.b),res=sim(A,B,AR[m.ar],false);record(A,B,res);unlockCheck(A,B,AR[m.ar]);cupResult(m,res)}
+function cupSim(){const m=nextM();if(!m)return;const A=byId(m.a),B=byId(m.b),res=sim(A,B,AR[m.ar],false);record(A,B,res);unlockCheck(A,B,AR[m.ar],res);cupResult(m,res)}
 $('cupNew').onclick=()=>{if(CUP&&!CUP.champ&&$('cupNew').dataset.sure!=='1'){$('cupNew').dataset.sure='1';$('cupNew').textContent='Tap again to scrap this one';setTimeout(()=>{$('cupNew').dataset.sure='';$('cupNew').textContent='New championship'},4000);return}$('cupNew').dataset.sure='';$('cupNew').textContent='New championship';openSetup()};
 $('cupSim').onclick=cupSim;
 $('cupSimAll').onclick=()=>{let g=0;while(nextM()&&g++<200)cupSim();renderRoster()};
